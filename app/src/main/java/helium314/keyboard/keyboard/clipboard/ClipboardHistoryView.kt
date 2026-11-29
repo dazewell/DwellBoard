@@ -88,6 +88,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
         clipboardAdapter = ClipboardAdapter(clipboardLayoutParams, this).apply {
             itemBackgroundId = keyBackgroundId
             pinnedIconResId = pinIconId
+            onLinkPick = { helium314.keyboard.dwell.clipboard.ClipLinkRows.paste(keyboardActionListener, it) } // DwellBoard: #clip-links
         }
         placeholderView = findViewById(R.id.clipboard_empty_view)
         clipboardRecyclerView = findViewById<ClipboardHistoryRecyclerView>(R.id.clipboard_list).apply {
