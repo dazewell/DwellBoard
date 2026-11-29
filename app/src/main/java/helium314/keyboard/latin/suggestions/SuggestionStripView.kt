@@ -423,6 +423,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                 actionWord = info.word
                 action = listener.getSuggestionAction(info.word)
                 showIcon = showIcon || action != helium314.keyboard.dwell.suggestions.SuggestionAction.UNCONFIRMED
+                helium314.keyboard.latin.utils.Log.i("SuggestionStripView", "DWELL_SMOKE_suggestion-actions hold action=$action icon=$showIcon") // DwellBoard: verify the hold reaches action selection on device.
                 details.explain(if (showIcon) action.label else R.string.dwell_suggestion_typed)
             }
         }
