@@ -624,7 +624,7 @@ class SuggestTest {
     @Test fun `typed word goes left of the center with learn only picked typed left`() = inTextField {
         latinIME.prefs().edit {
             putBoolean(Settings.PREF_LEARN_ONLY_PICKED, true)
-            putBoolean(Settings.PREF_LEARN_ONLY_PICKED_TYPED_LEFT, true)
+            putInt(Settings.PREF_LEARN_ONLY_PICKED_TYPED_POSITION, helium314.keyboard.dwell.learning.TypedWordPosition.LEFT.ordinal)
         }
         tapTypingSuggestions = suggestionResults(listOf(
             suggestion("surge", 1000),
@@ -653,10 +653,29 @@ class SuggestTest {
         assertEquals(listOf("henlo", "hello", "henlo", "hell"), correction.suggestedWordInfoList.map { it.word })
     }
 
+    @Test fun `typed word goes right of the center with learn only picked typed right`() = inTextField {
+        latinIME.prefs().edit {
+            putBoolean(Settings.PREF_LEARN_ONLY_PICKED, true)
+            putInt(Settings.PREF_LEARN_ONLY_PICKED_TYPED_POSITION, helium314.keyboard.dwell.learning.TypedWordPosition.RIGHT.ordinal)
+        }
+        tapTypingSuggestions = suggestionResults(listOf(
+            suggestion("surge", 1000),
+            suggestion("sure", 935),
+            suggestion("siege", 925),
+        ))
+        val noCorrection = getSuggestedWords(false, "suge", CapsMode.OFF)
+        assertEquals(listOf("suge", "surge", "sure", "suge", "siege"), noCorrection.suggestedWordInfoList.map { it.word })
+
+        // one suggestion leaves the right slot empty, so the typed word takes the left one
+        tapTypingSuggestions = suggestionResults(listOf(suggestion("surge", 1000)))
+        val oneSuggestion = getSuggestedWords(false, "suge", CapsMode.OFF)
+        assertEquals(listOf("suge", "surge", "suge"), oneSuggestion.suggestedWordInfoList.map { it.word })
+    }
+
     @Test fun `capitalization only correction stays in the center with learn only picked typed left`() = inTextField {
         latinIME.prefs().edit {
             putBoolean(Settings.PREF_LEARN_ONLY_PICKED, true)
-            putBoolean(Settings.PREF_LEARN_ONLY_PICKED_TYPED_LEFT, true)
+            putInt(Settings.PREF_LEARN_ONLY_PICKED_TYPED_POSITION, helium314.keyboard.dwell.learning.TypedWordPosition.LEFT.ordinal)
         }
         enableAutocorrect(confidenceAggressive)
         tapTypingSuggestions = suggestionResults(listOf(
@@ -679,7 +698,7 @@ class SuggestTest {
         val center = getSuggestedWords(false, "suge", CapsMode.OFF, resumed = true)
         assertEquals(listOf("suge", "suge", "surge", "sure"), center.suggestedWordInfoList.map { it.word })
 
-        latinIME.prefs().edit { putBoolean(Settings.PREF_LEARN_ONLY_PICKED_TYPED_LEFT, true) }
+        latinIME.prefs().edit { putInt(Settings.PREF_LEARN_ONLY_PICKED_TYPED_POSITION, helium314.keyboard.dwell.learning.TypedWordPosition.LEFT.ordinal) }
         val left = getSuggestedWords(false, "suge", CapsMode.OFF, resumed = true)
         assertEquals(listOf("suge", "surge", "suge", "sure"), left.suggestedWordInfoList.map { it.word })
     }

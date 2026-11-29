@@ -32,7 +32,7 @@ Dictionary words you removed from suggestions, by long-pressing one and tapping 
 
 ### Learn new words only when tapped <!-- #learn-only-picked -->
 
-Unknown words are learned when you tap them in the suggestion strip. Known words still learn as you type. Setting: Text correction → "Learn new words only when tapped", off by default. "Show typed word on the left", also off, puts the typed word beside the centered suggestion while typing or when you move the cursor back into the word.
+Unknown words are learned when you tap them in the suggestion strip. Known words still learn as you type. Setting: Text correction → "Learn new words only when tapped", off by default. "Typed word position", center by default, can put the typed word left or right of the centered suggestion while typing or when you move the cursor back into the word.
 
 ### Show learned and blocked words <!-- #learned-word-popup --> <!-- #blocked-word-popup -->
 
