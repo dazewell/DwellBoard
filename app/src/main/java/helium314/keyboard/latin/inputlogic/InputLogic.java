@@ -356,6 +356,7 @@ public final class InputLogic {
         commitChosenWord(settingsValues, suggestion, suggestionInfo,
                 keepOnce ? helium314.keyboard.dwell.learning.KeepWordOnce.COMMIT_TYPE : LastComposedWord.COMMIT_TYPE_MANUAL_PICK,
                 LastComposedWord.NOT_A_SEPARATOR); // DwellBoard: carry the choice only for this commit
+        if (keepOnce) mConnection.commitCodePoint(Constants.CODE_SPACE); // DwellBoard: the swipe finishes the word immediately
         mConnection.endBatchEdit();
         // Don't allow cancellation of manual pick
         mLastComposedWord.deactivate();
@@ -365,7 +366,8 @@ public final class InputLogic {
         }
 
         // Space state must be updated before calling updateShiftState
-        if (settingsValues.mAutospaceAfterSuggestion)
+        if (keepOnce) mSpaceState = SpaceState.WEAK; // DwellBoard: the space already exists, so the next word needs no phantom space
+        else if (settingsValues.mAutospaceAfterSuggestion)
             mSpaceState = SpaceState.PHANTOM;
         inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
         setInlineEmojiSearchAction(false);

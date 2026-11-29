@@ -96,12 +96,21 @@ class KeepWordOnceTest {
     @Test fun skipCommitsExactSpellingWithoutLearningAndNextPickLearns() {
         val skipped = compose("wrd")
         assertNotNull(pick(skipped, true))
-        assertEquals("wrd", ShadowInputMethodService.text)
+        assertEquals("wrd ", ShadowInputMethodService.text)
         assertEquals("", ShadowInputMethodService.composingText)
         assertFalse(composer.isComposingWord)
         Mockito.verify(facilitator, Mockito.never()).addToUserHistory(any(), anyBoolean(), any(), anyLong(), anyBoolean(), anyBoolean())
 
-        logic.mConnection.commitText(" ", 1)
+        assertNotNull(pick(compose("blorpy"), false))
+        assertEquals("wrd blorpy", ShadowInputMethodService.text)
+        verifyLearned("blorpy")
+    }
+
+    @Test fun skipAddsOneImmediateSpaceWithSuggestionAutospaceEnabled() {
+        context.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_SUGGESTION, true) }
+        FacilitatorHarness.loadSettings(context)
+        assertNotNull(pick(compose("wrd"), true))
+        assertEquals("wrd ", ShadowInputMethodService.text)
         assertNotNull(pick(compose("blorpy"), false))
         assertEquals("wrd blorpy", ShadowInputMethodService.text)
         verifyLearned("blorpy")
