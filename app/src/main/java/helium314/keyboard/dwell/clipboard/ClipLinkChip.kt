@@ -49,7 +49,8 @@ object ClipLinkChip {
         textView.setTextColor(colors.get(ColorType.KEY_TEXT))
         icon?.let { colors.setColor(it, ColorType.CLIPBOARD_SUGGESTION_ICON) }
         colors.setBackground(link.root, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
-        textView.setOnClickListener { onPick(url, it) }
+        // hides its own row: after a rebuild the manager's field may no longer point at it
+        textView.setOnClickListener { onPick(url, it); row.visibility = View.GONE }
 
         val gap = (4 * context.resources.displayMetrics.density).toInt()
         row.addView(link.root, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 2f).apply { marginStart = gap })

@@ -268,7 +268,6 @@ class ClipboardHistoryManager(
             dontShowCurrentSuggestion = true
             latinIME.onTextInput(url)
             AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, view, HapticEvent.KEY_PRESS)
-            clipboardSuggestionView?.isGone = true
         }
         return clipboardSuggestionView
     }
