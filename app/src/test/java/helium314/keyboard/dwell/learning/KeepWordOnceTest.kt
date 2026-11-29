@@ -261,6 +261,24 @@ class KeepWordOnceTest {
         assertEquals("wrd ", ShadowInputMethodService.text)
     }
 
+    @Test fun backspaceAfterSkipDeletesOnlyTheSpace() {
+        autospace()
+        assertNotNull(pick(compose("wrd"), true))
+        logic.onCodeInput(Settings.getValues(), Event.createSoftwareKeypressEvent(KeyCode.DELETE, 0, 0, 0, false),
+            CapsMode.OFF, ime.mHandler)
+        assertEquals("wrd", ShadowInputMethodService.text)
+        val state = InputLogic::class.java.getDeclaredField("mSpaceState").apply { isAccessible = true }.getInt(logic)
+        assertEquals(SpaceState.NONE, state)
+    }
+
+    @Test fun keptSpaceStateDoesNotCollideWithUpstreamSpaceStates() {
+        val upstream = SpaceState::class.java.declaredFields
+            .filter { java.lang.reflect.Modifier.isStatic(it.modifiers) && it.type == Int::class.javaPrimitiveType }
+            .map { it.getInt(null) }
+        assertTrue(upstream.isNotEmpty())
+        assertFalse(KeepWordOnce.SPACE_STATE in upstream)
+    }
+
     @Test fun pastedTrailingSpaceIsNotTreatedAsTheKeptSpace() {
         autospace()
         assertNotNull(pick(compose("wrd"), true))
