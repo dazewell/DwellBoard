@@ -4,6 +4,7 @@ package helium314.keyboard.dwell.learning
 import android.app.Activity
 import android.os.Looper
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -100,22 +101,23 @@ class TypedWordSwipeTest {
         assertTrue(kept.isEmpty())
     }
 
+    // Drift just past the touch slop, so the cone rule decides rather than the slop.
+    private val drift get() = ViewConfiguration.get(root.context).scaledTouchSlop + 2f
+
     @Test fun `a swipe drifting up inside the keep cone stays tracked and is kept`() {
-        val dp = distance / 100
         down()
-        touch(MotionEvent.ACTION_MOVE, 10 + 28 * dp, 20 - 10.5f * dp)
+        touch(MotionEvent.ACTION_MOVE, 10 + 2.5f * drift, 20 - drift)
         assertTrue(swipe.isTracking)
-        touch(MotionEvent.ACTION_MOVE, 10 + 40 * dp, 20 - 15 * dp, elapsed = 20)
-        touch(MotionEvent.ACTION_UP, 10 + 40 * dp, 20 - 15 * dp, elapsed = 30)
+        touch(MotionEvent.ACTION_MOVE, 10 + distance, 20 - drift, elapsed = 20)
+        touch(MotionEvent.ACTION_UP, 10 + distance, 20 - drift, elapsed = 30)
         assertEquals(listOf("wrd"), kept)
     }
 
     @Test fun `a swipe steeper than the keep cone is handed back to the strip`() {
-        val dp = distance / 100
         down()
-        touch(MotionEvent.ACTION_MOVE, 10 + 20 * dp, 20 - 12 * dp)
+        touch(MotionEvent.ACTION_MOVE, 10 + 1.5f * drift, 20 - drift)
         assertFalse(swipe.isTracking)
-        touch(MotionEvent.ACTION_UP, 10 + distance, 20 - 12 * dp, elapsed = 30)
+        touch(MotionEvent.ACTION_UP, 10 + distance, 20 - drift, elapsed = 30)
         assertTrue(kept.isEmpty())
     }
 
