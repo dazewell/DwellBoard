@@ -1,10 +1,18 @@
 package helium314.keyboard.dwell.suggestions
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.RippleDrawable
+import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import androidx.core.graphics.ColorUtils
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.ColorType
+import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo
 
@@ -39,6 +47,10 @@ internal class SuggestionActionRow(context: Context) : Button(context) {
     }
 
     fun bind(action: SuggestionAction, activate: () -> Unit) {
+        // The IME theme's button is borderless, so take text and press colours from the keyboard palette.
+        val text = Settings.getValues().mColors.get(ColorType.KEY_TEXT)
+        setTextColor(text)
+        background = RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(text, 0x40)), null, ColorDrawable(Color.WHITE))
         setText(action.label)
         val icon = if (action.icon != 0) context.getDrawable(action.icon)
             else KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_BIN, context)
@@ -48,8 +60,21 @@ internal class SuggestionActionRow(context: Context) : Button(context) {
         visibility = VISIBLE
     }
 
+    /**
+     * The panel colour is drawn by the suggestions view alone, so the row would float outside it.
+     * Give the container the same background while the action shows, so both read as one panel.
+     * Call after the panel is shown, when its keyboard (and so its background) has been set.
+     */
+    fun matchPanel(panel: View) {
+        val container = parent as? View ?: return
+        val source = panel.background ?: return
+        container.background = source.constantState?.newDrawable(resources)?.mutate()?.apply { colorFilter = source.colorFilter }
+        container.setPadding(0, 0, 0, 0) // a drawable's padding would shift the already measured popup
+    }
+
     fun reset() {
         visibility = GONE
         setOnClickListener(null)
+        (parent as? View)?.background = null
     }
 }

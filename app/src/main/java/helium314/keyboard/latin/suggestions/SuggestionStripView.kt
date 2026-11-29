@@ -435,6 +435,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                     removeSuggestion(info.word, action == helium314.keyboard.dwell.suggestions.SuggestionAction.BLOCK)
             }
             if (!showMoreSuggestions(withAction = true)) return false
+            suggestionActionRow.matchPanel(moreSuggestionsView)
             // DwellBoard: a release from the initiating hold must never select through the footer.
             moreSuggestionsView.setModalMode()
             return true
