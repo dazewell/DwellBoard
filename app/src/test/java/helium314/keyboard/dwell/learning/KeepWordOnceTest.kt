@@ -133,6 +133,15 @@ class KeepWordOnceTest {
         Mockito.verify(facilitator, Mockito.never()).addToUserHistory(any(), anyBoolean(), any(), anyLong(), anyBoolean(), anyBoolean())
     }
 
+    @Test fun rejectedAdvanceDoesNotInsertAtAnUncertainCursor() {
+        logic.mConnection.commitText("wrd next", 1)
+        assertTrue(logic.mConnection.setSelection(0, 3))
+        val typed = compose("wrd")
+        ShadowInputMethodService.rejectSelectionAfter = 1
+        assertNotNull(pick(typed, true))
+        assertEquals("wrd next", ShadowInputMethodService.text)
+    }
+
     @Test fun staleSpellingAndNonTypedCandidatesHaveNoEffects() {
         compose("wrd")
         Mockito.clearInvocations(facilitator)
