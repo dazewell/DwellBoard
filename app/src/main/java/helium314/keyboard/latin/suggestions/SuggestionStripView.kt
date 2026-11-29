@@ -449,7 +449,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     private fun showMoreSuggestions(): Boolean {
-        if (suggestedWords.size <= startIndexOfMoreSuggestions) {
+        // DwellBoard: the row budget can shrink after the overflow button has been laid out.
+        if (layoutHelper.maxMoreSuggestionsRow < 1 || suggestedWords.size <= startIndexOfMoreSuggestions) {
             return false
         }
         if (!moreSuggestionsView.show(
