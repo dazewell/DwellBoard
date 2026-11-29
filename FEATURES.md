@@ -40,7 +40,7 @@ When a word in no dictionary can now be suggested, it floats up from the strip a
 
 ### Suggestion details <!-- #suggestion-actions -->
 
-Dots under typed text distinguish it from dictionary suggestions. Hold a suggestion to see what removing it does. A circle-slash means block, an undo arrow means forget a learned word, and a bin can remove a personal suggestion. Setting: Text correction → "Show suggestion details", off by default.
+Dots under typed text distinguish it from dictionary suggestions. Hold a suggestion to see what removing it does. A circle-slash means block, an undo arrow means forget a learned word, and a bin can hide a personal suggestion. Setting: Text correction → "Show suggestion details", off by default.
 
 ### Instant space after punctuation <!-- #punctuation-autospace --> <!-- #punctuation-space-swap -->
 

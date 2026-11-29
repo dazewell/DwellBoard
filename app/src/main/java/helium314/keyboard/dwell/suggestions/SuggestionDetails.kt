@@ -14,16 +14,14 @@ enum class SuggestionAction(val label: Int, val icon: Int = 0) {
     BLOCK(R.string.dwell_suggestion_block, R.drawable.dwell_ic_block_suggestion),
     LEARNED(R.string.dwell_suggestion_learned, R.drawable.ic_undo),
     PERSONAL(R.string.dwell_suggestion_personal),
-    REMOVE(R.string.dwell_suggestion_remove),
-    UNCONFIRMED(R.string.dwell_suggestion_remove);
+    REMOVE(R.string.dwell_suggestion_remove);
 
     companion object {
         fun forEntries(canBlock: Boolean, learned: Boolean = false, personal: Boolean = false): SuggestionAction = when {
             canBlock -> BLOCK
             learned && !personal -> LEARNED
             personal && !learned -> PERSONAL
-            learned && personal -> REMOVE
-            else -> UNCONFIRMED
+            else -> REMOVE
         }
     }
 }
@@ -62,9 +60,11 @@ internal class SuggestionDetailsView(context: Context) :
         if (!typedTextMarked) return
         markerPaint.color = currentTextColor
         val center = width / 2f
-        val y = (baseline + 2 * density).coerceAtMost(height - density)
-        canvas.drawCircle(center - 3 * density, y, density, markerPaint)
-        canvas.drawCircle(center, y, density, markerPaint)
-        canvas.drawCircle(center + 3 * density, y, density, markerPaint)
+        val radius = 1.25f * density
+        val spacing = 4 * density
+        val y = (baseline + 4 * density).coerceAtMost(height - radius)
+        canvas.drawCircle(center - spacing, y, radius, markerPaint)
+        canvas.drawCircle(center, y, radius, markerPaint)
+        canvas.drawCircle(center + spacing, y, radius, markerPaint)
     }
 }

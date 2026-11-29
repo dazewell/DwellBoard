@@ -250,8 +250,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         startIndexOfMoreSuggestions = layoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
             context, suggestedWords, suggestionsStrip, this
         )
-        // DwellBoard: annotate displayed entries only, using the source already computed for the strip.
-        if (Settings.getValues()?.mShowSuggestionDetails == true && !suggestions.typedWordValid) {
+        // DwellBoard: "valid" can mean autocorrection was skipped, so use the entry's source.
+        if (Settings.getValues()?.mShowSuggestionDetails == true) {
             for (position in 0..<suggestionsStrip.childCount) {
                 val view = suggestionsStrip.getChildAt(position) as? helium314.keyboard.dwell.suggestions.SuggestionDetailsView ?: continue
                 val index = view.tag as? Int ?: continue
@@ -408,6 +408,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             wordView as? helium314.keyboard.dwell.suggestions.SuggestionDetailsView else null
         var action: helium314.keyboard.dwell.suggestions.SuggestionAction? = null
         var actionWord: String? = null
+        var explainedTypedText = false
         var showIcon = true
         if (wordView.tag is Int) {
             val index = wordView.tag as Int
@@ -416,15 +417,17 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             val type = info.sourceDict
             if (type == Dictionary.DICTIONARY_USER_TYPED || type == Dictionary.DICTIONARY_HARDCODED)
                 showIcon = false
-            // DwellBoard: a typed echo can still match a loaded entry outside the suggestion results.
+            // DwellBoard: a typed echo must never offer a block for its lowercased spelling.
             if (details != null && type == Dictionary.DICTIONARY_APPLICATION_DEFINED) {
                 showIcon = false
-            } else if (details != null && (showIcon || helium314.keyboard.dwell.suggestions.isTypedText(info))) {
+            } else if (details != null && showIcon) {
                 actionWord = info.word
                 action = listener.getSuggestionAction(info.word)
-                showIcon = showIcon || action != helium314.keyboard.dwell.suggestions.SuggestionAction.UNCONFIRMED
-                helium314.keyboard.latin.utils.Log.i("SuggestionStripView", "DWELL_SMOKE_suggestion-actions hold action=$action icon=$showIcon") // DwellBoard: verify the hold reaches action selection on device.
-                details.explain(if (showIcon) action.label else R.string.dwell_suggestion_typed)
+                helium314.keyboard.latin.utils.Log.i("SuggestionStripView", "DWELL_SMOKE_suggestion-actions hold action=$action") // DwellBoard: verify the hold reaches action selection on device.
+                details.explain(action.label)
+            } else if (details != null && helium314.keyboard.dwell.suggestions.isTypedText(info)) {
+                details.explain(R.string.dwell_suggestion_typed)
+                explainedTypedText = true
             }
         }
         if (showIcon) {
@@ -461,7 +464,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             showSourceDict(wordView)
             return true
         }
-        return showMoreSuggestions() || action != null // DwellBoard: the hold already produced an explanation
+        return showMoreSuggestions() || action != null || explainedTypedText // DwellBoard: the hold already produced an explanation
     }
 
     private fun showMoreSuggestions(): Boolean {

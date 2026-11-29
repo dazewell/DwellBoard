@@ -13,7 +13,7 @@
     <string name="dwell_suggestion_typed">Typed text</string>
     <string name="dwell_suggestion_block">Block suggestion</string>
     <string name="dwell_suggestion_learned">Forget learned word</string>
-    <string name="dwell_suggestion_personal">Remove personal suggestion</string>
+    <string name="dwell_suggestion_personal">Hide personal suggestion</string>
     <string name="dwell_suggestion_remove">Remove suggestion</string>
     <string name="dwell_suggestion_description">%1$s, %2$s</string>
     <!-- %s is the learned word -->
