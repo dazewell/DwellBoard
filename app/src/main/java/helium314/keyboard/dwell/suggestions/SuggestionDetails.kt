@@ -68,7 +68,10 @@ internal class SuggestionActionRow(context: Context) : Button(context) {
     fun matchPanel(panel: View) {
         val container = parent as? View ?: return
         val source = panel.background ?: return
-        container.background = source.constantState?.newDrawable(resources)?.mutate()?.apply { colorFilter = source.colorFilter }
+        container.background = source.constantState?.newDrawable(resources)?.mutate()
+        // The base is white and the theme colours it with a filter that a copy does not carry
+        // (Drawable.getColorFilter is often null), so tint it the way the panel itself is tinted.
+        Settings.getValues().mColors.setBackground(container, ColorType.MORE_SUGGESTIONS_BACKGROUND)
         container.setPadding(0, 0, 0, 0) // a drawable's padding would shift the already measured popup
     }
 
