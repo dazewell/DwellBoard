@@ -141,7 +141,7 @@ class KeepWordOnceTest {
     @Test fun skipCancelsAPendingHistoryWriteForTheTypedWord() {
         assertNotNull(pick(compose("wrd"), true))
         Mockito.verify(facilitator).unlearnFromUserHistory(eq("wrd"), any(), anyLong(),
-            eq(DictionaryFacilitator.UnlearnEvent.REJECTION))
+            eq(DictionaryFacilitator.UnlearnEvent.BACKSPACE))
     }
 
     @Test fun ordinaryPickDoesNotCancelHistoryWrites() {
