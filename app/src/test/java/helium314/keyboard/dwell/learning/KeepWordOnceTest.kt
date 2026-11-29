@@ -2,19 +2,25 @@
 package helium314.keyboard.dwell.learning
 
 import android.app.Application
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
 import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.ShadowInputMethodService
 import helium314.keyboard.dwell.FacilitatorHarness
 import helium314.keyboard.event.Event
+import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.CapsMode
 import helium314.keyboard.latin.DictionaryFacilitator
 import helium314.keyboard.latin.InputStyle
+import helium314.keyboard.latin.InputAttributes
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.WordComposer
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.inputlogic.InputLogic
+import helium314.keyboard.latin.inputlogic.SpaceState
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo
 import helium314.keyboard.latin.suggestions.SuggestedWords
@@ -93,22 +99,45 @@ class KeepWordOnceTest {
         Mockito.verify(facilitator).addToUserHistory(eq(word), anyBoolean(), any(), anyLong(), anyBoolean(), eq(true))
     }
 
+    private fun autospace(enabled: Boolean = true, inputType: Int = InputType.TYPE_CLASS_TEXT, locale: Locale = Locale.ENGLISH) {
+        context.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_SUGGESTION, enabled) }
+        ShadowInputMethodService.currentInputType = inputType
+        Settings.getInstance().loadSettings(context, locale,
+            InputAttributes(EditorInfo().apply { this.inputType = inputType }, false, context.packageName))
+    }
+
+    private fun type(character: Char) = logic.onCodeInput(Settings.getValues(),
+        Event.createEventForCodePointFromUnknownSource(character.code), CapsMode.OFF, ime.mHandler)
+
+    private fun assertSameAsOrdinaryPick(character: Char) {
+        autospace()
+        assertNotNull(pick(compose("wrd"), false))
+        type(character)
+        val ordinary = ShadowInputMethodService.text
+        reset()
+        autospace()
+        assertNotNull(pick(compose("wrd"), true))
+        assertEquals("wrd ", ShadowInputMethodService.text)
+        type(character)
+        assertEquals(ordinary, ShadowInputMethodService.text)
+    }
+
     @Test fun skipCommitsExactSpellingWithoutLearningAndNextPickLearns() {
         val skipped = compose("wrd")
         assertNotNull(pick(skipped, true))
-        assertEquals("wrd ", ShadowInputMethodService.text)
+        assertEquals("wrd", ShadowInputMethodService.text)
         assertEquals("", ShadowInputMethodService.composingText)
         assertFalse(composer.isComposingWord)
         Mockito.verify(facilitator, Mockito.never()).addToUserHistory(any(), anyBoolean(), any(), anyLong(), anyBoolean(), anyBoolean())
 
+        logic.mConnection.commitText(" ", 1)
         assertNotNull(pick(compose("blorpy"), false))
         assertEquals("wrd blorpy", ShadowInputMethodService.text)
         verifyLearned("blorpy")
     }
 
     @Test fun skipAddsOneImmediateSpaceWithSuggestionAutospaceEnabled() {
-        context.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_SUGGESTION, true) }
-        FacilitatorHarness.loadSettings(context)
+        autospace()
         assertNotNull(pick(compose("wrd"), true))
         assertEquals("wrd ", ShadowInputMethodService.text)
         assertNotNull(pick(compose("blorpy"), false))
@@ -123,23 +152,134 @@ class KeepWordOnceTest {
         verifyLearned("wrd")
     }
 
-    @Test fun resumedWordAdvancesOverItsExistingSpaceWithoutDuplicatingIt() {
-        logic.mConnection.commitText("wrd next", 1)
-        assertTrue(logic.mConnection.setSelection(0, 3))
-        assertNotNull(pick(compose("wrd"), true))
-        assertEquals("wrd next", ShadowInputMethodService.text)
-        assertEquals(4, ShadowInputMethodService.selectionStart)
-        assertEquals(4, ShadowInputMethodService.selectionEnd)
-        Mockito.verify(facilitator, Mockito.never()).addToUserHistory(any(), anyBoolean(), any(), anyLong(), anyBoolean(), anyBoolean())
+    @Test fun everyExistingSuffixKeepsItsTextAndCursor() {
+        for (suffix in listOf(" next", ", next", ". next", "\nnext", "\r\nnext")) {
+            reset()
+            autospace()
+            logic.mConnection.commitText("wrd$suffix", 1)
+            assertTrue(logic.mConnection.setSelection(0, 3))
+            assertNotNull(pick(compose("wrd"), true))
+            assertEquals("wrd$suffix", ShadowInputMethodService.text)
+            assertEquals(3, ShadowInputMethodService.selectionStart)
+            assertEquals(3, ShadowInputMethodService.selectionEnd)
+            Mockito.verify(facilitator, Mockito.never()).addToUserHistory(any(), anyBoolean(), any(), anyLong(), anyBoolean(), anyBoolean())
+        }
     }
 
-    @Test fun rejectedAdvanceDoesNotInsertAtAnUncertainCursor() {
-        logic.mConnection.commitText("wrd next", 1)
+    @Test fun keepingResumedWordPreservesExistingUndoHistory() {
+        context.prefs().edit { putBoolean(Settings.PREF_KEYBOARD_UNDO, true) }
+        autospace()
+        assertTrue(Settings.getValues().mKeyboardUndoEnabled)
+        logic.mConnection.commitText("old next", 1)
         assertTrue(logic.mConnection.setSelection(0, 3))
+        logic.mConnection.beginBatchEdit()
         val typed = compose("wrd")
-        ShadowInputMethodService.rejectSelectionAfter = 1
+        logic.mConnection.endBatchEdit()
         assertNotNull(pick(typed, true))
         assertEquals("wrd next", ShadowInputMethodService.text)
+        assertEquals(1, logic.mConnection.performKeyboardUndo(false))
+        assertEquals("old next", ShadowInputMethodService.text)
+    }
+
+    @Test fun periodAfterSkipMatchesOrdinarySuggestionPick() = assertSameAsOrdinaryPick('.')
+
+    @Test fun commaAfterSkipMatchesOrdinarySuggestionPick() = assertSameAsOrdinaryPick(',')
+
+    @Test fun explicitSpaceAfterSkipMatchesOrdinarySuggestionPick() = assertSameAsOrdinaryPick(' ')
+
+    @Test fun nextLetterAfterSkipMatchesOrdinarySuggestionPick() = assertSameAsOrdinaryPick('a')
+
+    @Test fun textInputAfterSkipMatchesOrdinarySuggestionPick() {
+        fun textInput() = logic.onTextInput(Settings.getValues(),
+            Event.createSoftwareTextEvent("abc", KeyCode.MULTIPLE_CODE_POINTS), CapsMode.OFF, ime.mHandler)
+        autospace()
+        assertNotNull(pick(compose("wrd"), false))
+        textInput()
+        val ordinary = ShadowInputMethodService.text
+        reset()
+        autospace()
+        assertNotNull(pick(compose("wrd"), true))
+        assertEquals("wrd ", ShadowInputMethodService.text)
+        textInput()
+        assertEquals(ordinary, ShadowInputMethodService.text)
+    }
+
+    @Test fun emailFieldDoesNotReceiveAnAutomaticSpace() {
+        autospace(inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        assertNotNull(pick(compose("wrd"), true))
+        assertEquals("wrd", ShadowInputMethodService.text)
+    }
+
+    @Test fun urlPrefixDoesNotReceiveAnAutomaticSpace() {
+        autospace()
+        logic.mConnection.commitText("https://", 1)
+        assertNotNull(pick(compose("wrd"), true))
+        assertEquals("https://wrd", ShadowInputMethodService.text)
+    }
+
+    @Test fun languageWithoutSpacesDoesNotReceiveAnAutomaticSpace() {
+        autospace(locale = Locale.forLanguageTag("th"))
+        assertFalse(Settings.getValues().mSpacingAndPunctuations.mCurrentLanguageHasSpaces)
+        assertNotNull(pick(compose("wrd"), true))
+        assertEquals("wrd", ShadowInputMethodService.text)
+    }
+
+    private fun prepare(event: Event): Int {
+        logic.mConnection.beginBatchEdit()
+        return try {
+            KeepWordOnce.prepareForInput(KeepWordOnce.SPACE_STATE, Settings.getValues(),
+                logic.mConnection, composer, event, false)
+        } finally {
+            logic.mConnection.endBatchEdit()
+        }
+    }
+
+    @Test fun shiftRemovesTheVisibleSpaceOnlyWhenThatOptionIsEnabled() {
+        for (removesSpace in listOf(false, true)) {
+            reset()
+            context.prefs().edit { putBoolean(Settings.PREF_SHIFT_REMOVES_AUTOSPACE, removesSpace) }
+            autospace()
+            assertNotNull(pick(compose("wrd"), true))
+            val shift = Event.createSoftwareKeypressEvent(KeyCode.SHIFT, 0, 0, 0, false)
+            assertEquals(if (removesSpace) SpaceState.NONE else KeepWordOnce.SPACE_STATE, prepare(shift))
+            assertEquals(if (removesSpace) "wrd" else "wrd ", ShadowInputMethodService.text)
+        }
+    }
+
+    @Test fun consumedEventRetiresTheVisibleSpaceStateWithoutDeletingTheSeparator() {
+        autospace()
+        assertNotNull(pick(compose("wrd"), true))
+        val consumed = Event.createConsumedEvent(Event.createEventForCodePointFromUnknownSource('a'.code))
+        assertEquals(SpaceState.NONE, prepare(consumed))
+        assertEquals("wrd ", ShadowInputMethodService.text)
+    }
+
+    @Test fun existingCompositionAndBatchWordRetireTheVisibleSpaceState() {
+        for (batch in listOf(false, true)) {
+            reset()
+            autospace()
+            assertNotNull(pick(compose("wrd"), true))
+            if (batch) composer.setBatchInputWord("next") else compose("next")
+            val before = ShadowInputMethodService.text
+            assertEquals(SpaceState.NONE, prepare(Event.createEventForCodePointFromUnknownSource('a'.code)))
+            assertEquals(before, ShadowInputMethodService.text)
+        }
+    }
+
+    @Test fun completedGlideRetiresTheVisibleSpaceStateWithoutDuplicatingItsSeparator() {
+        context.prefs().edit {
+            putBoolean(Settings.PREF_AUTOSPACE_AFTER_GESTURE_TYPING, false)
+            putBoolean(Settings.PREF_AUTO_CAP, false)
+        }
+        autospace()
+        assertNotNull(pick(compose("wrd"), true))
+        val glide = info("next", SuggestedWordInfo.KIND_CORRECTION)
+        val suggestions = SuggestedWords(listOf(glide), null, null, true, false, false, InputStyle.TAIL_BATCH, 2)
+        logic.onUpdateTailBatchInputCompleted(Settings.getValues(), suggestions, Mockito.mock(KeyboardSwitcher::class.java))
+        assertEquals("wrd next", ShadowInputMethodService.text)
+        assertEquals("next", ShadowInputMethodService.composingText)
+        val state = InputLogic::class.java.getDeclaredField("mSpaceState").apply { isAccessible = true }.getInt(logic)
+        assertEquals(SpaceState.NONE, state)
     }
 
     @Test fun staleSpellingAndNonTypedCandidatesHaveNoEffects() {

@@ -36,7 +36,7 @@ Unknown words are learned when you tap them in the suggestion strip. Known words
 
 ### Keep a word once <!-- #keep-word-once -->
 
-Swipe right on the word you typed in the suggestion strip to keep that spelling without learning it and add a space. Tapping the word, pressing Space and holding a suggestion keep their usual behavior. The next word uses normal correction and learning.
+Swipe right on the word you typed in the suggestion strip to keep that spelling without learning it. With "Autospace after suggestion" on, a space appears immediately at the end of text where automatic spacing is allowed. Tapping the word, pressing Space and holding a suggestion keep their usual behavior. The next word uses normal correction and learning.
 
 ### Show learned, blocked and skipped words <!-- #learned-word-popup --> <!-- #blocked-word-popup -->
 
