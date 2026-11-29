@@ -9,12 +9,14 @@
     <string name="dwell_typed_position_left">Left</string>
     <string name="dwell_typed_position_center">Center</string>
     <string name="dwell_typed_position_right">Right</string>
-    <string name="dwell_show_word_popups">Show learned and blocked words</string>
-    <string name="dwell_show_word_popups_summary">A new word briefly floats up from the suggestion strip once it can be suggested, and a removed suggestion when it gets blocked</string>
+    <string name="dwell_show_word_popups">Show learned, blocked and skipped words</string>
+    <string name="dwell_show_word_popups_summary">Words briefly float up from the suggestion strip when learned, blocked, or kept as typed without learning</string>
     <!-- %s is the learned word -->
-    <string name="dwell_learned_word_popup">💡%s</string>
+    <string name="dwell_learned_word_popup">💡 %s</string>
     <!-- %s is the word that will no longer be suggested -->
-    <string name="dwell_blocked_word_popup">🚫%s</string>
+    <string name="dwell_blocked_word_popup">🚫 %s</string>
+    <!-- %s is the spelling kept without learning -->
+    <string name="dwell_skipped_word_popup">↷ %s</string>
     <string name="dwell_app_name" translatable="false">DwellBoard</string>
     <!-- looked up by name as "theme_name_" + theme id, so they need tools:keep against resource shrinking -->
     <string name="theme_name_dwell_gboard_light" tools:keep="@string/theme_name_dwell_gboard_light">Gboard style (light)</string>

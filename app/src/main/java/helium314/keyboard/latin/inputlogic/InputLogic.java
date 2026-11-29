@@ -241,6 +241,8 @@ public final class InputLogic {
                 SystemClock.uptimeMillis(), mSpaceState,
                 getActualCapsMode(settingsValues, keyboardCapsMode));
         mConnection.beginBatchEdit();
+        // DwellBoard: a visible keep-once space follows the same rules as an ordinary suggestion's phantom space.
+        mSpaceState = helium314.keyboard.dwell.learning.KeepWordOnce.prepareForInput(mSpaceState, settingsValues, mConnection, mWordComposer, event, !rawText.isEmpty());
         if (GestureDataGatheringKt.useBackgroundGathering && mConnection.hasSelection())
             BackgroundGatheringCache.INSTANCE.onEditSelection(mConnection.getSelectedText(0), mConnection.getTextBeforeCursor(40, 0), mConnection.getTextAfterCursor(40, 0));
         if (mWordComposer.isComposingWord()) {
@@ -285,6 +287,20 @@ public final class InputLogic {
     // interface
     public InputTransaction onPickSuggestionManually(SettingsValues settingsValues, SuggestedWordInfo suggestionInfo,
             CapsMode keyboardCapsMode, LatinIME.UIHandler handler) {
+        // DwellBoard: keep the ordinary pick path unchanged for taps and popup suggestions.
+        return onPickSuggestionManually(settingsValues, suggestionInfo, keyboardCapsMode, handler, false);
+    }
+
+    // DwellBoard: a swipe commits through the same spacing path, without authorizing a learning write.
+    public InputTransaction onPickSuggestionManually(SettingsValues settingsValues, SuggestedWordInfo suggestionInfo,
+            CapsMode keyboardCapsMode, LatinIME.UIHandler handler, boolean keepOnce) {
+        if (keepOnce && !helium314.keyboard.dwell.learning.KeepWordOnce.canKeep(suggestionInfo, mWordComposer, mConnection))
+            return null;
+        // DwellBoard: cancel a still-delayed history write of this spelling, e.g. from the commit a resumed word came from.
+        // BACKSPACE, because upstream once removed stored history for every other unlearn event.
+        if (keepOnce) unlearnWord(mWordComposer.getTypedWord(), settingsValues, DictionaryFacilitator.UnlearnEvent.BACKSPACE);
+        final boolean spaceAfterKeptWord = keepOnce && settingsValues.mAutospaceAfterSuggestion
+                && helium314.keyboard.dwell.learning.KeepWordOnce.isAtTextEnd(mConnection); // DwellBoard: don't insert before existing text; read before the queued commit
         if (isInlineEmojiSearchAction()) {
             deleteTextReplacedByEmoji();
         }
@@ -300,7 +316,7 @@ public final class InputLogic {
             Event event = Event.createPunctuationSuggestionPickedEvent(suggestionInfo);
             return onCodeInput(settingsValues, event, keyboardCapsMode, handler);
         }
-        if (GestureDataGatheringKt.useBackgroundGathering) {
+        if (!keepOnce && GestureDataGatheringKt.useBackgroundGathering) { // DwellBoard: a skip is not a suggestion preference
             if (mWordComposer.isBatchMode())
                 // should only happen selecting different suggestion for gesture typed word
                 BackgroundGatheringCache.INSTANCE.onPickSuggestionAfterGesturing(suggestionInfo, mWordComposer.getTypedWord());
@@ -344,7 +360,10 @@ public final class InputLogic {
             return inputTransaction;
         }
 
-        commitChosenWord(settingsValues, suggestion, suggestionInfo, LastComposedWord.COMMIT_TYPE_MANUAL_PICK, LastComposedWord.NOT_A_SEPARATOR);
+        commitChosenWord(settingsValues, suggestion, suggestionInfo,
+                keepOnce ? helium314.keyboard.dwell.learning.KeepWordOnce.COMMIT_TYPE : LastComposedWord.COMMIT_TYPE_MANUAL_PICK,
+                LastComposedWord.NOT_A_SEPARATOR); // DwellBoard: carry the choice only for this commit
+        final boolean insertedKeepSpace = spaceAfterKeptWord && insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues); // DwellBoard: preserve field, language and URL spacing rules
         mConnection.endBatchEdit();
         // Don't allow cancellation of manual pick
         mLastComposedWord.deactivate();
@@ -354,8 +373,11 @@ public final class InputLogic {
         }
 
         // Space state must be updated before calling updateShiftState
-        if (settingsValues.mAutospaceAfterSuggestion)
+        if (keepOnce) mSpaceState = helium314.keyboard.dwell.learning.KeepWordOnce.stateAfterKeep(insertedKeepSpace,
+                settingsValues, mConnection); // DwellBoard: remember only a space this swipe actually inserted
+        else if (settingsValues.mAutospaceAfterSuggestion)
             mSpaceState = SpaceState.PHANTOM;
+        else if (mSpaceState == helium314.keyboard.dwell.learning.KeepWordOnce.SPACE_STATE) mSpaceState = SpaceState.NONE; // DwellBoard: an ordinary pick ends the one-time spacing state
         inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
         setInlineEmojiSearchAction(false);
 
@@ -497,6 +519,8 @@ public final class InputLogic {
             BackgroundGatheringCache.INSTANCE.onEditWord(mWordComposer.getTypedWord());
 
         Event processedEvent = mWordComposer.processEvent(event);
+        mConnection.beginBatchEdit(); // DwellBoard: normalize an eager space inside the same undo transaction as the next input
+        mSpaceState = helium314.keyboard.dwell.learning.KeepWordOnce.prepareForInput(mSpaceState, settingsValues, mConnection, mWordComposer, processedEvent, false);
         InputTransaction inputTransaction = new InputTransaction(settingsValues,
                 processedEvent, SystemClock.uptimeMillis(), mSpaceState,
                 getActualCapsMode(settingsValues, keyboardCapsMode));
@@ -505,7 +529,6 @@ public final class InputLogic {
             mDeleteCount = 0;
         }
         mLastKeyTime = inputTransaction.getTimestamp();
-        mConnection.beginBatchEdit();
         if (!mWordComposer.isComposingWord()) {
             // TODO: is this useful? It doesn't look like it should be done here, but rather after
             // a word is committed.
@@ -2387,6 +2410,7 @@ public final class InputLogic {
             insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues);
             mSpaceState = SpaceState.NONE;
         }
+        if (mSpaceState == helium314.keyboard.dwell.learning.KeepWordOnce.SPACE_STATE) mSpaceState = SpaceState.NONE; // DwellBoard: the glide already follows the visible separator
         mWordComposer.setBatchInputWord(batchInputText);
         enterInlineEmojiSearchIfNeeded(batchInputText.codePointAt(0), settingsValues);
         setComposingTextInternal(batchInputText, 1);
@@ -2533,7 +2557,8 @@ public final class InputLogic {
         }
         // Add the word to the user history dictionary
         // DwellBoard: a strip pick is the confirmation "learn new words only when tapped" waits for
-        performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext,
+        if (commitType != helium314.keyboard.dwell.learning.KeepWordOnce.COMMIT_TYPE) // DwellBoard: skip even known-word learning for this occurrence
+            performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext,
                 commitType == LastComposedWord.COMMIT_TYPE_MANUAL_PICK);
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;
