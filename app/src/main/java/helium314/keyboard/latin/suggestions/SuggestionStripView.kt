@@ -190,6 +190,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private lateinit var listener: Listener
     private var suggestedWords = SuggestedWords.emptyInstance
     private var startIndexOfMoreSuggestions = 0
+    private var moreSuggestionsSpace = Int.MAX_VALUE // DwellBoard: the action row shares the panel's available height.
     private var isExternalSuggestionVisible = false // Required to disable the more suggestions if other suggestions are visible
     private val layoutHelper = SuggestionStripLayoutHelper(context, attrs, defStyle, wordViews, dividerViews, debugInfoViews)
     private val moreSuggestionsView = moreSuggestionsContainer.findViewById<MoreSuggestionsView>(R.id.more_suggestions_view).apply {
@@ -302,6 +303,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun setMoreSuggestionsHeight(remainingHeight: Int) {
+        moreSuggestionsSpace = remainingHeight
         layoutHelper.setMoreSuggestionsHeight(remainingHeight)
     }
 
@@ -432,7 +434,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                 if (suggestedWords === shownSuggestions)
                     removeSuggestion(info.word, action == helium314.keyboard.dwell.suggestions.SuggestionAction.BLOCK)
             }
-            return showMoreSuggestions(withAction = true)
+            if (!showMoreSuggestions(withAction = true)) return false
+            // DwellBoard: a release from the initiating hold must never select through the footer.
+            moreSuggestionsView.setModalMode()
+            return true
         }
         var showIcon = true
         if (wordView.tag is Int) {
@@ -485,7 +490,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         }
         if (!moreSuggestionsView.show(
                 suggestedWords, if (hasMore) startIndexOfMoreSuggestions else suggestedWords.size,
-                moreSuggestionsContainer, layoutHelper, this
+                moreSuggestionsContainer, layoutHelper, this,
+                if (withAction) moreSuggestionsSpace else Int.MAX_VALUE
         )) {
             suggestionActionRow.reset()
             return false

@@ -114,19 +114,26 @@ class MoreSuggestionsView @JvmOverloads constructor(
 
     internal fun show(
         suggestedWords: SuggestedWords, fromIndex: Int, container: View,
-        layoutHelper: SuggestionStripLayoutHelper, parentView: View
+        layoutHelper: SuggestionStripLayoutHelper, parentView: View, availableHeight: Int
     ): Boolean {
         val maxWidth = parentView.width - container.paddingLeft - container.paddingRight
         val parentKeyboard = mainKeyboardView.keyboard ?: return false
-        val keyboard = moreSuggestionsBuilder.layout(
-            suggestedWords, fromIndex, maxWidth,
-            (maxWidth * layoutHelper.mMinMoreSuggestionsWidth).toInt(),
-            layoutHelper.maxMoreSuggestionsRow, parentKeyboard
-        ).build()
-        setKeyboard(keyboard)
         // DwellBoard: bound the action row to the strip width, including long translated labels.
         val widthSpec = MeasureSpec.makeMeasureSpec(parentView.width, MeasureSpec.AT_MOST)
-        container.measure(widthSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+        val heightSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        var maxRows = layoutHelper.maxMoreSuggestionsRow.coerceAtLeast(0)
+        do {
+            val keyboard = moreSuggestionsBuilder.layout(
+                suggestedWords, if (maxRows == 0) suggestedWords.size else fromIndex, maxWidth,
+                (maxWidth * layoutHelper.mMinMoreSuggestionsWidth).toInt(),
+                maxRows, parentKeyboard
+            ).build()
+            setKeyboard(keyboard)
+            container.measure(widthSpec, heightSpec)
+            // DwellBoard: keep the action and the suggestion rows inside the visible area.
+            if (maxRows == 0 || container.measuredHeight <= availableHeight - layoutHelper.mMoreSuggestionsBottomGap) break
+            maxRows--
+        } while (true)
 
         val pointX = parentView.width / 2
         val pointY = -layoutHelper.mMoreSuggestionsBottomGap
@@ -165,7 +172,7 @@ class MoreSuggestionsView @JvmOverloads constructor(
     }
 
     fun touchEvent(motionEvent: MotionEvent) {
-        if (!isShowingInParent) {
+        if (!isShowingInParent || isInModalMode) {
             return // Ignore any touch event while more suggestions panel hasn't been shown.
         }
         // In the sliding input mode. MotionEvent should be forwarded to MoreSuggestionsView.
