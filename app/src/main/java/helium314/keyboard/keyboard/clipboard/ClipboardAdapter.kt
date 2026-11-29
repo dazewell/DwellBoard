@@ -30,6 +30,7 @@ class ClipboardAdapter(
     var itemTypeFace: Typeface? = null
     var itemTextColor = 0
     var itemTextSize = 0f
+    var onLinkPick: ((String) -> Unit)? = null // DwellBoard: #clip-links - OnKeyEventListener only knows clip ids
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val view = LayoutInflater.from(parent.context)
@@ -88,6 +89,8 @@ class ClipboardAdapter(
             pinnedIconView.visibility = if (historyEntry.isPinned) View.VISIBLE else View.GONE
             contentImageView.visibility = if (historyEntry.filename != null) View.VISIBLE else View.GONE
             contentTextView.visibility = if (contentTextView.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+            // DwellBoard: #clip-links - links found in the clip, shown inside its item; every bind, as views are recycled
+            helium314.keyboard.dwell.clipboard.ClipLinkRows.bind(contentTextView, historyEntry, { keyEventListener.onKeyDown(historyEntry.id) }, onLinkPick)
         }
 
         @SuppressLint("ClickableViewAccessibility")
