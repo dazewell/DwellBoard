@@ -228,7 +228,7 @@ class ClipboardHistoryManager(
             else latinIME.onEvent(Event.createSoftwareKeypressEvent(KeyCode.CLIPBOARD_PASTE, 0,
                 Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
             AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, it, HapticEvent.KEY_PRESS)
-            binding.root.isGone = true
+            (clipboardSuggestionView ?: binding.root).isGone = true // DwellBoard: #clip-links - also hides the link chip
         }
         textView.setOnClickListener(onClickListener)
 
@@ -262,6 +262,14 @@ class ClipboardHistoryManager(
         colors.setBackground(binding.root, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
 
         clipboardSuggestionView = binding.root
+        // DwellBoard: #clip-links - a link in the clip gets its own chip; the row replaces the view so tap and X hide both
+        if (hasText && !hasImage) clipboardSuggestionView = helium314.keyboard.dwell.clipboard.ClipLinkChip.wrap(binding.root, content,
+            { isClipSensitive(inputType) }) { url, view ->
+            dontShowCurrentSuggestion = true
+            latinIME.onTextInput(url)
+            AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, view, HapticEvent.KEY_PRESS)
+            clipboardSuggestionView?.isGone = true
+        }
         return clipboardSuggestionView
     }
 
