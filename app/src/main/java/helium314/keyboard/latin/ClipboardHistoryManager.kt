@@ -264,7 +264,7 @@ class ClipboardHistoryManager(
         clipboardSuggestionView = binding.root
         // DwellBoard: #clip-links - a link in the clip gets its own chip; the row replaces the view so tap and X hide both
         if (hasText && !hasImage) clipboardSuggestionView = helium314.keyboard.dwell.clipboard.ClipLinkChip.wrap(binding.root, content,
-            { isClipSensitive(inputType) }) { url, view ->
+            { ClipboardManagerCompat.getClipSensitivity(clipData.description) ?: InputTypeUtils.isPasswordInputType(inputType) }) { url, view ->
             dontShowCurrentSuggestion = true
             latinIME.onTextInput(url)
             AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, view, HapticEvent.KEY_PRESS)

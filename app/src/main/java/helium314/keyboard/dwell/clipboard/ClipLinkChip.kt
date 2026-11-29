@@ -18,8 +18,7 @@ import helium314.keyboard.latin.settings.Settings
 object ClipLinkChip {
     /**
      * Returns [clipChip] untouched when the clip holds no link besides other text, otherwise a row of
-     * [clipChip] and a link chip that calls [onPick]. [isSensitive] is only evaluated once a link is found,
-     * as it reads the system clip again.
+     * [clipChip] and a link chip that calls [onPick]. [isSensitive] is only evaluated once a link is found.
      */
     fun wrap(clipChip: View, content: CharSequence, isSensitive: () -> Boolean, onPick: (String, View) -> Unit): View {
         val values = Settings.getValues()
