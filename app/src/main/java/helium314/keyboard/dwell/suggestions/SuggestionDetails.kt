@@ -2,9 +2,11 @@ package helium314.keyboard.dwell.suggestions
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.RippleDrawable
+import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
@@ -13,6 +15,7 @@ import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Settings
+import kotlin.math.max
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo
 
@@ -43,7 +46,23 @@ internal class SuggestionActionRow(context: Context) : Button(context) {
         )
         isAllCaps = false
         compoundDrawablePadding = (8 * resources.displayMetrics.density).toInt()
+        // A start drawable stays at the edge while centred text moves away from it, so lay both out
+        // from the start and centre them as one group in onDraw.
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
         visibility = GONE
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        var textWidth = 0f
+        val textLayout = layout
+        if (textLayout != null) for (i in 0..<textLayout.lineCount) textWidth = max(textWidth, textLayout.getLineWidth(i))
+        val icon = compoundDrawablesRelative[0]
+        val content = textWidth + (icon?.let { it.intrinsicWidth + compoundDrawablePadding } ?: 0)
+        val shift = max(0f, (width - paddingLeft - paddingRight - content) / 2)
+        canvas.save()
+        canvas.translate(if (layoutDirection == LAYOUT_DIRECTION_RTL) -shift else shift, 0f)
+        super.onDraw(canvas)
+        canvas.restore()
     }
 
     fun bind(action: SuggestionAction, activate: () -> Unit) {
