@@ -88,7 +88,7 @@ public final class MoreSuggestions extends Keyboard {
             mNumRows = index == fromIndex ? 0 : row + 1;
             mBaseWidth = mOccupiedWidth = Math.max(
                     minWidth, calcurateMaxRowWidth(fromIndex, index));
-            mBaseHeight = mOccupiedHeight = mNumRows == 0 ? 0 : mNumRows * mDefaultAbsoluteRowHeight + mVerticalGap;
+            mBaseHeight = mOccupiedHeight = mNumRows * mDefaultAbsoluteRowHeight + mVerticalGap;
             return index - fromIndex;
         }
 
@@ -99,7 +99,7 @@ public final class MoreSuggestions extends Keyboard {
             if (footer == null) return;
             final float padding = context.getResources().getDimension(R.dimen.config_more_suggestions_key_horizontal_padding);
             mBaseWidth = mOccupiedWidth = Math.max(mOccupiedWidth, Math.min(maxWidth, footer.contentWidth(paint, padding)));
-            mBaseHeight = mOccupiedHeight += mDefaultAbsoluteRowHeight + (mNumRows == 0 ? mVerticalGap : 0);
+            mBaseHeight = mOccupiedHeight += mDefaultAbsoluteRowHeight;
         }
 
         private boolean fitInWidth(final int startIndex, final int endIndex, final int width) {
