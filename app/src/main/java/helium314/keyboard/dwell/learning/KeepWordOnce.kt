@@ -31,7 +31,8 @@ object KeepWordOnce {
             connection.removeTrailingSpace()
             return SpaceState.NONE
         }
-        if (!textInput && event.isFunctionalKeyEvent) return state
+        // Shift+Enter is functional but types a line break, which must not keep the space in front of it.
+        if (!textInput && event.isFunctionalKeyEvent && event.keyCode != KeyCode.SHIFT_ENTER) return state
         // Inside the next input's batch: replay the visible space through the normal suggestion-spacing rules.
         connection.removeTrailingSpace()
         return SpaceState.PHANTOM

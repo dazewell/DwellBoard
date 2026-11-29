@@ -109,16 +109,18 @@ class KeepWordOnceTest {
     private fun type(character: Char) = logic.onCodeInput(Settings.getValues(),
         Event.createEventForCodePointFromUnknownSource(character.code), CapsMode.OFF, ime.mHandler)
 
-    private fun assertSameAsOrdinaryPick(character: Char) {
+    private fun assertSameAsOrdinaryPick(character: Char) = assertSameAsOrdinaryPick { type(character) }
+
+    private fun assertSameAsOrdinaryPick(input: () -> Unit) {
         autospace()
         assertNotNull(pick(compose("wrd"), false))
-        type(character)
+        input()
         val ordinary = ShadowInputMethodService.text
         reset()
         autospace()
         assertNotNull(pick(compose("wrd"), true))
         assertEquals("wrd ", ShadowInputMethodService.text)
-        type(character)
+        input()
         assertEquals(ordinary, ShadowInputMethodService.text)
     }
 
@@ -188,6 +190,11 @@ class KeepWordOnceTest {
     @Test fun explicitSpaceAfterSkipMatchesOrdinarySuggestionPick() = assertSameAsOrdinaryPick(' ')
 
     @Test fun nextLetterAfterSkipMatchesOrdinarySuggestionPick() = assertSameAsOrdinaryPick('a')
+
+    @Test fun shiftEnterAfterSkipMatchesOrdinarySuggestionPick() = assertSameAsOrdinaryPick {
+        logic.onCodeInput(Settings.getValues(), Event.createSoftwareKeypressEvent(KeyCode.SHIFT_ENTER, 0, 0, 0, false),
+            CapsMode.OFF, ime.mHandler)
+    }
 
     @Test fun textInputAfterSkipMatchesOrdinarySuggestionPick() {
         fun textInput() = logic.onTextInput(Settings.getValues(),
