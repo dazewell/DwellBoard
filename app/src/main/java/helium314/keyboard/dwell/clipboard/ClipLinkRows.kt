@@ -58,13 +58,13 @@ object ClipLinkRows {
                 isSoundEffectsEnabled = false
                 compoundDrawablePadding = pad
                 setPadding(0, pad, 0, 0)
-                contentDescription = context.getString(R.string.dwell_clip_links_paste)
                 container.addView(this)
             }
             line.typeface = contentText.typeface
             line.setTextColor(contentText.currentTextColor)
             line.setTextSize(TypedValue.COMPLEX_UNIT_PX, contentText.textSize * 0.9f)
             line.text = ClipUrls.display(url)
+            line.contentDescription = context.getString(R.string.dwell_clip_links_paste, line.text)
             val icon = ContextCompat.getDrawable(context, R.drawable.ic_link)?.mutate()
             val size = line.lineHeight
             icon?.setBounds(0, 0, size, size)

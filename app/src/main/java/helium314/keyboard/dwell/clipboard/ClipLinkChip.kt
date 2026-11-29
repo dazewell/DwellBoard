@@ -41,7 +41,7 @@ object ClipLinkChip {
         KeyboardTypeface.applyToTextView(textView)
         textView.text = ClipUrls.display(url)
         textView.ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
-        textView.contentDescription = context.getString(R.string.dwell_clip_links_paste)
+        textView.contentDescription = context.getString(R.string.dwell_clip_links_paste, textView.text)
         // mutate, as the colour filter would otherwise also tint the shared drawable elsewhere
         val icon = ContextCompat.getDrawable(context, R.drawable.ic_link)?.mutate()
         icon?.setBounds(0, 0, textView.lineHeight, textView.lineHeight)
