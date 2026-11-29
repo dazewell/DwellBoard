@@ -702,6 +702,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onStartInputView(final EditorInfo editorInfo, final boolean restarting) {
+        helium314.keyboard.dwell.learning.KeepWordOnceSmoke.begin(); // DwellBoard: temporary smoke liveness marker
         mHandler.onStartInputView(editorInfo, restarting);
         mStatsUtilsManager.onStartInputView();
     }
@@ -1372,6 +1373,7 @@ public class LatinIME extends InputMethodService implements
     // interface
     @Override
     public void pickSuggestionManually(SuggestedWordInfo suggestionInfo) {
+        helium314.keyboard.dwell.learning.KeepWordOnceSmoke.ordinaryPick(); // DwellBoard: detect a swipe falling through to a tap
         InputTransaction completeInputTransaction = mInputLogic.onPickSuggestionManually(
                 mSettings.getCurrent(), suggestionInfo, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler);
         updateStateAfterInputTransaction(completeInputTransaction);
@@ -1383,6 +1385,7 @@ public class LatinIME extends InputMethodService implements
         InputTransaction transaction = mInputLogic.onPickSuggestionManually(
                 mSettings.getCurrent(), suggestionInfo, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler, true);
         if (transaction == null) return;
+        helium314.keyboard.dwell.learning.KeepWordOnceSmoke.kept(); // DwellBoard: temporary smoke completion marker
         updateStateAfterInputTransaction(transaction);
         AudioAndHapticFeedbackManager.getInstance().performHapticFeedback(mSuggestionStripView, HapticEvent.KEY_LONG_PRESS);
         helium314.keyboard.dwell.learning.WordPopup.onSkippedAsIs(suggestionInfo.getWord());
