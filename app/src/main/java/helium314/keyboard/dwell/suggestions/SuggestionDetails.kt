@@ -1,11 +1,9 @@
 package helium314.keyboard.dwell.suggestions
 
-import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Paint
+import android.os.Build
+import android.widget.PopupMenu
 import android.widget.TextView
-import helium314.keyboard.accessibility.AccessibilityUtils
-import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo
@@ -26,45 +24,31 @@ enum class SuggestionAction(val label: Int, val icon: Int = 0) {
     }
 }
 
-internal fun isTypedText(info: SuggestedWordInfo): Boolean =
+fun isTypedText(info: SuggestedWordInfo): Boolean =
     info.isKindOf(SuggestedWordInfo.KIND_TYPED) && info.sourceDict == Dictionary.DICTIONARY_USER_TYPED
 
-internal class SuggestionDetailsView(context: Context) :
-    TextView(context, null, R.attr.suggestionWordStyle) {
-    private val markerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val density = resources.displayMetrics.density
-    private var typedTextMarked = false
 
-    fun markTypedText() {
-        typedTextMarked = true
-        contentDescription = context.getString(R.string.dwell_suggestion_description, contentDescription, context.getString(R.string.dwell_suggestion_typed))
-        invalidate()
+internal fun showSuggestionMenu(
+    anchor: TextView,
+    action: SuggestionAction,
+    moreSuggestions: (() -> Unit)?,
+    remove: () -> Unit,
+): PopupMenu {
+    val context = anchor.context
+    val popup = PopupMenu(context, anchor)
+    val icon = if (action.icon != 0) context.getDrawable(action.icon)
+        else KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_BIN, context)
+    popup.menu.add(action.label).setIcon(icon).setOnMenuItemClickListener {
+        remove()
+        true
     }
-
-    fun clearTypedTextMarker() {
-        if (!typedTextMarked) return
-        typedTextMarked = false
-        invalidate()
+    if (moreSuggestions != null) {
+        popup.menu.add(R.string.dwell_suggestion_more).setOnMenuItemClickListener {
+            moreSuggestions()
+            true
+        }
     }
-
-    fun explain(label: Int) {
-        val explanation = context.getString(label)
-        contentDescription = context.getString(R.string.dwell_suggestion_description, text, explanation)
-        KeyboardSwitcher.getInstance().showSuggestionActionHint(explanation)
-        val accessibility = AccessibilityUtils.instance
-        if (accessibility.isTouchExplorationEnabled) accessibility.announceForAccessibility(this, explanation)
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        if (!typedTextMarked) return
-        markerPaint.color = currentTextColor
-        val center = width / 2f
-        val radius = 1.25f * density
-        val spacing = 4 * density
-        val y = (baseline + 4 * density).coerceAtMost(height - radius)
-        canvas.drawCircle(center - spacing, y, radius, markerPaint)
-        canvas.drawCircle(center, y, radius, markerPaint)
-        canvas.drawCircle(center + spacing, y, radius, markerPaint)
-    }
+    if (Build.VERSION.SDK_INT >= 29) popup.setForceShowIcon(true)
+    popup.show()
+    return popup
 }
