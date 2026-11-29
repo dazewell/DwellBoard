@@ -38,6 +38,10 @@ Words that are in no dictionary are learned only when you tap them in the sugges
 
 When a word in no dictionary can now be suggested, it floats up from the strip as "💡word" and fades. With "Learn new words only when tapped" that is the tap; otherwise the second time you type it, 25 seconds later, if you are still in that field. Removing a suggestion that gets blocked, not just forgotten, shows "🚫word". Setting: Text correction → "Show learned and blocked words", off by default.
 
+### Suggestion details <!-- #suggestion-actions -->
+
+Dots under typed text distinguish it from dictionary suggestions. Hold a suggestion to see what removing it does. A circle-slash means block, an undo arrow means forget a learned word, and a bin can remove a personal suggestion. Setting: Text correction → "Show suggestion details", off by default.
+
 ### Instant space after punctuation <!-- #punctuation-autospace --> <!-- #punctuation-space-swap -->
 
 With the setting on, typing , ; : ! ? after a word, ; ! ? after a number, or a dash after "word ", "2 " or ") ", adds the space right away; the next letter gets it. The same marks typed after "word " move in front of that space: "word ," becomes "word, ". Setting: Text correction → "Autospace after punctuation", off by default.

@@ -77,6 +77,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         fun pickSuggestionManually(word: SuggestedWordInfo?)
         fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean)
         fun removeSuggestion(word: String?)
+        fun getSuggestionAction(word: String): helium314.keyboard.dwell.suggestions.SuggestionAction // DwellBoard: the strip's source can differ from the removal target
         fun removeExternalSuggestions()
         fun onSwipeDownOnToolbar()
     }
@@ -94,7 +95,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         val colors = Settings.getValues().mColors
         colors.setBackground(this, ColorType.STRIP_BACKGROUND)
         repeat(SuggestedWords.MAX_SUGGESTIONS) {
-            val word = TextView(context, null, R.attr.suggestionWordStyle)
+            val word = helium314.keyboard.dwell.suggestions.SuggestionDetailsView(context) // DwellBoard: draws the marker without changing suggestion text
             word.contentDescription = resources.getString(R.string.spoken_empty_suggestion)
             word.setOnClickListener(this)
             word.setOnLongClickListener(this)
@@ -249,6 +250,17 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         startIndexOfMoreSuggestions = layoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
             context, suggestedWords, suggestionsStrip, this
         )
+        // DwellBoard: annotate displayed entries only, using the source already computed for the strip.
+        if (Settings.getValues()?.mShowSuggestionDetails == true && !suggestions.typedWordValid) {
+            for (position in 0..<suggestionsStrip.childCount) {
+                val view = suggestionsStrip.getChildAt(position) as? helium314.keyboard.dwell.suggestions.SuggestionDetailsView ?: continue
+                val index = view.tag as? Int ?: continue
+                if (view.text.isNotEmpty() && index in 0..<suggestions.size &&
+                    helium314.keyboard.dwell.suggestions.isTypedText(suggestions.getInfo(index))) {
+                    view.markTypedText()
+                }
+            }
+        }
         isExternalSuggestionVisible = false
         updateKeys()
     }
@@ -391,18 +403,36 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     @SuppressLint("ClickableViewAccessibility") // no need for View#performClick, we only return false mostly anyway
     private fun onLongClickSuggestion(wordView: TextView): Boolean {
+        // DwellBoard: resolve and remove the same full suggestion, even when the label was ellipsized.
+        val details = if (Settings.getValues().mShowSuggestionDetails)
+            wordView as? helium314.keyboard.dwell.suggestions.SuggestionDetailsView else null
+        var action: helium314.keyboard.dwell.suggestions.SuggestionAction? = null
+        var actionWord: String? = null
         var showIcon = true
         if (wordView.tag is Int) {
             val index = wordView.tag as Int
-            val type = suggestedWords.getInfo(index).sourceDict
+            if (index !in 0..<suggestedWords.size) return false
+            val info = suggestedWords.getInfo(index)
+            val type = info.sourceDict
             if (type == Dictionary.DICTIONARY_USER_TYPED || type == Dictionary.DICTIONARY_HARDCODED)
                 showIcon = false
+            // DwellBoard: a typed echo can still match a loaded entry outside the suggestion results.
+            if (details != null && type == Dictionary.DICTIONARY_APPLICATION_DEFINED) {
+                showIcon = false
+            } else if (details != null && (showIcon || helium314.keyboard.dwell.suggestions.isTypedText(info))) {
+                actionWord = info.word
+                action = listener.getSuggestionAction(info.word)
+                showIcon = showIcon || action != helium314.keyboard.dwell.suggestions.SuggestionAction.REMOVE
+                details.explain(if (showIcon) action.label else R.string.dwell_suggestion_typed)
+            }
         }
         if (showIcon) {
-            val icon = KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_BIN, context)!!
+            val icon = action?.icon?.takeIf { it != 0 }?.let { androidx.core.content.ContextCompat.getDrawable(context, it) }
+                ?: KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_BIN, context)!!
             Settings.getValues().mColors.setColor(icon, ColorType.REMOVE_SUGGESTION_ICON)
             val w = icon.intrinsicWidth
             val h = icon.intrinsicHeight
+            val targetWord = actionWord
             wordView.setCompoundDrawablesWithIntrinsicBounds(icon, null, null, null)
             wordView.ellipsize = TextUtils.TruncateAt.END
             val downOk = AtomicBoolean(false)
@@ -411,7 +441,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                     val x = motionEvent.x
                     val y = motionEvent.y
                     if (0 < x && x < w && 0 < y && y < h) {
-                        removeSuggestion(wordView)
+                        removeSuggestion(targetWord ?: wordView.text.toString())
                         wordView.cancelLongPress()
                         wordView.isPressed = false
                         return@setOnTouchListener true
@@ -430,7 +460,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             showSourceDict(wordView)
             return true
         }
-        return showMoreSuggestions()
+        return showMoreSuggestions() || action != null // DwellBoard: the hold already produced an explanation
     }
 
     private fun showMoreSuggestions(): Boolean {
@@ -466,8 +496,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         KeyboardSwitcher.getInstance().showToast(text, true)
     }
 
-    private fun removeSuggestion(wordView: TextView) {
-        val word = wordView.text.toString()
+    private fun removeSuggestion(word: String) {
         listener.removeSuggestion(word)
         moreSuggestionsView.dismissPopupKeysPanel()
         // show suggestions, but without the removed word
@@ -494,6 +523,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         dismissMoreSuggestionsPanel()
         for (word in wordViews) {
             word.setOnTouchListener(null)
+            (word as helium314.keyboard.dwell.suggestions.SuggestionDetailsView).clearTypedTextMarker() // DwellBoard: slots are reused for other sources
         }
     }
 

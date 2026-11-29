@@ -1425,6 +1425,14 @@ public class LatinIME extends InputMethodService implements
     }
 
     @Override
+    public helium314.keyboard.dwell.suggestions.SuggestionAction getSuggestionAction(final String word) {
+        // DwellBoard: the gesture data dictionary cannot remove suggestions.
+        return mDictionaryFacilitator instanceof DictionaryFacilitatorImpl facilitator
+                ? facilitator.getSuggestionAction(word)
+                : helium314.keyboard.dwell.suggestions.SuggestionAction.REMOVE;
+    }
+
+    @Override
     public void removeExternalSuggestions() {
         setNeutralSuggestionStrip();
         mHandler.postResumeSuggestions(false);

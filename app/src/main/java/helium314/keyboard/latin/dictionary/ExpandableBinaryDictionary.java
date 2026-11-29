@@ -397,6 +397,16 @@ abstract public class ExpandableBinaryDictionary extends Dictionary {
         return false;
     }
 
+    // DwellBoard: a long-press hint must not wait for writes or trigger a dictionary reload.
+    public boolean hasLoadedEntry(final String word) {
+        if (!mLock.readLock().tryLock()) return false;
+        try {
+            return !mIsReloading.get() && mBinaryDictionary != null && isInDictionaryLocked(word);
+        } finally {
+            mLock.readLock().unlock();
+        }
+    }
+
     protected boolean isInDictionaryLocked(final String word) {
         if (mBinaryDictionary == null) return false;
         return mBinaryDictionary.isInDictionary(word);

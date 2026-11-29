@@ -643,6 +643,18 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
     private fun isBlacklisted(word: String): Boolean = dictionaryGroups.any { it.isBlacklisted(word) }
 
+    // DwellBoard: removal can block a word in a different language or source than the strip shows.
+    fun getSuggestionAction(word: String): helium314.keyboard.dwell.suggestions.SuggestionAction {
+        val groups = dictionaryGroups
+        if (groups.any { it.canBlockSuggestion(word) })
+            return helium314.keyboard.dwell.suggestions.SuggestionAction.forEntries(canBlock = true)
+        return helium314.keyboard.dwell.suggestions.SuggestionAction.forEntries(
+            canBlock = false,
+            learned = groups.any { it.getSubDict(Dictionary.TYPE_USER_HISTORY)?.hasLoadedEntry(word) == true },
+            personal = groups.any { it.getSubDict(Dictionary.TYPE_USER)?.hasLoadedEntry(word) == true }
+        )
+    }
+
     override fun removeWord(word: String) {
         helium314.keyboard.dwell.learning.RemovedWords.markRemoved(word, dictionaryGroups.map { it.locale }) // DwellBoard: a waiting history write must not undo this
         for (dictionaryGroup in dictionaryGroups) {
@@ -758,6 +770,12 @@ private class DictionaryGroup(
     context: Context? = null
 ) {
     private val subDicts: ConcurrentHashMap<String, ExpandableBinaryDictionary> = ConcurrentHashMap(subDicts)
+
+    // DwellBoard: use positive matches only, since dictionaries can be reloading during a hold.
+    fun canBlockSuggestion(word: String): Boolean =
+        getSubDict(Dictionary.TYPE_CONTACTS)?.hasLoadedEntry(word) == true ||
+            getSubDict(Dictionary.TYPE_APPS)?.hasLoadedEntry(word) == true ||
+            mainDict?.let { it.isValidWord(word) || it.isValidWord(word.lowercase(locale)) } == true
 
     /** Removes a word from all dictionaries in this group. If the word is in a read-only dictionary, it is blacklisted. */
     fun removeWord(word: String) {

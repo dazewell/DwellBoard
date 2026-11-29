@@ -417,10 +417,15 @@ class KeyboardSwitcher private constructor() {
         }
     }
 
+    // DwellBoard: a new long-press must replace the previous action's explanation.
+    fun showSuggestionActionHint(text: String) = showFakeToast(text, 2000, replace = true)
+
     // Displays a toast-like message with the provided text for a specified duration.
-    private fun showFakeToast(text: String, timeMillis: Int) {
+    private fun showFakeToast(text: String, timeMillis: Int, replace: Boolean = false) {
         val fakeToast = inputView?.fakeToast?.root ?: return
-        if (fakeToast.isVisible) return
+        if (fakeToast.isVisible && !replace) return
+        // DwellBoard: cancel the previous view's hide callback before replacing its text.
+        (fakeToast.getTag(R.id.fakeToast) as? Runnable)?.let(fakeToast::removeCallbacks)
 
         val appIcon = fakeToast.compoundDrawables[0]
         if (appIcon != null) {
@@ -433,10 +438,13 @@ class KeyboardSwitcher private constructor() {
         fakeToast.bringToFront()
         fakeToast.startAnimation(AnimationUtils.loadAnimation(latinIME, R.anim.fade_in))
 
-        fakeToast.postDelayed({
+        val hideToast = Runnable {
             fakeToast.startAnimation(AnimationUtils.loadAnimation(latinIME, R.anim.fade_out))
             fakeToast.isGone = true
-        }, timeMillis.toLong())
+            fakeToast.setTag(R.id.fakeToast, null)
+        }
+        fakeToast.setTag(R.id.fakeToast, hideToast)
+        fakeToast.postDelayed(hideToast, timeMillis.toLong())
     }
 
     fun setBackgroundGatheringIndicator(enabled: Boolean, hasData: Boolean, saving: Boolean) {
