@@ -313,7 +313,8 @@ fun createCorrectionSettings(context: Context) = listOf(
             stringResource(R.string.dwell_typed_position_center) to helium314.keyboard.dwell.learning.TypedWordPosition.CENTER.ordinal,
             stringResource(R.string.dwell_typed_position_right) to helium314.keyboard.dwell.learning.TypedWordPosition.RIGHT.ordinal
         )
-        helium314.keyboard.settings.preferences.ListPreference(it, items, Defaults.PREF_LEARN_ONLY_PICKED_TYPED_POSITION)
+        helium314.keyboard.settings.preferences.ListPreference(it, items, Defaults.PREF_LEARN_ONLY_PICKED_TYPED_POSITION,
+            description = stringResource(R.string.dwell_learn_only_picked_typed_position_summary))
     },
     Setting(context, Settings.PREF_SHOW_WORD_POPUPS,
         R.string.dwell_show_word_popups, R.string.dwell_show_word_popups_summary
