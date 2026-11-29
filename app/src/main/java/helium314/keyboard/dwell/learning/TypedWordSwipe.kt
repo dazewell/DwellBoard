@@ -27,6 +27,10 @@ class TypedWordSwipe(context: Context) {
     private var furthestX = 0f
     private var ownsStream = false
 
+    // True while the touch can still become a keep. The strip's slide-up for more suggestions fires after 10 dp,
+    // before the keep threshold, so it waits while this holds.
+    val isTracking get() = candidate != null
+
     // Redrawing the strip invalidates its word, but must not return an already-cancelled stream to a click listener.
     fun invalidate() { candidate = null; candidateView = null; suggestionsAtDown = null }
 
@@ -84,7 +88,8 @@ class TypedWordSwipe(context: Context) {
                 if (dx < furthestX - slop || dx < threshold || dx < 2 * dy) invalidate()
                 furthestX = max(furthestX, dx)
             } else if (event.eventTime - event.downTime >= ViewConfiguration.getLongPressTimeout()
-                || dx < -slop || (dy > slop && dy >= abs(dx))) {
+                || dx < -slop || (dy > slop && 2 * dy > dx)) {
+                // Leaving the cone a keep accepts hands the touch back, so steeper swipes reach the vertical gestures.
                 invalidate()
             } else if (dx >= threshold && dx >= 2 * dy) {
                 ownsStream = true

@@ -199,7 +199,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                     return true
                 }
 
-                return if (!isExternalSuggestionVisible && toolbarContainer.visibility != VISIBLE && deltaY > 0 && dy < (-10).dpToPx(resources)) showMoreSuggestions()
+                return if (!isExternalSuggestionVisible && toolbarContainer.visibility != VISIBLE && deltaY > 0 && dy < (-10).dpToPx(resources)
+                    && !typedWordSwipe.isTracking) showMoreSuggestions() // DwellBoard: a rightward keep swipe may drift up past 10 dp
                 else false
             }
         }

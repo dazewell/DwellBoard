@@ -18,6 +18,7 @@ import org.robolectric.Shadows.shadowOf
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -96,6 +97,25 @@ class TypedWordSwipeTest {
         touch(MotionEvent.ACTION_MOVE, y = -distance)
         touch(MotionEvent.ACTION_UP, 10 + distance)
         assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP), forwarded)
+        assertTrue(kept.isEmpty())
+    }
+
+    @Test fun `a swipe drifting up inside the keep cone stays tracked and is kept`() {
+        val dp = distance / 100
+        down()
+        touch(MotionEvent.ACTION_MOVE, 10 + 28 * dp, 20 - 10.5f * dp)
+        assertTrue(swipe.isTracking)
+        touch(MotionEvent.ACTION_MOVE, 10 + 40 * dp, 20 - 15 * dp, elapsed = 20)
+        touch(MotionEvent.ACTION_UP, 10 + 40 * dp, 20 - 15 * dp, elapsed = 30)
+        assertEquals(listOf("wrd"), kept)
+    }
+
+    @Test fun `a swipe steeper than the keep cone is handed back to the strip`() {
+        val dp = distance / 100
+        down()
+        touch(MotionEvent.ACTION_MOVE, 10 + 20 * dp, 20 - 12 * dp)
+        assertFalse(swipe.isTracking)
+        touch(MotionEvent.ACTION_UP, 10 + distance, 20 - 12 * dp, elapsed = 30)
         assertTrue(kept.isEmpty())
     }
 
