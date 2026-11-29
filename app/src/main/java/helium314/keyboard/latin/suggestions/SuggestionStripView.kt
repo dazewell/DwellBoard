@@ -101,6 +101,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             colors.setBackground(word, ColorType.STRIP_BACKGROUND)
             wordViews.add(word)
             val divider = inflater.inflate(R.layout.suggestion_divider, null)
+            // DwellBoard: the divider drawable is a fixed translucent black, invisible on dark strips;
+            // SRC_IN keeps its alpha but takes the theme's text colour
+            (divider as android.widget.ImageView).setColorFilter(colors.get(ColorType.KEY_TEXT), android.graphics.PorterDuff.Mode.SRC_IN)
             dividerViews.add(divider)
             val info = TextView(context, null, R.attr.suggestionWordStyle)
             info.setTextColor(colors.get(ColorType.KEY_TEXT))
