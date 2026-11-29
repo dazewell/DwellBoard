@@ -15,10 +15,14 @@ object ClipUrls {
     // The lookbehind keeps the www. of an email address (user@www.x.com) and of a longer host out. CJK
     // punctuation ends a link, as CJK text often has no space after it. Classes are spelled out so the
     // JVM (tests) and ICU (device) agree on what counts as a letter or a space.
-    private val pattern = Regex("""(?<![\p{L}\p{N}_@.])(?:https?://|www\.)[\p{L}\p{N}][^\s\p{Z}<>"（）「」『』【】。，、！？：；]*""",
+    private val pattern = Regex("""(?<![\p{L}\p{N}@.])(?:https?://|www\.)[\p{L}\p{N}][^\s\p{Z}<>"（）「」『』【】。，、！？：；]*""",
         RegexOption.IGNORE_CASE)
 
-    private const val TRAILING = ".,;:!?'\"…"
+    // where a match holds two links: Markdown [link](link), or a second link glued on with a comma or
+    // similar. A scheme after = / or : is part of the first link (?u=https://..., web.archive.org/web/1/https://...).
+    private val joint = Regex("""]\(|(?<=[^=/:])(?=https?://)""", RegexOption.IGNORE_CASE)
+
+    private const val TRAILING = ".,;:!?'\"…`*~"
     private const val OPENERS = "([{"
     private const val CLOSERS = ")]}"
 
@@ -30,14 +34,19 @@ object ClipUrls {
         val trimmedStart = scanned.indexOfFirst { !it.isWhitespace() }
         val trimmedEnd = scanned.indexOfLast { !it.isWhitespace() } + 1
         val found = LinkedHashSet<String>()
-        for (match in pattern.findAll(scanned)) {
+        var from = 0
+        while (found.size < max) {
+            val match = pattern.find(scanned, from) ?: break
+            val first = match.range.first
+            val raw = joint.find(match.value, 1)?.let { match.value.substring(0, it.range.first) } ?: match.value
+            val end = first + raw.length
+            from = end // a link split off at a joint is found by the next search
             // a link running into the cut would be pasted truncated
-            if (cut && match.range.last == SCAN_LIMIT - 1) continue
-            if (!cut && match.range.first == trimmedStart && match.range.last + 1 == trimmedEnd) return emptyList()
-            val url = trimEnd(match.value)
+            if (cut && end == SCAN_LIMIT) continue
+            if (!cut && first == trimmedStart && end == trimmedEnd) return emptyList()
+            val url = trimEnd(raw, if (first > 0) scanned[first - 1] else ' ')
             if (url.length > MAX_URL_LENGTH) continue
             found.add(url)
-            if (found.size == max) break
         }
         return found.toList()
     }
@@ -49,7 +58,8 @@ object ClipUrls {
 
     // drops sentence punctuation and closing quotes after a link, and a closing bracket that has no opening
     // one inside it, so "(see https://x.com/a)." gives https://x.com/a while https://w.org/A_(b) is kept
-    private fun trimEnd(raw: String): String {
+    // [before] is the char in front of the link: a trailing _ is only dropped when it closes _italics_
+    private fun trimEnd(raw: String, before: Char): String {
         val unopened = IntArray(CLOSERS.length) // per bracket kind: closing minus opening ones
         for (c in raw) {
             OPENERS.indexOf(c).let { if (it >= 0) unopened[it]-- }
@@ -59,7 +69,7 @@ object ClipUrls {
         while (end > 0) {
             val c = raw[end - 1]
             val bracket = CLOSERS.indexOf(c)
-            if (c in TRAILING || isQuote(c)) end--
+            if (c in TRAILING || isQuote(c) || (c == '_' && before == '_')) end--
             else if (bracket >= 0 && unopened[bracket] > 0) { unopened[bracket]--; end-- }
             else break
         }

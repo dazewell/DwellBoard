@@ -45,6 +45,22 @@ class ClipUrlsTest {
     @Test fun manyUnopenedBracketsAreDropped() =
         assertEquals(listOf("https://x.com/a"), links("see https://x.com/a" + ")".repeat(3000) + " ok"))
 
+    @Test fun markdownWrappersAreDropped() {
+        assertEquals(listOf("https://x.com/a"), links("see [https://x.com/a](https://x.com/a) now"))
+        assertEquals(listOf("https://x.com/a", "https://y.com"), links("[docs](https://x.com/a) and **https://y.com**"))
+        assertEquals(listOf("https://x.com/install.sh"), links("run `curl https://x.com/install.sh`"))
+        assertEquals(listOf("https://x.com/a_b"), links("see _https://x.com/a_b_ now"))
+        assertEquals(listOf("https://x.com/a_"), links("see https://x.com/a_ now"))
+    }
+
+    @Test fun gluedLinksAreSplit() =
+        assertEquals(listOf("https://a.com", "https://b.com"), links("links: https://a.com,https://b.com"))
+
+    @Test fun linkInsideALinkStaysWhole() {
+        assertEquals(listOf("https://x.com/?u=https://y.com/b"), links("go https://x.com/?u=https://y.com/b now"))
+        assertEquals(listOf("https://web.archive.org/web/1/https://y.com"), links("old https://web.archive.org/web/1/https://y.com copy"))
+    }
+
     @Test fun emailIsNotALink() =
         assertEquals(emptyList<String>(), links("mail user@www.example.com or user@x.com"))
 
