@@ -37,6 +37,7 @@ public final class MoreSuggestions extends Keyboard {
         private final int[] mNumColumnsInRow = new int[SuggestedWords.MAX_SUGGESTIONS];
         private static final int MAX_COLUMNS_IN_ROW = 3;
         private int mNumRows;
+        private helium314.keyboard.dwell.suggestions.SuggestionFooter mDwellFooter; // DwellBoard
         public Drawable mDivider;
         public int mDividerWidth;
 
@@ -89,6 +90,16 @@ public final class MoreSuggestions extends Keyboard {
                     minWidth, calcurateMaxRowWidth(fromIndex, index));
             mBaseHeight = mOccupiedHeight = mNumRows == 0 ? 0 : mNumRows * mDefaultAbsoluteRowHeight + mVerticalGap;
             return index - fromIndex;
+        }
+
+        // DwellBoard: a footer is one more full-width row below the suggestions, inside the same panel.
+        void addFooter(final helium314.keyboard.dwell.suggestions.SuggestionFooter footer, final int maxWidth,
+                final Paint paint, final Context context) {
+            mDwellFooter = footer;
+            if (footer == null) return;
+            final float padding = context.getResources().getDimension(R.dimen.config_more_suggestions_key_horizontal_padding);
+            mBaseWidth = mOccupiedWidth = Math.max(mOccupiedWidth, Math.min(maxWidth, footer.contentWidth(paint, padding)));
+            mBaseHeight = mOccupiedHeight += mDefaultAbsoluteRowHeight + (mNumRows == 0 ? mVerticalGap : 0);
         }
 
         private boolean fitInWidth(final int startIndex, final int endIndex, final int width) {
@@ -148,7 +159,7 @@ public final class MoreSuggestions extends Keyboard {
 
         public void markAsEdgeKey(final Key key, final int index) {
             final int row = mRowNumbers[index];
-            if (row == 0)
+            if (row == 0 && mDwellFooter == null) // DwellBoard: the footer is the bottom edge
                 key.markAsBottomEdge(this);
             if (row == mNumRows - 1)
                 key.markAsTopEdge(this);
@@ -179,7 +190,7 @@ public final class MoreSuggestions extends Keyboard {
 
         public Builder layout(final SuggestedWords suggestedWords, final int fromIndex,
                 final int maxWidth, final int minWidth, final int maxRow,
-                final Keyboard parentKeyboard) {
+                final Keyboard parentKeyboard, final helium314.keyboard.dwell.suggestions.SuggestionFooter footer) {
             final int xmlId = R.xml.kbd_suggestions_pane_template;
             mParams.mId = parentKeyboard.mId;
             readAttributes(xmlId);
@@ -187,6 +198,7 @@ public final class MoreSuggestions extends Keyboard {
             mPaneView.updateKeyboardGeometry(mParams.mDefaultAbsoluteRowHeight);
             final int count = mParams.layout(suggestedWords, fromIndex, maxWidth, minWidth, maxRow,
                     mPaneView.newLabelPaint(null /* key */), getMContext());
+            mParams.addFooter(footer, maxWidth, mPaneView.newLabelPaint(null), getMContext()); // DwellBoard
             mFromIndex = fromIndex;
             mToIndex = fromIndex + count;
             mSuggestedWords = suggestedWords;
@@ -221,6 +233,10 @@ public final class MoreSuggestions extends Keyboard {
                     params.onAddKey(divider);
                 }
             }
+            if (params.mDwellFooter != null) // DwellBoard: below the suggestion rows, full panel width
+                params.onAddKey(new helium314.keyboard.dwell.suggestions.SuggestionActionKey(params.mDwellFooter, params,
+                        params.mNumRows * params.mDefaultAbsoluteRowHeight + params.mTopPadding,
+                        params.mOccupiedWidth, params.mNumRows == 0));
             return new MoreSuggestions(params, mSuggestedWords);
         }
     }

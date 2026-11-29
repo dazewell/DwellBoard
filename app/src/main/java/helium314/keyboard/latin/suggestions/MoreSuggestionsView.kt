@@ -10,6 +10,7 @@ import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import helium314.keyboard.accessibility.AccessibilityUtils
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Keyboard
@@ -92,7 +93,21 @@ class MoreSuggestionsView @JvmOverloads constructor(
         mKeyDetector.setKeyboard(keyboard, -paddingLeft.toFloat(), -paddingTop.toFloat())
     }
 
+    // DwellBoard: the base drawing shows an icon only for label-less keys; the footer needs both.
+    override fun onDrawKeyTopVisuals(
+        key: Key, canvas: android.graphics.Canvas, paint: android.graphics.Paint,
+        params: helium314.keyboard.keyboard.internal.KeyDrawParams
+    ) {
+        if (key is helium314.keyboard.dwell.suggestions.SuggestionActionKey) key.draw(canvas, paint, params, mFontSizeMultiplier)
+        else super.onDrawKeyTopVisuals(key, canvas, paint, params)
+    }
+
     override fun onKeyInput(key: Key, x: Int, y: Int) {
+        // DwellBoard: the footer carries its own action and must never reach the typing path below.
+        if (key is helium314.keyboard.dwell.suggestions.SuggestionActionKey) {
+            key.footer.activate()
+            return
+        }
         if (key !is MoreSuggestionKey) {
             Log.e(TAG, "Expected key is MoreSuggestionKey, but found ${key.javaClass.name}")
             return
@@ -114,22 +129,20 @@ class MoreSuggestionsView @JvmOverloads constructor(
 
     internal fun show(
         suggestedWords: SuggestedWords, fromIndex: Int, container: View,
-        layoutHelper: SuggestionStripLayoutHelper, parentView: View, availableHeight: Int
+        layoutHelper: SuggestionStripLayoutHelper, parentView: View, availableHeight: Int,
+        footer: helium314.keyboard.dwell.suggestions.SuggestionFooter? = null
     ): Boolean {
         val maxWidth = parentView.width - container.paddingLeft - container.paddingRight
         val parentKeyboard = mainKeyboardView.keyboard ?: return false
-        // DwellBoard: bound the action row to the strip width, including long translated labels.
-        val widthSpec = MeasureSpec.makeMeasureSpec(parentView.width, MeasureSpec.AT_MOST)
-        val heightSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         var maxRows = layoutHelper.maxMoreSuggestionsRow.coerceAtLeast(0)
         do {
             val keyboard = moreSuggestionsBuilder.layout(
                 suggestedWords, if (maxRows == 0) suggestedWords.size else fromIndex, maxWidth,
                 (maxWidth * layoutHelper.mMinMoreSuggestionsWidth).toInt(),
-                maxRows, parentKeyboard
+                maxRows, parentKeyboard, footer
             ).build()
             setKeyboard(keyboard)
-            container.measure(widthSpec, heightSpec)
+            container.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             // DwellBoard: keep the action and the suggestion rows inside the visible area.
             if (maxRows == 0 || container.measuredHeight <= availableHeight - layoutHelper.mMoreSuggestionsBottomGap) break
             maxRows--

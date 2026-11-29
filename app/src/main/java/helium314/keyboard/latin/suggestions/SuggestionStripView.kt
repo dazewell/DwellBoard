@@ -84,7 +84,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         fun onSwipeDownOnToolbar()
     }
 
-    private val suggestionActionRow: helium314.keyboard.dwell.suggestions.SuggestionActionRow
     private val moreSuggestionsContainer: View
     private val wordViews = ArrayList<TextView>()
     private val debugInfoViews = ArrayList<TextView>()
@@ -94,9 +93,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         val inflater = LayoutInflater.from(context)
         inflater.inflate(R.layout.suggestions_strip, this)
         moreSuggestionsContainer = inflater.inflate(R.layout.more_suggestions, null)
-        // DwellBoard: the action is a separate touch target inside the existing suggestions panel.
-        suggestionActionRow = helium314.keyboard.dwell.suggestions.SuggestionActionRow(context)
-        (moreSuggestionsContainer as ViewGroup).addView(suggestionActionRow)
 
         val colors = Settings.getValues().mColors
         colors.setBackground(this, ColorType.STRIP_BACKGROUND)
@@ -308,7 +304,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun dismissMoreSuggestionsPanel() {
-        suggestionActionRow.reset() // DwellBoard: drop any action for the previous strip.
         moreSuggestionsView.dismissPopupKeysPanel()
     }
 
@@ -430,12 +425,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             val action = listener.getSuggestionAction(info.word)
             dismissMoreSuggestionsPanel()
             val shownSuggestions = suggestedWords
-            suggestionActionRow.bind(action) {
+            val footer = helium314.keyboard.dwell.suggestions.SuggestionFooter.of(context, action) {
                 if (suggestedWords === shownSuggestions)
                     removeSuggestion(info.word, action == helium314.keyboard.dwell.suggestions.SuggestionAction.BLOCK)
             }
-            if (!showMoreSuggestions(withAction = true)) return false
-            suggestionActionRow.matchPanel(moreSuggestionsView)
+            if (!showMoreSuggestions(footer)) return false
             // DwellBoard: a release from the initiating hold must never select through the footer.
             moreSuggestionsView.setModalMode()
             return true
@@ -482,21 +476,18 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         return showMoreSuggestions()
     }
 
-    private fun showMoreSuggestions(withAction: Boolean = false): Boolean {
-        if (!withAction) suggestionActionRow.reset() // DwellBoard: ordinary overflow and swipe have no selected word.
+    private fun showMoreSuggestions(footer: helium314.keyboard.dwell.suggestions.SuggestionFooter? = null): Boolean {
         // DwellBoard: the row budget can shrink after the overflow button has been laid out.
         val hasMore = layoutHelper.maxMoreSuggestionsRow > 0 && suggestedWords.size > startIndexOfMoreSuggestions
-        if (!withAction && !hasMore) {
+        if (footer == null && !hasMore) {
             return false
         }
         if (!moreSuggestionsView.show(
                 suggestedWords, if (hasMore) startIndexOfMoreSuggestions else suggestedWords.size,
                 moreSuggestionsContainer, layoutHelper, this,
-                if (withAction) moreSuggestionsSpace else Int.MAX_VALUE
-        )) {
-            suggestionActionRow.reset()
+                if (footer != null) moreSuggestionsSpace else Int.MAX_VALUE, footer
+        ))
             return false
-        }
         for (i in 0..<startIndexOfMoreSuggestions) {
             wordViews[i].isPressed = false
         }
