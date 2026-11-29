@@ -18,6 +18,7 @@ import org.robolectric.Shadows.shadowOf
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
@@ -28,6 +29,7 @@ class TypedWordSwipeTest {
     private lateinit var suggestions: SuggestedWords
     private val forwarded = mutableListOf<Int>()
     private val kept = mutableListOf<String>()
+    private val keptInfos = mutableListOf<SuggestedWordInfo>()
     private var enabled = true
     private var distance = 100f
     private var clicks = 0
@@ -47,6 +49,7 @@ class TypedWordSwipeTest {
         distance = 100 * activity.resources.displayMetrics.density
         forwarded.clear()
         kept.clear()
+        keptInfos.clear()
         clicks = 0
         enabled = true
     }
@@ -61,7 +64,7 @@ class TypedWordSwipeTest {
         val event = MotionEvent.obtain(100, 100 + elapsed, action, x, y, 0)
         try {
             swipe.dispatch(root, event, listOf(wordView), suggestions, enabled,
-                { kept += it.word }, { forwarded += it.actionMasked; root.dispatchTouchEvent(it) })
+                { kept += it.word; keptInfos += it }, { forwarded += it.actionMasked; root.dispatchTouchEvent(it) })
             shadowOf(Looper.getMainLooper()).idle()
         } finally { event.recycle() }
     }
@@ -203,6 +206,74 @@ class TypedWordSwipeTest {
             enabled = mode != 1
             wordView.visibility = if (mode == 2) View.INVISIBLE else View.VISIBLE
             touch(MotionEvent.ACTION_DOWN, if (mode == 3) 500f else 10f, elapsed = 0)
+            recognize()
+            touch(MotionEvent.ACTION_UP, 10 + distance)
+        }
+        assertTrue(kept.isEmpty())
+        assertEquals(0, forwarded.count { it == MotionEvent.ACTION_CANCEL })
+    }
+
+    private fun knownSpelling(
+        visibleWord: String = "hello",
+        kind: Int = SuggestedWordInfo.KIND_CORRECTION,
+        style: InputStyle = InputStyle.TYPING
+    ): SuggestedWords {
+        val typed = SuggestedWordInfo("hello", null, 1, SuggestedWordInfo.KIND_TYPED,
+            Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE)
+        val visible = SuggestedWordInfo(visibleWord, null, 1, kind, Dictionary.DICTIONARY_USER_TYPED,
+            SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE)
+        wordView.tag = 1 // Index 0 is the original, hidden typed entry; the displayed dictionary entry has the same spelling.
+        return SuggestedWords(listOf(typed, visible), null, typed, true, false, false, style, 0)
+    }
+
+    @Test fun `the visible known spelling resolves to its hidden canonical typed entry`() {
+        for (kind in listOf(SuggestedWordInfo.KIND_CORRECTION, SuggestedWordInfo.KIND_WHITELIST)) {
+            suggestions = knownSpelling(kind = kind)
+            down()
+            recognize()
+            touch(MotionEvent.ACTION_UP, 10 + distance)
+            assertSame(suggestions.typedWordInfo, keptInfos.last())
+            assertEquals(SuggestedWordInfo.KIND_TYPED, keptInfos.last().kind)
+        }
+        assertEquals(listOf("hello", "hello"), kept)
+        assertEquals(0, clicks)
+    }
+
+    @Test fun `the canonical spelling is available during ordinary recorrection too`() {
+        suggestions = knownSpelling(style = InputStyle.RECORRECTION)
+        down()
+        recognize()
+        touch(MotionEvent.ACTION_UP, 10 + distance)
+        assertSame(suggestions.typedWordInfo, keptInfos.single())
+    }
+
+    @Test fun `changed spellings and nonword suggestion actions cannot become keep once`() {
+        val shapes = listOf(
+            knownSpelling(visibleWord = "help"),
+            knownSpelling(kind = SuggestedWordInfo.KIND_PREDICTION),
+            knownSpelling(kind = SuggestedWordInfo.KIND_APP_DEFINED),
+            knownSpelling(kind = SuggestedWordInfo.KIND_COMPLETION),
+            knownSpelling(kind = SuggestedWordInfo.KIND_SHORTCUT),
+            knownSpelling(style = InputStyle.PREDICTION),
+            knownSpelling(style = InputStyle.BEGINNING_OF_SENTENCE_PREDICTION),
+            knownSpelling(style = InputStyle.TAIL_BATCH),
+            knownSpelling(style = InputStyle.UPDATE_BATCH)
+        )
+        for (shape in shapes) {
+            suggestions = shape
+            down()
+            recognize()
+            touch(MotionEvent.ACTION_UP, 10 + distance)
+        }
+        assertTrue(kept.isEmpty())
+        assertEquals(0, forwarded.count { it == MotionEvent.ACTION_CANCEL })
+    }
+
+    @Test fun `word replacement metadata prevents swiping an otherwise exact spelling`() {
+        for (replaceOriginal in listOf(false, true)) {
+            suggestions = knownSpelling()
+            (if (replaceOriginal) suggestions.typedWordInfo!! else suggestions.getInfo(1)).wordToReplace = "hello world"
+            down()
             recognize()
             touch(MotionEvent.ACTION_UP, 10 + distance)
         }

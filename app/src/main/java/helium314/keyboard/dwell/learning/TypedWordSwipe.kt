@@ -7,6 +7,7 @@ import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.TextView
+import helium314.keyboard.latin.InputStyle
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo
 import helium314.keyboard.latin.suggestions.SuggestedWords
 import kotlin.math.abs
@@ -45,16 +46,23 @@ class TypedWordSwipe(context: Context) {
             downX = event.x
             downY = event.y
             furthestX = 0f
-            if (enabled && root.isAttachedToWindow && root.isShown) {
+            val typed = suggestions.typedWordInfo
+            if (enabled && root.isAttachedToWindow && root.isShown
+                && (suggestions.inputStyle == InputStyle.TYPING || suggestions.inputStyle == InputStyle.RECORRECTION)
+                && typed != null && typed.isKindOf(SuggestedWordInfo.KIND_TYPED)
+                && typed.word.isNotEmpty() && typed.wordToReplace == null) {
                 for (view in wordViews) {
                     val index = view.tag as? Int ?: continue
                     if (!view.isShown || index !in 0 until suggestions.size) continue
                     val info = suggestions.getInfo(index)
-                    if (!info.isKindOf(SuggestedWordInfo.KIND_TYPED) || info.word.isEmpty()) continue
+                    // Known spellings can be displayed using their dictionary entry while the original typed entry is hidden.
+                    if (info.word != typed.word || info.wordToReplace != null
+                        || (info.kind != SuggestedWordInfo.KIND_TYPED && info.kind != SuggestedWordInfo.KIND_CORRECTION
+                            && info.kind != SuggestedWordInfo.KIND_WHITELIST)) continue
                     view.getDrawingRect(hitRect)
                     root.offsetDescendantRectToMyCoords(view, hitRect)
                     if (!hitRect.contains(downX.toInt(), downY.toInt())) continue
-                    candidate = info
+                    candidate = typed
                     candidateView = view
                     suggestionsAtDown = suggestions
                     sessionAtDown = WordPopup.session
