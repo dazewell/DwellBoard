@@ -1970,16 +1970,19 @@ public final class InputLogic {
             // and false gives the correct color.
             // DwellBoard: saved spans bypass Suggest, so supply the visible typed-word copy
             // used by the typing layout while keeping index 0 as the original typed word.
-            final boolean showTypedWordOnLeft = Settings.getValues().mLearnOnlyPickedTypedLeft;
-            if (showTypedWordOnLeft) {
-                suggestions.add(helium314.keyboard.dwell.learning.PickedLearning.INSTANCE
-                        .typedWordIndexLeft(suggestions.size(), SuggestedWords.INDEX_OF_AUTO_CORRECTION),
+            final helium314.keyboard.dwell.learning.TypedWordPosition typedWordPosition =
+                    Settings.getValues().mTypedWordPosition;
+            final boolean showTypedWordBeside =
+                    typedWordPosition != helium314.keyboard.dwell.learning.TypedWordPosition.CENTER;
+            if (showTypedWordBeside) {
+                suggestions.add(helium314.keyboard.dwell.learning.PickedLearning.INSTANCE.typedWordIndex(
+                        typedWordPosition, suggestions.size(), SuggestedWords.INDEX_OF_AUTO_CORRECTION),
                         typedWordInfo);
             }
             final SuggestedWords suggestedWords = new SuggestedWords(suggestions,
                     null /* rawSuggestions */, typedWordInfo, false /* typedWordValid */,
                     false /* willAutoCorrect */, false /* isObsoleteSuggestions */,
-                    showTypedWordOnLeft ? InputStyle.TYPING : InputStyle.RECORRECTION,
+                    showTypedWordBeside ? InputStyle.TYPING : InputStyle.RECORRECTION,
                     SuggestedWords.NOT_A_SEQUENCE_NUMBER);
             doShowSuggestionsAndClearAutoCorrectionIndicator(suggestedWords);
         }

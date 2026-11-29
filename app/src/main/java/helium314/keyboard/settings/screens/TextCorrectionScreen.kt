@@ -76,7 +76,7 @@ fun TextCorrectionScreen(
             Settings.PREF_LEARN_ONLY_PICKED else null, // DwellBoard: without the strip nothing can be picked
         if (suggestionsEnabled && prefs.getBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, Defaults.PREF_KEY_USE_PERSONALIZED_DICTS)
             && prefs.getBoolean(Settings.PREF_LEARN_ONLY_PICKED, Defaults.PREF_LEARN_ONLY_PICKED))
-            Settings.PREF_LEARN_ONLY_PICKED_TYPED_LEFT else null,
+            Settings.PREF_LEARN_ONLY_PICKED_TYPED_POSITION else null,
         if (suggestionsEnabled) Settings.PREF_SHOW_WORD_POPUPS else null,
         R.string.settings_category_space,
         Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD,
@@ -307,10 +307,14 @@ fun createCorrectionSettings(context: Context) = listOf(
     ) {
         SwitchPreference(it, Defaults.PREF_LEARN_ONLY_PICKED)
     },
-    Setting(context, Settings.PREF_LEARN_ONLY_PICKED_TYPED_LEFT,
-        R.string.dwell_learn_only_picked_typed_left, R.string.dwell_learn_only_picked_typed_left_summary
-    ) {
-        SwitchPreference(it, Defaults.PREF_LEARN_ONLY_PICKED_TYPED_LEFT)
+    Setting(context, Settings.PREF_LEARN_ONLY_PICKED_TYPED_POSITION, R.string.dwell_learn_only_picked_typed_position) {
+        val items = listOf(
+            stringResource(R.string.dwell_typed_position_left) to helium314.keyboard.dwell.learning.TypedWordPosition.LEFT.ordinal,
+            stringResource(R.string.dwell_typed_position_center) to helium314.keyboard.dwell.learning.TypedWordPosition.CENTER.ordinal,
+            stringResource(R.string.dwell_typed_position_right) to helium314.keyboard.dwell.learning.TypedWordPosition.RIGHT.ordinal
+        )
+        helium314.keyboard.settings.preferences.ListPreference(it, items, Defaults.PREF_LEARN_ONLY_PICKED_TYPED_POSITION,
+            description = stringResource(R.string.dwell_learn_only_picked_typed_position_summary))
     },
     Setting(context, Settings.PREF_SHOW_WORD_POPUPS,
         R.string.dwell_show_word_popups, R.string.dwell_show_word_popups_summary

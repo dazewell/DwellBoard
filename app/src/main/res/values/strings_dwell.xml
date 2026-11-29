@@ -4,8 +4,11 @@
     <string name="dwell_dont_learn_capitalized_summary">Capitalized (e.g. \"Hello\") and ALL CAPS (e.g. \"HELLO\") words are learned in lowercase; mixed case words (e.g. \"HELlo\") are learned as typed.</string>
     <string name="dwell_learn_only_picked">Learn new words only when tapped</string>
     <string name="dwell_learn_only_picked_summary">A word that is in no dictionary is remembered when you tap it in the suggestion strip, not when you type a space after it. The word you are typing is shown in the strip.</string>
-    <string name="dwell_learn_only_picked_typed_left">Show typed word on the left</string>
-    <string name="dwell_learn_only_picked_typed_left_summary">While typing, the correction or top suggestion stays in the center and the word you are typing goes next to it, on the left in left-to-right languages</string>
+    <string name="dwell_learn_only_picked_typed_position">Typed word position</string>
+    <string name="dwell_learn_only_picked_typed_position_summary">Where the word you are typing goes next to the centered suggestion. Left and right are swapped in right-to-left languages.</string>
+    <string name="dwell_typed_position_left">Left</string>
+    <string name="dwell_typed_position_center">Center</string>
+    <string name="dwell_typed_position_right">Right</string>
     <string name="dwell_show_word_popups">Show learned, blocked and skipped words</string>
     <string name="dwell_show_word_popups_summary">Words briefly float up from the suggestion strip when learned, blocked, or kept as typed without learning</string>
     <!-- %s is the learned word -->
@@ -177,4 +180,5 @@
     <string name="dwell_swipe_even_words_summary">In Words mode, each word takes the same finger travel</string>
     <string name="dwell_keyboard_undo">Keyboard Undo and Redo</string>
     <string name="dwell_keyboard_undo_summary">Experimental. Use recent keyboard edits instead of the app’s undo history, including substitutions, typing, paste, cut and deletion. Adds processing while typing and holds up to 64 KiB of text history in memory. History clears on cursor or editor changes; large or unsupported edits may clear it too. Turning this off returns to the app’s history, which may include edits made by keyboard Undo/Redo. Password and incognito fields use the app’s undo. Off by default.</string>
+    <string name="dwell_more_suggestions">More suggestions</string>
 </resources>

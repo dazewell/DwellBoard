@@ -102,6 +102,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             colors.setBackground(word, ColorType.STRIP_BACKGROUND)
             wordViews.add(word)
             val divider = inflater.inflate(R.layout.suggestion_divider, null)
+            // DwellBoard: the divider drawable is a fixed translucent black, invisible on dark strips;
+            // SRC_IN keeps its alpha but takes the theme's text colour
+            (divider as android.widget.ImageView).setColorFilter(colors.get(ColorType.KEY_TEXT), android.graphics.PorterDuff.Mode.SRC_IN)
             dividerViews.add(divider)
             val info = TextView(context, null, R.attr.suggestionWordStyle)
             info.setTextColor(colors.get(ColorType.KEY_TEXT))
@@ -207,6 +210,12 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         gestureDetector = GestureDetector(context, slidingListener)
     }
 
+    // DwellBoard: a tap ends before the panel opens, so enter tap-to-select mode immediately.
+    private val suggestionOverflow = helium314.keyboard.dwell.suggestions.SuggestionOverflowButton(context) {
+        AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, this, HapticEvent.KEY_PRESS)
+        if (showMoreSuggestions()) moreSuggestionsView.setModalMode()
+    }
+
     // public stuff
 
     val isShowingMoreSuggestionPanel get() = moreSuggestionsView.isShowingInParent
@@ -245,12 +254,21 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         toolbarExpandKey.scaleX = (if (toolbarVisible) -1f else 1f) * direction
     }
 
+    init {
+        // DwellBoard: suggestions can arrive before the first measurement can choose the collapsed layout.
+        suggestionsStrip.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (oldRight == oldLeft && right > left && !isExternalSuggestionVisible && suggestedWords.isNotEmpty()) {
+                setSuggestions(suggestedWords, direction != 1)
+            }
+        }
+    }
+
     fun setSuggestions(suggestions: SuggestedWords, isRtlLanguage: Boolean) {
         clear()
         setRtl(isRtlLanguage)
         suggestedWords = suggestions
         startIndexOfMoreSuggestions = layoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
-            context, suggestedWords, suggestionsStrip, this
+            context, suggestedWords, suggestionsStrip, this, suggestionOverflow // DwellBoard: include the tap target in the word width calculation.
         )
         isExternalSuggestionVisible = false
         updateKeys()
@@ -446,7 +464,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     private fun showMoreSuggestions(): Boolean {
-        if (suggestedWords.size <= startIndexOfMoreSuggestions) {
+        // DwellBoard: the row budget can shrink after the overflow button has been laid out.
+        if (layoutHelper.maxMoreSuggestionsRow < 1 || suggestedWords.size <= startIndexOfMoreSuggestions) {
             return false
         }
         if (!moreSuggestionsView.show(
