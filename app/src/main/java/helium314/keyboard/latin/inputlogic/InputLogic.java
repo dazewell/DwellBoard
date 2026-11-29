@@ -370,8 +370,8 @@ public final class InputLogic {
         }
 
         // Space state must be updated before calling updateShiftState
-        if (keepOnce) mSpaceState = insertedKeepSpace ? helium314.keyboard.dwell.learning.KeepWordOnce.SPACE_STATE
-                : (settingsValues.mAutospaceAfterSuggestion ? SpaceState.PHANTOM : SpaceState.NONE); // DwellBoard: remember only a space this swipe actually inserted
+        if (keepOnce) mSpaceState = helium314.keyboard.dwell.learning.KeepWordOnce.stateAfterKeep(insertedKeepSpace,
+                settingsValues, mConnection); // DwellBoard: remember only a space this swipe actually inserted
         else if (settingsValues.mAutospaceAfterSuggestion)
             mSpaceState = SpaceState.PHANTOM;
         else if (mSpaceState == helium314.keyboard.dwell.learning.KeepWordOnce.SPACE_STATE) mSpaceState = SpaceState.NONE; // DwellBoard: an ordinary pick ends the one-time spacing state

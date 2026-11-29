@@ -20,12 +20,25 @@ object KeepWordOnce {
     fun isAtTextEnd(connection: RichInputConnection): Boolean =
         connection.getTextAfterCursor(1, 0)?.isEmpty() == true
 
+    // Cursor right after the inserted space. Only read while the space state is SPACE_STATE, and every
+    // reset of that state happens on the input thread, so a stale value is never compared.
+    private var keptSpaceEnd = -1
+
+    @JvmStatic
+    fun stateAfterKeep(insertedSpace: Boolean, settings: SettingsValues, connection: RichInputConnection): Int {
+        if (!insertedSpace) return if (settings.mAutospaceAfterSuggestion) SpaceState.PHANTOM else SpaceState.NONE
+        keptSpaceEnd = connection.expectedSelectionStart
+        return SPACE_STATE
+    }
+
     @JvmStatic
     fun prepareForInput(state: Int, settings: SettingsValues, connection: RichInputConnection,
                         composer: WordComposer, event: Event, textInput: Boolean): Int {
         if (state != SPACE_STATE) return state
         // Combiners and glides may already have started the next word. Its existing separator belongs to the text.
+        // A paste or other expected cursor move keeps the state, but a space before the new cursor is not ours.
         if (event.isConsumed || composer.isComposingWord || connection.hasSelection()
+            || connection.expectedSelectionStart != keptSpaceEnd
             || connection.getCodePointBeforeCursor() != ' '.code) return SpaceState.NONE
         if (event.keyCode == KeyCode.SHIFT && settings.mShiftRemovesAutospace && isTextShift()) {
             connection.removeTrailingSpace()

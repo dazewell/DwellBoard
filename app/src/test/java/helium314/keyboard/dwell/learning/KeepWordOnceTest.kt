@@ -261,6 +261,14 @@ class KeepWordOnceTest {
         assertEquals("wrd ", ShadowInputMethodService.text)
     }
 
+    @Test fun pastedTrailingSpaceIsNotTreatedAsTheKeptSpace() {
+        autospace()
+        assertNotNull(pick(compose("wrd"), true))
+        logic.mConnection.commitText("x ", 1)
+        assertEquals(SpaceState.NONE, prepare(Event.createEventForCodePointFromUnknownSource('.'.code)))
+        assertEquals("wrd x ", ShadowInputMethodService.text)
+    }
+
     @Test fun existingCompositionAndBatchWordRetireTheVisibleSpaceState() {
         for (batch in listOf(false, true)) {
             reset()
