@@ -285,6 +285,15 @@ public final class InputLogic {
     // interface
     public InputTransaction onPickSuggestionManually(SettingsValues settingsValues, SuggestedWordInfo suggestionInfo,
             CapsMode keyboardCapsMode, LatinIME.UIHandler handler) {
+        // DwellBoard: keep the ordinary pick path unchanged for taps and popup suggestions.
+        return onPickSuggestionManually(settingsValues, suggestionInfo, keyboardCapsMode, handler, false);
+    }
+
+    // DwellBoard: a swipe commits through the same spacing path, without authorizing a learning write.
+    public InputTransaction onPickSuggestionManually(SettingsValues settingsValues, SuggestedWordInfo suggestionInfo,
+            CapsMode keyboardCapsMode, LatinIME.UIHandler handler, boolean keepOnce) {
+        if (keepOnce && !helium314.keyboard.dwell.learning.KeepWordOnce.canKeep(suggestionInfo, mWordComposer, mConnection))
+            return null;
         if (isInlineEmojiSearchAction()) {
             deleteTextReplacedByEmoji();
         }
@@ -300,7 +309,7 @@ public final class InputLogic {
             Event event = Event.createPunctuationSuggestionPickedEvent(suggestionInfo);
             return onCodeInput(settingsValues, event, keyboardCapsMode, handler);
         }
-        if (GestureDataGatheringKt.useBackgroundGathering) {
+        if (!keepOnce && GestureDataGatheringKt.useBackgroundGathering) { // DwellBoard: a skip is not a suggestion preference
             if (mWordComposer.isBatchMode())
                 // should only happen selecting different suggestion for gesture typed word
                 BackgroundGatheringCache.INSTANCE.onPickSuggestionAfterGesturing(suggestionInfo, mWordComposer.getTypedWord());
@@ -344,7 +353,9 @@ public final class InputLogic {
             return inputTransaction;
         }
 
-        commitChosenWord(settingsValues, suggestion, suggestionInfo, LastComposedWord.COMMIT_TYPE_MANUAL_PICK, LastComposedWord.NOT_A_SEPARATOR);
+        commitChosenWord(settingsValues, suggestion, suggestionInfo,
+                keepOnce ? helium314.keyboard.dwell.learning.KeepWordOnce.COMMIT_TYPE : LastComposedWord.COMMIT_TYPE_MANUAL_PICK,
+                LastComposedWord.NOT_A_SEPARATOR); // DwellBoard: carry the choice only for this commit
         mConnection.endBatchEdit();
         // Don't allow cancellation of manual pick
         mLastComposedWord.deactivate();
@@ -2530,7 +2541,8 @@ public final class InputLogic {
         }
         // Add the word to the user history dictionary
         // DwellBoard: a strip pick is the confirmation "learn new words only when tapped" waits for
-        performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext,
+        if (commitType != helium314.keyboard.dwell.learning.KeepWordOnce.COMMIT_TYPE) // DwellBoard: skip even known-word learning for this occurrence
+            performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext,
                 commitType == LastComposedWord.COMMIT_TYPE_MANUAL_PICK);
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;

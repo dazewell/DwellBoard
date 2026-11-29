@@ -1,0 +1,212 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.dwell.learning
+
+import android.app.Activity
+import android.os.Looper
+import android.view.MotionEvent
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.TextView
+import helium314.keyboard.latin.InputStyle
+import helium314.keyboard.latin.dictionary.Dictionary
+import helium314.keyboard.latin.suggestions.SuggestedWordInfo
+import helium314.keyboard.latin.suggestions.SuggestedWords
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@RunWith(RobolectricTestRunner::class)
+class TypedWordSwipeTest {
+    private lateinit var root: FrameLayout
+    private lateinit var wordView: TextView
+    private lateinit var swipe: TypedWordSwipe
+    private lateinit var suggestions: SuggestedWords
+    private val forwarded = mutableListOf<Int>()
+    private val kept = mutableListOf<String>()
+    private var enabled = true
+    private var distance = 100f
+    private var clicks = 0
+
+    @BeforeTest fun setup() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().visible().get()
+        root = FrameLayout(activity)
+        wordView = TextView(activity).apply { tag = 0; setOnClickListener { clicks++ } }
+        root.addView(wordView, FrameLayout.LayoutParams(400, 60))
+        activity.setContentView(root)
+        root.layout(0, 0, 600, 60)
+        wordView.layout(0, 0, 400, 60)
+        assertTrue(root.isAttachedToWindow)
+        assertTrue(wordView.isShown)
+        swipe = TypedWordSwipe(activity)
+        suggestions = words()
+        distance = 100 * activity.resources.displayMetrics.density
+        forwarded.clear()
+        kept.clear()
+        clicks = 0
+        enabled = true
+    }
+
+    private fun words(kind: Int = SuggestedWordInfo.KIND_TYPED): SuggestedWords {
+        val info = SuggestedWordInfo("wrd", null, 1, kind, Dictionary.DICTIONARY_USER_TYPED,
+            SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE)
+        return SuggestedWords(listOf(info), null, info, false, false, false, InputStyle.TYPING, 0)
+    }
+
+    private fun touch(action: Int, x: Float = 10f, y: Float = 20f, elapsed: Long = 10L) {
+        val event = MotionEvent.obtain(100, 100 + elapsed, action, x, y, 0)
+        try {
+            swipe.dispatch(root, event, listOf(wordView), suggestions, enabled,
+                { kept += it.word }, { forwarded += it.actionMasked; root.dispatchTouchEvent(it) })
+            shadowOf(Looper.getMainLooper()).idle()
+        } finally { event.recycle() }
+    }
+
+    private fun down() = touch(MotionEvent.ACTION_DOWN, elapsed = 0)
+    private fun recognize() = touch(MotionEvent.ACTION_MOVE, 10 + distance)
+
+    @Test fun `a swipe cancels the normal target once and never forwards its release`() {
+        down()
+        recognize()
+        touch(MotionEvent.ACTION_MOVE, 15 + distance, elapsed = 20)
+        touch(MotionEvent.ACTION_UP, 15 + distance, elapsed = 30)
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL), forwarded)
+        assertEquals(listOf("wrd"), kept)
+        assertEquals(0, clicks)
+    }
+
+    @Test fun `a slightly moving tap remains a normal tap`() {
+        down()
+        touch(MotionEvent.ACTION_MOVE, 11f)
+        touch(MotionEvent.ACTION_UP, 11f)
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP), forwarded)
+        assertTrue(kept.isEmpty())
+        assertEquals(1, clicks)
+    }
+
+    @Test fun `a vertical gesture remains available and cannot turn into keep once`() {
+        down()
+        touch(MotionEvent.ACTION_MOVE, y = -distance)
+        touch(MotionEvent.ACTION_UP, 10 + distance)
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP), forwarded)
+        assertTrue(kept.isEmpty())
+    }
+
+    @Test fun `a leftward gesture cannot turn into keep once`() {
+        down()
+        touch(MotionEvent.ACTION_MOVE, 10 - distance)
+        touch(MotionEvent.ACTION_UP, 10 + distance)
+        assertTrue(kept.isEmpty())
+        assertEquals(MotionEvent.ACTION_UP, forwarded.last())
+    }
+
+    @Test fun `a held word keeps its long press instead of being swiped afterward`() {
+        down()
+        touch(MotionEvent.ACTION_MOVE, 10 + distance, elapsed = 2000)
+        touch(MotionEvent.ACTION_UP, 10 + distance, elapsed = 2010)
+        assertTrue(kept.isEmpty())
+        assertEquals(MotionEvent.ACTION_UP, forwarded.last())
+    }
+
+    @Test fun `redraw before recognition leaves the gesture in the ordinary dispatcher`() {
+        down()
+        suggestions = words()
+        recognize()
+        touch(MotionEvent.ACTION_UP, 10 + distance)
+        assertTrue(kept.isEmpty())
+        assertEquals(MotionEvent.ACTION_UP, forwarded.last())
+    }
+
+    @Test fun `redraw after recognition cannot turn release into a tap`() {
+        down()
+        recognize()
+        swipe.invalidate()
+        suggestions = words()
+        touch(MotionEvent.ACTION_UP, 10 + distance)
+        assertTrue(kept.isEmpty())
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL), forwarded)
+    }
+
+    @Test fun `a different input session invalidates even the same displayed spelling`() {
+        down()
+        recognize()
+        WordPopup.onStartInput()
+        touch(MotionEvent.ACTION_UP, 10 + distance)
+        assertTrue(kept.isEmpty())
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL), forwarded)
+    }
+
+    @Test fun `multi touch after recognition stays consumed without committing`() {
+        down()
+        recognize()
+        touch(MotionEvent.ACTION_POINTER_DOWN, 10 + distance)
+        touch(MotionEvent.ACTION_UP, 10 + distance)
+        assertTrue(kept.isEmpty())
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL), forwarded)
+    }
+
+    @Test fun `multi touch before recognition cannot later become a swipe`() {
+        down()
+        touch(MotionEvent.ACTION_POINTER_DOWN)
+        recognize()
+        touch(MotionEvent.ACTION_UP, 10 + distance)
+        assertTrue(kept.isEmpty())
+        assertEquals(MotionEvent.ACTION_UP, forwarded.last())
+        assertEquals(0, forwarded.count { it == MotionEvent.ACTION_CANCEL })
+    }
+
+    @Test fun `vertical motion after recognition cancels without clicking`() {
+        down()
+        recognize()
+        touch(MotionEvent.ACTION_MOVE, 10 + distance, -distance)
+        touch(MotionEvent.ACTION_UP, 10 + distance)
+        assertTrue(kept.isEmpty())
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL), forwarded)
+    }
+
+    @Test fun `cancelling a recognized swipe consumes it and permits the next tap`() {
+        down()
+        recognize()
+        touch(MotionEvent.ACTION_CANCEL, 10 + distance)
+        down()
+        touch(MotionEvent.ACTION_UP)
+        assertTrue(kept.isEmpty())
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL,
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP), forwarded)
+    }
+
+    @Test fun `backtracking after recognition cancels without clicking`() {
+        down()
+        recognize()
+        touch(MotionEvent.ACTION_MOVE)
+        touch(MotionEvent.ACTION_UP, 10 + distance)
+        assertTrue(kept.isEmpty())
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL), forwarded)
+    }
+
+    @Test fun `hiding the strip after recognition cancels without clicking`() {
+        down()
+        recognize()
+        root.visibility = View.INVISIBLE
+        touch(MotionEvent.ACTION_UP, 10 + distance)
+        assertTrue(kept.isEmpty())
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL), forwarded)
+    }
+
+    @Test fun `only a visible typed entry at the starting position is eligible`() {
+        for (mode in 0..3) {
+            suggestions = words(if (mode == 0) SuggestedWordInfo.KIND_CORRECTION else SuggestedWordInfo.KIND_TYPED)
+            enabled = mode != 1
+            wordView.visibility = if (mode == 2) View.INVISIBLE else View.VISIBLE
+            touch(MotionEvent.ACTION_DOWN, if (mode == 3) 500f else 10f, elapsed = 0)
+            recognize()
+            touch(MotionEvent.ACTION_UP, 10 + distance)
+        }
+        assertTrue(kept.isEmpty())
+        assertEquals(0, forwarded.count { it == MotionEvent.ACTION_CANCEL })
+    }
+}

@@ -75,6 +75,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     interface Listener {
         fun pickSuggestionManually(word: SuggestedWordInfo?)
+        fun keepTypedWordOnce(word: SuggestedWordInfo) // DwellBoard: separate from a tap's permission to learn
         fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean)
         fun removeSuggestion(word: String?)
         fun removeExternalSuggestions()
@@ -181,6 +182,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     private lateinit var listener: Listener
+    private val typedWordSwipe = helium314.keyboard.dwell.learning.TypedWordSwipe(context) // DwellBoard: owns the cancelled touch stream
     private var suggestedWords = SuggestedWords.emptyInstance
     private var startIndexOfMoreSuggestions = 0
     private var isExternalSuggestionVisible = false // Required to disable the more suggestions if other suggestions are visible
@@ -304,6 +306,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     override fun onDetachedFromWindow() {
+        typedWordSwipe.invalidate() // DwellBoard: a detached strip cannot commit its old candidate
         super.onDetachedFromWindow()
         dismissMoreSuggestionsPanel()
     }
@@ -317,6 +320,13 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         // Don't populate accessibility event with suggested words and voice key.
         return true
     }
+
+    // DwellBoard: cancel the child tap before accepting a keep-once swipe, without replacing vertical gestures.
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean = typedWordSwipe.dispatch(
+        this, event, wordViews, suggestedWords,
+        !isExternalSuggestionVisible && !isShowingMoreSuggestionPanel && toolbarContainer.visibility != VISIBLE,
+        { listener.keepTypedWordOnce(it) }, { super.dispatchTouchEvent(it) }
+    )
 
     override fun onInterceptTouchEvent(motionEvent: MotionEvent): Boolean {
         // Detecting sliding up finger to show MoreSuggestionsView.
@@ -351,6 +361,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     override fun onLongClick(view: View): Boolean {
+        typedWordSwipe.invalidate() // DwellBoard: a long press keeps its existing action for the rest of this touch
         if (view === toolbarExpandKey) { // DwellBoard: name of the learning context, never the more suggestions panel
             if (!contextDot.showName()) return false
             AudioAndHapticFeedbackManager.getInstance().performHapticFeedback(this, HapticEvent.KEY_LONG_PRESS)
@@ -487,6 +498,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     private fun clear() {
+        typedWordSwipe.invalidate() // DwellBoard: a new strip must not accept a swipe that began on its predecessor
         suggestionsStrip.removeAllViews()
         if (DEBUG_SUGGESTIONS) removeAllDebugInfoViews()
         if (!toolbarContainer.isVisible)
