@@ -181,7 +181,7 @@ object Defaults {
     const val PREF_ADD_TO_PERSONAL_DICTIONARY = false
     const val PREF_DONT_LEARN_CAPITALIZED = false
     const val PREF_LEARN_ONLY_PICKED = false
-    const val PREF_LEARN_ONLY_PICKED_TYPED_LEFT = false
+    const val PREF_LEARN_ONLY_PICKED_TYPED_POSITION = 0 // DwellBoard: TypedWordPosition ordinal, center
     const val PREF_SHOW_WORD_POPUPS = false
     const val PREF_SHOW_SUGGESTION_DETAILS = false // DwellBoard: keep the familiar strip by default
     @JvmField

@@ -32,11 +32,15 @@ Dictionary words you removed from suggestions, by long-pressing one and tapping 
 
 ### Learn new words only when tapped <!-- #learn-only-picked -->
 
-Unknown words are learned when you tap them in the suggestion strip. Known words still learn as you type. Setting: Text correction → "Learn new words only when tapped", off by default. "Show typed word on the left", also off, puts the typed word beside the centered suggestion while typing or when you move the cursor back into the word.
+Unknown words are learned when you tap them in the suggestion strip. Known words still learn as you type. Setting: Text correction → "Learn new words only when tapped", off by default. "Typed word position", center by default, can put the typed word left or right of the centered suggestion while typing or when you move the cursor back into the word.
 
-### Show learned and blocked words <!-- #learned-word-popup --> <!-- #blocked-word-popup -->
+### Keep a word once <!-- #keep-word-once -->
 
-When a word in no dictionary can now be suggested, it floats up from the strip as "💡word" and fades. With "Learn new words only when tapped" that is the tap; otherwise the second time you type it, 25 seconds later, if you are still in that field. Removing a suggestion that gets blocked, not just forgotten, shows "🚫word". Setting: Text correction → "Show learned and blocked words", off by default.
+Swipe right on the word you typed in the suggestion strip to keep that spelling without learning it. With "Autospace after picking a suggestion" on, a space appears immediately at the end of text where automatic spacing is allowed. Tapping the word, pressing Space and holding a suggestion keep their usual behavior. The next word uses normal correction and learning.
+
+### Show learned, blocked and skipped words <!-- #learned-word-popup --> <!-- #blocked-word-popup -->
+
+Words briefly float up from the strip as "💡 word" when newly learned words become suggestable, "🚫 word" when removing a suggestion blocks it, and "↷ word" when a swipe keeps the spelling without learning. Setting: Text correction → "Show learned, blocked and skipped words", off by default.
 
 ### Suggestion details <!-- #suggestion-actions -->
 

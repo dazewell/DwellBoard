@@ -4,10 +4,13 @@
     <string name="dwell_dont_learn_capitalized_summary">Capitalized (e.g. \"Hello\") and ALL CAPS (e.g. \"HELLO\") words are learned in lowercase; mixed case words (e.g. \"HELlo\") are learned as typed.</string>
     <string name="dwell_learn_only_picked">Learn new words only when tapped</string>
     <string name="dwell_learn_only_picked_summary">A word that is in no dictionary is remembered when you tap it in the suggestion strip, not when you type a space after it. The word you are typing is shown in the strip.</string>
-    <string name="dwell_learn_only_picked_typed_left">Show typed word on the left</string>
-    <string name="dwell_learn_only_picked_typed_left_summary">While typing, the correction or top suggestion stays in the center and the word you are typing goes next to it, on the left in left-to-right languages</string>
-    <string name="dwell_show_word_popups">Show learned and blocked words</string>
-    <string name="dwell_show_word_popups_summary">A new word briefly floats up from the suggestion strip once it can be suggested, and a removed suggestion when it gets blocked</string>
+    <string name="dwell_learn_only_picked_typed_position">Typed word position</string>
+    <string name="dwell_learn_only_picked_typed_position_summary">Where the word you are typing goes next to the centered suggestion. Left and right are swapped in right-to-left languages.</string>
+    <string name="dwell_typed_position_left">Left</string>
+    <string name="dwell_typed_position_center">Center</string>
+    <string name="dwell_typed_position_right">Right</string>
+    <string name="dwell_show_word_popups">Show learned, blocked and skipped words</string>
+    <string name="dwell_show_word_popups_summary">Words briefly float up from the suggestion strip when learned, blocked, or kept as typed without learning</string>
     <string name="dwell_show_suggestion_details">Show suggestion details</string>
     <string name="dwell_show_suggestion_details_summary">Italicize words shown as typed and explain removal actions in the long-press menu</string>
     <string name="dwell_suggestion_block">Tap to block suggestion</string>
@@ -15,9 +18,11 @@
     <string name="dwell_suggestion_personal">Tap to hide personal suggestion</string>
     <string name="dwell_suggestion_remove">Tap to remove suggestion</string>
     <!-- %s is the learned word -->
-    <string name="dwell_learned_word_popup">💡%s</string>
+    <string name="dwell_learned_word_popup">💡 %s</string>
     <!-- %s is the word that will no longer be suggested -->
-    <string name="dwell_blocked_word_popup">🚫%s</string>
+    <string name="dwell_blocked_word_popup">🚫 %s</string>
+    <!-- %s is the spelling kept without learning -->
+    <string name="dwell_skipped_word_popup">↷ %s</string>
     <string name="dwell_app_name" translatable="false">DwellBoard</string>
     <!-- looked up by name as "theme_name_" + theme id, so they need tools:keep against resource shrinking -->
     <string name="theme_name_dwell_gboard_light" tools:keep="@string/theme_name_dwell_gboard_light">Gboard style (light)</string>

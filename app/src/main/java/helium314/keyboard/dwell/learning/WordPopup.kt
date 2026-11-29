@@ -22,7 +22,7 @@ import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Settings
 
 /**
- * "Show learned and blocked words": a word floats up from the suggestion strip and fades, in the key preview colours,
+ * "Show learned, blocked and skipped words": a word floats up from the suggestion strip and fades, in the key preview colours,
  * once a word no dictionary knows becomes suggestable from the learned history, and when removing a suggestion puts
  * a word on the block list. Default learning delays the write so a correction can cancel it, and a new word typed once
  * is stored without a count, so there the learned popup comes with the second use.
@@ -65,6 +65,13 @@ object WordPopup {
         blockPending = true
         // posted so the strip has redrawn without the removed word first
         handler.post { blockPending = false; show(word, R.string.dwell_blocked_word_popup) }
+    }
+
+    /** The active spelling was committed without a learning write, on the input thread. */
+    @JvmStatic
+    fun onSkippedAsIs(word: String) {
+        if (Settings.getValues()?.let { it.mShowWordPopups && !it.mIncognitoModeEnabled } == true)
+            show(word, R.string.dwell_skipped_word_popup)
     }
 
     /** The field the word was typed in is still the current one, and it may show learned words. */

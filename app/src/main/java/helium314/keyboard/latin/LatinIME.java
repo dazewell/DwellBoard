@@ -1377,6 +1377,17 @@ public class LatinIME extends InputMethodService implements
         updateStateAfterInputTransaction(completeInputTransaction);
     }
 
+    // DwellBoard: validate the current composer before acknowledging a strip swipe.
+    @Override
+    public void keepTypedWordOnce(SuggestedWordInfo suggestionInfo) {
+        InputTransaction transaction = mInputLogic.onPickSuggestionManually(
+                mSettings.getCurrent(), suggestionInfo, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler, true);
+        if (transaction == null) return;
+        updateStateAfterInputTransaction(transaction);
+        AudioAndHapticFeedbackManager.getInstance().performHapticFeedback(mSuggestionStripView, HapticEvent.KEY_LONG_PRESS);
+        helium314.keyboard.dwell.learning.WordPopup.onSkippedAsIs(suggestionInfo.getWord());
+    }
+
     /**
      *  Checks if a recent clipboard suggestion is available. If available, it is set in suggestion strip.
      *  returns whether a clipboard suggestion has been set.

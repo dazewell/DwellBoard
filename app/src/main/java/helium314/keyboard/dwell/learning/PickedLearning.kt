@@ -29,11 +29,28 @@ object PickedLearning {
         picked && wordToLearn == tappedWord
 
     /**
-     * Where the copy of the typed word goes in the suggestion list when "show typed word on the left" is on. While
-     * typing, the strip hides index 0, puts index 1 in the center and index 2 left of it. So the copy goes to index 2,
-     * leaving the correction or top suggestion in the center; with no suggestion at all it takes the center itself.
-     * [listSize] counts the typed word at index 0.
+     * Where the copy of the typed word goes in the suggestion list. While typing, the strip hides index 0, puts
+     * index 1 in the center, index 2 left of it and index 3 right of it. [TypedWordPosition.CENTER] keeps
+     * [defaultIndex], which is the center unless an autocorrection takes it. The sides leave the correction or top
+     * suggestion in the center; a side that would stay empty falls back to the other side, or the center if both are. [listSize] counts
+     * the typed word at index 0.
      */
-    fun typedWordIndexLeft(listSize: Int, defaultIndex: Int): Int =
-        if (listSize >= 2) 2 else minOf(defaultIndex, 1)
+    fun typedWordIndex(position: TypedWordPosition, listSize: Int, defaultIndex: Int): Int = when {
+        position == TypedWordPosition.CENTER -> defaultIndex
+        position == TypedWordPosition.RIGHT && listSize >= 3 -> 3
+        listSize >= 2 -> 2
+        else -> minOf(defaultIndex, 1)
+    }
+}
+
+/** "Typed word position". The ordinal is what is stored. */
+enum class TypedWordPosition {
+    CENTER, LEFT, RIGHT;
+
+    companion object {
+        /** A stored value of the wrong type or out of range falls back to [CENTER]. */
+        @JvmStatic
+        fun read(prefs: android.content.SharedPreferences, key: String, default: Int): TypedWordPosition =
+            entries.getOrNull(runCatching { prefs.getInt(key, default) }.getOrDefault(default)) ?: CENTER
+    }
 }

@@ -131,7 +131,7 @@ public class SettingsValues {
     public final boolean mAddToPersonalDictionary;
     public final boolean mDontLearnCapitalized;
     public final boolean mLearnOnlyPicked;
-    public final boolean mLearnOnlyPickedTypedLeft;
+    public final helium314.keyboard.dwell.learning.TypedWordPosition mTypedWordPosition;
     public final boolean mShowWordPopups;
     public final boolean mShowSuggestionDetails; // DwellBoard: read once, away from the suggestion path
     public final boolean mUseContactsDictionary;
@@ -347,8 +347,9 @@ public class SettingsValues {
         // DwellBoard: off while the strip is hidden, since a word can then never be picked and nothing new would be learned
         mLearnOnlyPicked = mUsePersonalizedDicts && mSuggestionsEnabled
                 && prefs.getBoolean(Settings.PREF_LEARN_ONLY_PICKED, Defaults.PREF_LEARN_ONLY_PICKED);
-        mLearnOnlyPickedTypedLeft = mLearnOnlyPicked
-                && prefs.getBoolean(Settings.PREF_LEARN_ONLY_PICKED_TYPED_LEFT, Defaults.PREF_LEARN_ONLY_PICKED_TYPED_LEFT);
+        mTypedWordPosition = mLearnOnlyPicked ? helium314.keyboard.dwell.learning.TypedWordPosition.read(prefs,
+                Settings.PREF_LEARN_ONLY_PICKED_TYPED_POSITION, Defaults.PREF_LEARN_ONLY_PICKED_TYPED_POSITION)
+                : helium314.keyboard.dwell.learning.TypedWordPosition.CENTER;
         mShowWordPopups = mSuggestionsEnabled // DwellBoard: the popup rises from the strip
                 && prefs.getBoolean(Settings.PREF_SHOW_WORD_POPUPS, Defaults.PREF_SHOW_WORD_POPUPS);
         mShowSuggestionDetails = mSuggestionsEnabled && (prefs.getAll().get(Settings.PREF_SHOW_SUGGESTION_DETAILS)
