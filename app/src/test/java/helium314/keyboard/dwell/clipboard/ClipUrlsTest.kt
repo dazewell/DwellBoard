@@ -28,6 +28,23 @@ class ClipUrlsTest {
     @Test fun balancedBracketIsKept() =
         assertEquals(listOf("https://en.wikipedia.org/wiki/A_(film)"), links("film: https://en.wikipedia.org/wiki/A_(film)."))
 
+    @Test fun closingQuotesAreDropped() {
+        assertEquals(listOf("https://x.com/a"), links("ссылка «https://x.com/a» тут"))
+        assertEquals(listOf("https://x.com/a"), links("he said “https://x.com/a” twice"))
+        assertEquals(listOf("https://x.com/a"), links("siehe „https://x.com/a“ hier"))
+    }
+
+    @Test fun cjkPunctuationIsDropped() {
+        assertEquals(listOf("https://x.com/a"), links("見て https://x.com/a。"))
+        assertEquals(listOf("https://x.com/a"), links("（https://x.com/a）を見て"))
+    }
+
+    @Test fun noBreakSpaceEndsALink() =
+        assertEquals(listOf("https://x.com/a"), links("https://x.com/a — текст"))
+
+    @Test fun manyUnopenedBracketsAreDropped() =
+        assertEquals(listOf("https://x.com/a"), links("see https://x.com/a" + ")".repeat(3000) + " ok"))
+
     @Test fun emailIsNotALink() =
         assertEquals(emptyList<String>(), links("mail user@www.example.com or user@x.com"))
 
