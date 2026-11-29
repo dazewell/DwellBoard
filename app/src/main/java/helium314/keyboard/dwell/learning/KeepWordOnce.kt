@@ -4,6 +4,8 @@ package helium314.keyboard.dwell.learning
 import helium314.keyboard.latin.RichInputConnection
 import helium314.keyboard.latin.WordComposer
 import helium314.keyboard.event.Event
+import helium314.keyboard.keyboard.KeyboardElement
+import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.inputlogic.SpaceState
 import helium314.keyboard.latin.settings.SettingsValues
@@ -25,7 +27,7 @@ object KeepWordOnce {
         // Combiners and glides may already have started the next word. Its existing separator belongs to the text.
         if (event.isConsumed || composer.isComposingWord || connection.hasSelection()
             || connection.getCodePointBeforeCursor() != ' '.code) return SpaceState.NONE
-        if (event.keyCode == KeyCode.SHIFT && settings.mShiftRemovesAutospace) {
+        if (event.keyCode == KeyCode.SHIFT && settings.mShiftRemovesAutospace && isTextShift()) {
             connection.removeTrailingSpace()
             return SpaceState.NONE
         }
@@ -33,6 +35,12 @@ object KeepWordOnce {
         // Inside the next input's batch: replay the visible space through the normal suggestion-spacing rules.
         connection.removeTrailingSpace()
         return SpaceState.PHANTOM
+    }
+
+    // Upstream applies shift-removes-autospace only to alphabet and d-pad Shift (#1256).
+    private fun isTextShift(): Boolean {
+        val element = KeyboardSwitcher.getInstance().keyboard?.mId?.element ?: return true
+        return element.isAlphabet || element == KeyboardElement.DPAD
     }
 
     @JvmStatic
