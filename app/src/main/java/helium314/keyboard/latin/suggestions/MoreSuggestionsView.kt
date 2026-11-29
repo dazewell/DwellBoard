@@ -185,6 +185,8 @@ class MoreSuggestionsView @JvmOverloads constructor(
     }
 
     fun touchEvent(motionEvent: MotionEvent) {
+        // DwellBoard: forwarded strip touches would hit the footer (nearest key within the slide allowance),
+        // so a modal panel takes only direct taps.
         if (!isShowingInParent || isInModalMode) {
             return // Ignore any touch event while more suggestions panel hasn't been shown.
         }
