@@ -42,9 +42,13 @@ Swipe right on the word you typed in the suggestion strip to keep that spelling 
 
 Words briefly float up from the strip as "💡 word" when newly learned words become suggestable, "🚫 word" when removing a suggestion blocks it, and "↷ word" when a swipe keeps the spelling without learning. Setting: Text correction → "Show learned, blocked and skipped words", off by default.
 
+### Suggestion details <!-- #suggestion-actions -->
+
+Words shown as typed appear in italics. Hold a suggestion to see its removal action below the other suggestions. A circle-slash means block, an undo arrow means forget a learned word, and a bin can hide a personal suggestion. Setting: Text correction → "Show suggestion details", off by default.
+
 ### More suggestions button <!-- #suggestion-overflow -->
 
-When a long suggestion takes up the strip on its own, tap `...` beside it to open the same menu as a long press. The menu contains the remaining suggestions, including the typed word when it’s available there.
+When a long suggestion takes up the strip on its own, tap `...` beside it to see the remaining suggestions, including the typed word when it’s available there.
 
 ### Instant space after punctuation <!-- #punctuation-autospace --> <!-- #punctuation-space-swap -->
 

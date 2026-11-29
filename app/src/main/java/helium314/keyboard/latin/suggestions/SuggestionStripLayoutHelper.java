@@ -85,6 +85,7 @@ final class SuggestionStripLayoutHelper {
     private static final String MORE_SUGGESTIONS_HINT = "…";
 
     private static final CharacterStyle BOLD_SPAN = new StyleSpan(Typeface.BOLD);
+    private static final CharacterStyle ITALIC_SPAN = new StyleSpan(Typeface.ITALIC); // DwellBoard: typed echoes
     private static final CharacterStyle UNDERLINE_SPAN = new UnderlineSpan();
 
     private final int mSuggestionStripOptions;
@@ -195,7 +196,11 @@ final class SuggestionStripLayoutHelper {
                 && indexInSuggestedWords == SuggestedWords.INDEX_OF_AUTO_CORRECTION;
         boolean isTypedWordValid = suggestedWords.getTypedWordValid()
                 && indexInSuggestedWords == SuggestedWords.INDEX_OF_TYPED_WORD;
-        if (!isAutoCorrection && !isTypedWordValid) {
+        // DwellBoard: the source identifies an echo even when autocorrection is disabled.
+        final SettingsValues settings = Settings.getValues();
+        boolean isTypedEcho = settings != null && settings.mShowSuggestionDetails
+                && helium314.keyboard.dwell.suggestions.SuggestionDetailsKt.isTypedText(suggestedWords.getInfo(indexInSuggestedWords));
+        if (!isAutoCorrection && !isTypedWordValid && !isTypedEcho) {
             return word;
         }
 
@@ -208,6 +213,7 @@ final class SuggestionStripLayoutHelper {
         if (isAutoCorrection && (options & AUTO_CORRECT_UNDERLINE) != 0) {
             addStyleSpan(spannedWord, UNDERLINE_SPAN);
         }
+        if (isTypedEcho) addStyleSpan(spannedWord, ITALIC_SPAN); // DwellBoard: distinguish typed echoes from the more-suggestions ellipsis.
         return spannedWord;
     }
 
@@ -550,10 +556,11 @@ final class SuggestionStripLayoutHelper {
         paint.setTextScaleX(MIN_TEXT_XSCALE);
         final boolean hasBoldStyle = hasStyleSpan(text, BOLD_SPAN);
         final boolean hasUnderlineStyle = hasStyleSpan(text, UNDERLINE_SPAN);
+        final boolean hasItalicStyle = hasStyleSpan(text, ITALIC_SPAN); // DwellBoard: keep the marker on truncated text.
         // TextUtils.ellipsize erases any span object existed after ellipsized point.
         // We have to restore these spans afterward.
         final CharSequence ellipsizedText = TextUtils.ellipsize(text, paint, maxWidth, TextUtils.TruncateAt.MIDDLE);
-        if (!hasBoldStyle && !hasUnderlineStyle) {
+        if (!hasBoldStyle && !hasUnderlineStyle && !hasItalicStyle) {
             return ellipsizedText;
         }
         final Spannable spannableText = (ellipsizedText instanceof Spannable)
@@ -564,6 +571,7 @@ final class SuggestionStripLayoutHelper {
         if (hasUnderlineStyle) {
             addStyleSpan(spannableText, UNDERLINE_SPAN);
         }
+        if (hasItalicStyle) addStyleSpan(spannableText, ITALIC_SPAN);
         return spannableText;
     }
 
@@ -602,6 +610,9 @@ final class SuggestionStripLayoutHelper {
     }
 
     private static Typeface getTextTypeface(@Nullable final CharSequence text) {
+        if (hasStyleSpan(text, ITALIC_SPAN)) { // DwellBoard: measure the italic glyph widths.
+            return Typeface.defaultFromStyle(hasStyleSpan(text, BOLD_SPAN) ? Typeface.BOLD_ITALIC : Typeface.ITALIC);
+        }
         return hasStyleSpan(text, BOLD_SPAN) ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
     }
 }

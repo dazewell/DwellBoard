@@ -11,6 +11,12 @@
     <string name="dwell_typed_position_right">Right</string>
     <string name="dwell_show_word_popups">Show learned, blocked and skipped words</string>
     <string name="dwell_show_word_popups_summary">Words briefly float up from the suggestion strip when learned, blocked, or kept as typed without learning</string>
+    <string name="dwell_show_suggestion_details">Show suggestion details</string>
+    <string name="dwell_show_suggestion_details_summary">Italicize words shown as typed and explain removal actions in the long-press menu</string>
+    <string name="dwell_suggestion_block">Tap to block suggestion</string>
+    <string name="dwell_suggestion_learned">Tap to forget learned word</string>
+    <string name="dwell_suggestion_personal">Tap to hide personal suggestion</string>
+    <string name="dwell_suggestion_remove">Tap to remove suggestion</string>
     <!-- %s is the learned word -->
     <string name="dwell_learned_word_popup">💡 %s</string>
     <!-- %s is the word that will no longer be suggested -->

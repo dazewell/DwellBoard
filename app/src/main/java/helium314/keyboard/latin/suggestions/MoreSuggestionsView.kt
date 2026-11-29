@@ -93,7 +93,21 @@ class MoreSuggestionsView @JvmOverloads constructor(
         mKeyDetector.setKeyboard(keyboard, -paddingLeft.toFloat(), -paddingTop.toFloat())
     }
 
+    // DwellBoard: the base drawing shows an icon only for label-less keys; the footer needs both.
+    override fun onDrawKeyTopVisuals(
+        key: Key, canvas: android.graphics.Canvas, paint: android.graphics.Paint,
+        params: helium314.keyboard.keyboard.internal.KeyDrawParams
+    ) {
+        if (key is helium314.keyboard.dwell.suggestions.SuggestionActionKey) key.draw(canvas, paint, params, mFontSizeMultiplier)
+        else super.onDrawKeyTopVisuals(key, canvas, paint, params)
+    }
+
     override fun onKeyInput(key: Key, x: Int, y: Int) {
+        // DwellBoard: the footer carries its own action and must never reach the typing path below.
+        if (key is helium314.keyboard.dwell.suggestions.SuggestionActionKey) {
+            key.footer.activate()
+            return
+        }
         if (key !is MoreSuggestionKey) {
             Log.e(TAG, "Expected key is MoreSuggestionKey, but found ${key.javaClass.name}")
             return
@@ -115,17 +129,24 @@ class MoreSuggestionsView @JvmOverloads constructor(
 
     internal fun show(
         suggestedWords: SuggestedWords, fromIndex: Int, container: View,
-        layoutHelper: SuggestionStripLayoutHelper, parentView: View
+        layoutHelper: SuggestionStripLayoutHelper, parentView: View, availableHeight: Int,
+        footer: helium314.keyboard.dwell.suggestions.SuggestionFooter? = null
     ): Boolean {
         val maxWidth = parentView.width - container.paddingLeft - container.paddingRight
         val parentKeyboard = mainKeyboardView.keyboard ?: return false
-        val keyboard = moreSuggestionsBuilder.layout(
-            suggestedWords, fromIndex, maxWidth,
-            (maxWidth * layoutHelper.mMinMoreSuggestionsWidth).toInt(),
-            layoutHelper.maxMoreSuggestionsRow, parentKeyboard
-        ).build()
-        setKeyboard(keyboard)
-        container.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        var maxRows = layoutHelper.maxMoreSuggestionsRow.coerceAtLeast(0)
+        do {
+            val keyboard = moreSuggestionsBuilder.layout(
+                suggestedWords, if (maxRows == 0) suggestedWords.size else fromIndex, maxWidth,
+                (maxWidth * layoutHelper.mMinMoreSuggestionsWidth).toInt(),
+                maxRows, parentKeyboard, footer
+            ).build()
+            setKeyboard(keyboard)
+            container.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            // DwellBoard: keep the action and the suggestion rows inside the visible area.
+            if (maxRows == 0 || container.measuredHeight <= availableHeight - layoutHelper.mMoreSuggestionsBottomGap) break
+            maxRows--
+        } while (true)
 
         val pointX = parentView.width / 2
         val pointY = -layoutHelper.mMoreSuggestionsBottomGap
@@ -164,7 +185,9 @@ class MoreSuggestionsView @JvmOverloads constructor(
     }
 
     fun touchEvent(motionEvent: MotionEvent) {
-        if (!isShowingInParent) {
+        // DwellBoard: forwarded strip touches would hit the footer (nearest key within the slide allowance),
+        // so a modal panel takes only direct taps.
+        if (!isShowingInParent || isInModalMode) {
             return // Ignore any touch event while more suggestions panel hasn't been shown.
         }
         // In the sliding input mode. MotionEvent should be forwarded to MoreSuggestionsView.

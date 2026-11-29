@@ -643,10 +643,25 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
     private fun isBlacklisted(word: String): Boolean = dictionaryGroups.any { it.isBlacklisted(word) }
 
-    override fun removeWord(word: String) {
+    // DwellBoard: removal can block a word in a different language or source than the strip shows.
+    fun getSuggestionAction(word: String): helium314.keyboard.dwell.suggestions.SuggestionAction {
+        val groups = dictionaryGroups
+        if (groups.any { it.canBlockSuggestion(word) })
+            return helium314.keyboard.dwell.suggestions.SuggestionAction.forEntries(canBlock = true)
+        return helium314.keyboard.dwell.suggestions.SuggestionAction.forEntries(
+            canBlock = false,
+            learned = groups.any { it.getSubDict(Dictionary.TYPE_USER_HISTORY)?.hasLoadedEntry(word) == true },
+            personal = groups.any { it.getSubDict(Dictionary.TYPE_USER)?.hasLoadedEntry(word) == true }
+        )
+    }
+
+    override fun removeWord(word: String) = removeWord(word, allowBlock = true)
+
+    // DwellBoard: the hold-time label must match the tap even if a dictionary reloads.
+    fun removeWord(word: String, allowBlock: Boolean) {
         helium314.keyboard.dwell.learning.RemovedWords.markRemoved(word, dictionaryGroups.map { it.locale }) // DwellBoard: a waiting history write must not undo this
         for (dictionaryGroup in dictionaryGroups) {
-            dictionaryGroup.removeWord(word)
+            dictionaryGroup.removeWord(word, allowBlock)
         }
     }
 
@@ -759,13 +774,21 @@ private class DictionaryGroup(
 ) {
     private val subDicts: ConcurrentHashMap<String, ExpandableBinaryDictionary> = ConcurrentHashMap(subDicts)
 
+    // DwellBoard: use positive matches only, since dictionaries can be reloading during a hold.
+    fun canBlockSuggestion(word: String): Boolean =
+        getSubDict(Dictionary.TYPE_CONTACTS)?.hasLoadedEntry(word) == true ||
+            getSubDict(Dictionary.TYPE_APPS)?.hasLoadedEntry(word) == true ||
+            mainDict?.let { it.isValidWord(word) || it.isValidWord(word.lowercase(locale)) } == true
+
     /** Removes a word from all dictionaries in this group. If the word is in a read-only dictionary, it is blacklisted. */
-    fun removeWord(word: String) {
+    fun removeWord(word: String, allowBlock: Boolean) {
         // remove from user history
         getSubDict(Dictionary.TYPE_USER_HISTORY)?.removeUnigramEntryDynamically(word)
 
         // and from personal dictionary
         getSubDict(Dictionary.TYPE_USER)?.removeUnigramEntryDynamically(word)
+
+        if (!allowBlock) return // DwellBoard: retain personal and learned removal without blocking.
 
         val contactsDict = getSubDict(Dictionary.TYPE_CONTACTS)
         if (contactsDict != null && contactsDict.isInDictionary(word)) {

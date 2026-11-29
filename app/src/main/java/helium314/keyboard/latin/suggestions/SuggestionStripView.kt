@@ -78,6 +78,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         fun keepTypedWordOnce(word: SuggestedWordInfo) // DwellBoard: separate from a tap's permission to learn
         fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean)
         fun removeSuggestion(word: String?)
+        // DwellBoard: a non-blocking menu action must never add to the blocklist.
+        fun removeSuggestionWithAction(word: String, allowBlock: Boolean)
+        fun getSuggestionAction(word: String): helium314.keyboard.dwell.suggestions.SuggestionAction
         fun removeExternalSuggestions()
         fun onSwipeDownOnToolbar()
     }
@@ -188,6 +191,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private val typedWordSwipe = helium314.keyboard.dwell.learning.TypedWordSwipe(context) // DwellBoard: owns the cancelled touch stream
     private var suggestedWords = SuggestedWords.emptyInstance
     private var startIndexOfMoreSuggestions = 0
+    private var moreSuggestionsSpace = Int.MAX_VALUE // DwellBoard: the action row shares the panel's available height.
     private var isExternalSuggestionVisible = false // Required to disable the more suggestions if other suggestions are visible
     private val layoutHelper = SuggestionStripLayoutHelper(context, attrs, defStyle, wordViews, dividerViews, debugInfoViews)
     private val moreSuggestionsView = moreSuggestionsContainer.findViewById<MoreSuggestionsView>(R.id.more_suggestions_view).apply {
@@ -301,6 +305,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun setMoreSuggestionsHeight(remainingHeight: Int) {
+        moreSuggestionsSpace = remainingHeight
         layoutHelper.setMoreSuggestionsHeight(remainingHeight)
     }
 
@@ -421,6 +426,29 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     @SuppressLint("ClickableViewAccessibility") // no need for View#performClick, we only return false mostly anyway
     private fun onLongClickSuggestion(wordView: TextView): Boolean {
+        // DwellBoard: show action labels in the same menu as their buttons.
+        if (Settings.getValues().mShowSuggestionDetails) {
+            val index = wordView.tag as? Int ?: return showMoreSuggestions()
+            if (index !in 0..<suggestedWords.size) return false
+            val info = suggestedWords.getInfo(index)
+            when (info.sourceDict) {
+                Dictionary.DICTIONARY_USER_TYPED,
+                Dictionary.DICTIONARY_HARDCODED,
+                Dictionary.DICTIONARY_APPLICATION_DEFINED -> return showMoreSuggestions() ||
+                    helium314.keyboard.dwell.suggestions.isTypedText(info)
+            }
+            val action = listener.getSuggestionAction(info.word)
+            dismissMoreSuggestionsPanel()
+            val shownSuggestions = suggestedWords
+            val footer = helium314.keyboard.dwell.suggestions.SuggestionFooter.of(context, action) {
+                if (suggestedWords === shownSuggestions)
+                    removeSuggestion(info.word, action == helium314.keyboard.dwell.suggestions.SuggestionAction.BLOCK)
+            }
+            if (!showMoreSuggestions(footer)) return false
+            // DwellBoard: a release from the initiating hold must never select through the footer.
+            moreSuggestionsView.setModalMode()
+            return true
+        }
         var showIcon = true
         if (wordView.tag is Int) {
             val index = wordView.tag as Int
@@ -441,7 +469,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                     val x = motionEvent.x
                     val y = motionEvent.y
                     if (0 < x && x < w && 0 < y && y < h) {
-                        removeSuggestion(wordView)
+                        removeSuggestion(wordView.text.toString())
                         wordView.cancelLongPress()
                         wordView.isPressed = false
                         return@setOnTouchListener true
@@ -463,13 +491,16 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         return showMoreSuggestions()
     }
 
-    private fun showMoreSuggestions(): Boolean {
+    private fun showMoreSuggestions(footer: helium314.keyboard.dwell.suggestions.SuggestionFooter? = null): Boolean {
         // DwellBoard: the row budget can shrink after the overflow button has been laid out.
-        if (layoutHelper.maxMoreSuggestionsRow < 1 || suggestedWords.size <= startIndexOfMoreSuggestions) {
+        val hasMore = layoutHelper.maxMoreSuggestionsRow > 0 && suggestedWords.size > startIndexOfMoreSuggestions
+        if (footer == null && !hasMore) {
             return false
         }
         if (!moreSuggestionsView.show(
-                suggestedWords, startIndexOfMoreSuggestions, moreSuggestionsContainer, layoutHelper, this
+                suggestedWords, startIndexOfMoreSuggestions,
+                moreSuggestionsContainer, layoutHelper, this,
+                if (footer != null) moreSuggestionsSpace else Int.MAX_VALUE, footer
         ))
             return false
         for (i in 0..<startIndexOfMoreSuggestions) {
@@ -497,9 +528,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         KeyboardSwitcher.getInstance().showToast(text, true)
     }
 
-    private fun removeSuggestion(wordView: TextView) {
-        val word = wordView.text.toString()
-        listener.removeSuggestion(word)
+    private fun removeSuggestion(word: String, allowBlock: Boolean? = null) {
+        // DwellBoard: only the explicit block action can blacklist from the menu.
+        if (allowBlock == null) listener.removeSuggestion(word)
+        else listener.removeSuggestionWithAction(word, allowBlock)
         moreSuggestionsView.dismissPopupKeysPanel()
         // show suggestions, but without the removed word
         val newSuggestedWords = SuggestedWords(

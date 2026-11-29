@@ -133,6 +133,7 @@ public class SettingsValues {
     public final boolean mLearnOnlyPicked;
     public final helium314.keyboard.dwell.learning.TypedWordPosition mTypedWordPosition;
     public final boolean mShowWordPopups;
+    public final boolean mShowSuggestionDetails; // DwellBoard: read once, away from the suggestion path
     public final boolean mUseContactsDictionary;
     public final boolean mUseAppsDictionary;
     public final boolean mCustomNavBarColor;
@@ -351,6 +352,8 @@ public class SettingsValues {
                 : helium314.keyboard.dwell.learning.TypedWordPosition.CENTER;
         mShowWordPopups = mSuggestionsEnabled // DwellBoard: the popup rises from the strip
                 && prefs.getBoolean(Settings.PREF_SHOW_WORD_POPUPS, Defaults.PREF_SHOW_WORD_POPUPS);
+        mShowSuggestionDetails = mSuggestionsEnabled && (prefs.getAll().get(Settings.PREF_SHOW_SUGGESTION_DETAILS)
+                instanceof Boolean enabled ? enabled : Defaults.PREF_SHOW_SUGGESTION_DETAILS); // DwellBoard: tolerate restored values of another type
         mUseContactsDictionary = SettingsValues.readUseContactsEnabled(prefs, context);
         mUseAppsDictionary = prefs.getBoolean(Settings.PREF_USE_APPS, Defaults.PREF_USE_APPS);
         mCustomNavBarColor = prefs.getBoolean(Settings.PREF_NAVBAR_COLOR, Defaults.PREF_NAVBAR_COLOR);

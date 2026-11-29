@@ -78,6 +78,7 @@ fun TextCorrectionScreen(
             && prefs.getBoolean(Settings.PREF_LEARN_ONLY_PICKED, Defaults.PREF_LEARN_ONLY_PICKED))
             Settings.PREF_LEARN_ONLY_PICKED_TYPED_POSITION else null,
         if (suggestionsEnabled) Settings.PREF_SHOW_WORD_POPUPS else null,
+        if (suggestionsEnabled) Settings.PREF_SHOW_SUGGESTION_DETAILS else null, // DwellBoard: applies to the strip
         R.string.settings_category_space,
         Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD,
         Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION,
@@ -320,6 +321,12 @@ fun createCorrectionSettings(context: Context) = listOf(
         R.string.dwell_show_word_popups, R.string.dwell_show_word_popups_summary
     ) {
         SwitchPreference(it, Defaults.PREF_SHOW_WORD_POPUPS)
+    },
+    // DwellBoard: the marker and action explanations share one switch.
+    Setting(context, Settings.PREF_SHOW_SUGGESTION_DETAILS,
+        R.string.dwell_show_suggestion_details, R.string.dwell_show_suggestion_details_summary
+    ) {
+        SwitchPreference(it, Defaults.PREF_SHOW_SUGGESTION_DETAILS)
     },
     Setting(context, Settings.PREF_SPELLCHECK_SUGGEST,
         R.string.spell_check_suggestions, R.string.spell_check_suggestions_summary

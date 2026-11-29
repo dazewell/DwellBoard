@@ -56,7 +56,11 @@ fun SwitchPreference(
     val b = (ctx.getActivity() as? SettingsActivity)?.prefChanged?.collectAsState()
     if ((b?.value ?: 0) < 0)
         Log.v("irrelevant", "stupid way to trigger recomposition on preference change")
-    var value = prefs.getBoolean(key, default)
+    var value = try {
+        prefs.getBoolean(key, default)
+    } catch (_: ClassCastException) {
+        default // DwellBoard: restored settings can have an older stored type.
+    }
     fun switched(newValue: Boolean) {
         if (!allowCheckedChange(newValue)) {
             value = !newValue
