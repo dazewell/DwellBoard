@@ -51,8 +51,8 @@ internal class SuggestionDetailsView(context: Context) :
         val explanation = context.getString(label)
         contentDescription = context.getString(R.string.dwell_suggestion_description, text, explanation)
         KeyboardSwitcher.getInstance().showSuggestionActionHint(explanation)
-        val accessibility = AccessibilityUtils.getInstance()
-        if (accessibility.isTouchExplorationEnabled()) accessibility.announceForAccessibility(this, explanation)
+        val accessibility = AccessibilityUtils.instance
+        if (accessibility.isTouchExplorationEnabled) accessibility.announceForAccessibility(this, explanation)
     }
 
     override fun onDraw(canvas: Canvas) {
