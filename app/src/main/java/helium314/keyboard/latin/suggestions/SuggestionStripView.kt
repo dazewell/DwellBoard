@@ -483,7 +483,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             return false
         }
         if (!moreSuggestionsView.show(
-                suggestedWords, if (hasMore) startIndexOfMoreSuggestions else suggestedWords.size,
+                suggestedWords, startIndexOfMoreSuggestions,
                 moreSuggestionsContainer, layoutHelper, this,
                 if (footer != null) moreSuggestionsSpace else Int.MAX_VALUE, footer
         ))
