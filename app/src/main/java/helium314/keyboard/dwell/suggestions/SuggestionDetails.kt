@@ -1,10 +1,8 @@
 package helium314.keyboard.dwell.suggestions
 
-import android.view.View
-import android.view.ViewGroup
-import android.widget.ArrayAdapter
-import android.widget.ListPopupWindow
-import android.widget.TextView
+import android.content.Context
+import android.widget.Button
+import android.widget.LinearLayout
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.dictionary.Dictionary
@@ -30,44 +28,28 @@ fun isTypedText(info: SuggestedWordInfo): Boolean =
     info.isKindOf(SuggestedWordInfo.KIND_TYPED) && info.sourceDict == Dictionary.DICTIONARY_USER_TYPED
 
 
-internal fun showSuggestionMenu(
-    anchor: TextView,
-    action: SuggestionAction,
-    moreSuggestions: (() -> Unit)?,
-    remove: () -> Unit,
-): ListPopupWindow {
-    val context = anchor.context
-    val icon = (if (action.icon != 0) context.getDrawable(action.icon)
-        else KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_BIN, context))?.mutate()
-    val labels = mutableListOf(context.getString(action.label))
-    if (moreSuggestions != null) labels.add(context.getString(R.string.dwell_suggestion_more))
-    val adapter = object : ArrayAdapter<String>(context, android.R.layout.simple_list_item_1, labels) {
-        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-            val row = super.getView(position, convertView, parent) as TextView
-            val rowIcon = if (position == 0) icon else null
-            rowIcon?.setTint(row.currentTextColor)
-            row.setCompoundDrawablesRelativeWithIntrinsicBounds(rowIcon, null, null, null)
-            row.compoundDrawablePadding = (8 * row.resources.displayMetrics.density).toInt()
-            return row
-        }
+internal class SuggestionActionRow(context: Context) : Button(context) {
+    init {
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        isAllCaps = false
+        compoundDrawablePadding = (8 * resources.displayMetrics.density).toInt()
+        visibility = GONE
     }
-    val popup = ListPopupWindow(context)
-    popup.anchorView = anchor
-    popup.isModal = true
-    popup.inputMethodMode = ListPopupWindow.INPUT_METHOD_NOT_NEEDED
-    popup.setAdapter(adapter)
-    val measurementParent = android.widget.FrameLayout(context)
-    val menuWidth = labels.indices.maxOf { position ->
-        adapter.getView(position, null, measurementParent).run {
-            measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-            measuredWidth
-        }
+
+    fun bind(action: SuggestionAction, activate: () -> Unit) {
+        setText(action.label)
+        val icon = if (action.icon != 0) context.getDrawable(action.icon)
+            else KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_BIN, context)
+        icon?.mutate()?.setTint(currentTextColor)
+        setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
+        setOnClickListener { activate() }
+        visibility = VISIBLE
     }
-    popup.setContentWidth(menuWidth.coerceAtMost(anchor.rootView.width))
-    popup.setOnItemClickListener { _, _, position, _ ->
-        popup.dismiss()
-        if (position == 0) remove() else moreSuggestions?.invoke()
+
+    fun reset() {
+        visibility = GONE
+        setOnClickListener(null)
     }
-    popup.show()
-    return popup
 }

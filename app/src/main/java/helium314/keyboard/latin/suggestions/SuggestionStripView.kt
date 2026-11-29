@@ -84,7 +84,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         fun onSwipeDownOnToolbar()
     }
 
-    private var suggestionMenu: android.widget.ListPopupWindow? = null // DwellBoard: dismiss when the strip changes or detaches.
+    private val suggestionActionRow: helium314.keyboard.dwell.suggestions.SuggestionActionRow
     private val moreSuggestionsContainer: View
     private val wordViews = ArrayList<TextView>()
     private val debugInfoViews = ArrayList<TextView>()
@@ -94,6 +94,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         val inflater = LayoutInflater.from(context)
         inflater.inflate(R.layout.suggestions_strip, this)
         moreSuggestionsContainer = inflater.inflate(R.layout.more_suggestions, null)
+        // DwellBoard: the action is a separate touch target inside the existing suggestions panel.
+        suggestionActionRow = helium314.keyboard.dwell.suggestions.SuggestionActionRow(context)
+        (moreSuggestionsContainer as ViewGroup).addView(suggestionActionRow)
 
         val colors = Settings.getValues().mColors
         colors.setBackground(this, ColorType.STRIP_BACKGROUND)
@@ -303,8 +306,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun dismissMoreSuggestionsPanel() {
-        suggestionMenu?.dismiss() // DwellBoard: never retain a menu for a stale suggestion.
-        suggestionMenu = null
+        suggestionActionRow.reset() // DwellBoard: drop any action for the previous strip.
         moreSuggestionsView.dismissPopupKeysPanel()
     }
 
@@ -426,19 +428,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             val action = listener.getSuggestionAction(info.word)
             dismissMoreSuggestionsPanel()
             val shownSuggestions = suggestedWords
-            val more: (() -> Unit)? = if (suggestedWords.size > startIndexOfMoreSuggestions) {
-                {
-                    if (isAttachedToWindow && suggestedWords === shownSuggestions && showMoreSuggestions())
-                        moreSuggestionsView.setModalMode()
-                }
-            } else null
-            val menu = helium314.keyboard.dwell.suggestions.showSuggestionMenu(wordView, action, more) {
+            suggestionActionRow.bind(action) {
                 if (suggestedWords === shownSuggestions)
                     removeSuggestion(info.word, action == helium314.keyboard.dwell.suggestions.SuggestionAction.BLOCK)
             }
-            suggestionMenu = menu
-            menu.setOnDismissListener { if (suggestionMenu === menu) suggestionMenu = null }
-            return true
+            return showMoreSuggestions(withAction = true)
         }
         var showIcon = true
         if (wordView.tag is Int) {
@@ -482,15 +476,20 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         return showMoreSuggestions()
     }
 
-    private fun showMoreSuggestions(): Boolean {
+    private fun showMoreSuggestions(withAction: Boolean = false): Boolean {
+        if (!withAction) suggestionActionRow.reset() // DwellBoard: ordinary overflow and swipe have no selected word.
         // DwellBoard: the row budget can shrink after the overflow button has been laid out.
-        if (layoutHelper.maxMoreSuggestionsRow < 1 || suggestedWords.size <= startIndexOfMoreSuggestions) {
+        val hasMore = layoutHelper.maxMoreSuggestionsRow > 0 && suggestedWords.size > startIndexOfMoreSuggestions
+        if (!withAction && !hasMore) {
             return false
         }
         if (!moreSuggestionsView.show(
-                suggestedWords, startIndexOfMoreSuggestions, moreSuggestionsContainer, layoutHelper, this
-        ))
+                suggestedWords, if (hasMore) startIndexOfMoreSuggestions else suggestedWords.size,
+                moreSuggestionsContainer, layoutHelper, this
+        )) {
+            suggestionActionRow.reset()
             return false
+        }
         for (i in 0..<startIndexOfMoreSuggestions) {
             wordViews[i].isPressed = false
         }

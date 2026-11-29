@@ -40,7 +40,7 @@ When a word in no dictionary can now be suggested, it floats up from the strip a
 
 ### Suggestion details <!-- #suggestion-actions -->
 
-Words shown as typed appear in italics. Hold a dictionary suggestion to see its removal action in the menu. A circle-slash means block, an undo arrow means forget a learned word, and a bin can hide a personal suggestion. Setting: Text correction → "Show suggestion details", off by default.
+Words shown as typed appear in italics. Hold a suggestion to see its removal action below the other suggestions. A circle-slash means block, an undo arrow means forget a learned word, and a bin can hide a personal suggestion. Setting: Text correction → "Show suggestion details", off by default.
 
 ### More suggestions button <!-- #suggestion-overflow -->
 

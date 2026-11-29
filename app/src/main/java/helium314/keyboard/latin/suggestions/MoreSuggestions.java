@@ -83,10 +83,11 @@ public final class MoreSuggestions extends Keyboard {
                 index++;
             }
             mNumColumnsInRow[row] = index - rowStartIndex;
-            mNumRows = row + 1;
+            // DwellBoard: an action-only panel has no empty suggestion row.
+            mNumRows = index == fromIndex ? 0 : row + 1;
             mBaseWidth = mOccupiedWidth = Math.max(
                     minWidth, calcurateMaxRowWidth(fromIndex, index));
-            mBaseHeight = mOccupiedHeight = mNumRows * mDefaultAbsoluteRowHeight + mVerticalGap;
+            mBaseHeight = mOccupiedHeight = mNumRows == 0 ? 0 : mNumRows * mDefaultAbsoluteRowHeight + mVerticalGap;
             return index - fromIndex;
         }
 

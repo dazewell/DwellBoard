@@ -10,7 +10,6 @@ import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
 import helium314.keyboard.accessibility.AccessibilityUtils
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Keyboard
@@ -125,7 +124,9 @@ class MoreSuggestionsView @JvmOverloads constructor(
             layoutHelper.maxMoreSuggestionsRow, parentKeyboard
         ).build()
         setKeyboard(keyboard)
-        container.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        // DwellBoard: bound the action row to the strip width, including long translated labels.
+        val widthSpec = MeasureSpec.makeMeasureSpec(parentView.width, MeasureSpec.AT_MOST)
+        container.measure(widthSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
 
         val pointX = parentView.width / 2
         val pointY = -layoutHelper.mMoreSuggestionsBottomGap

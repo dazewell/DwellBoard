@@ -14,7 +14,6 @@
     <string name="dwell_suggestion_learned">Tap to forget learned word</string>
     <string name="dwell_suggestion_personal">Tap to hide personal suggestion</string>
     <string name="dwell_suggestion_remove">Tap to remove suggestion</string>
-    <string name="dwell_suggestion_more">Tap to show more suggestions</string>
     <!-- %s is the learned word -->
     <string name="dwell_learned_word_popup">💡%s</string>
     <!-- %s is the word that will no longer be suggested -->
