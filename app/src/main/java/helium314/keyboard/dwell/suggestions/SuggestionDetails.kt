@@ -14,14 +14,16 @@ enum class SuggestionAction(val label: Int, val icon: Int = 0) {
     BLOCK(R.string.dwell_suggestion_block, R.drawable.dwell_ic_block_suggestion),
     LEARNED(R.string.dwell_suggestion_learned, R.drawable.ic_undo),
     PERSONAL(R.string.dwell_suggestion_personal),
-    REMOVE(R.string.dwell_suggestion_remove);
+    REMOVE(R.string.dwell_suggestion_remove),
+    UNCONFIRMED(R.string.dwell_suggestion_remove);
 
     companion object {
         fun forEntries(canBlock: Boolean, learned: Boolean = false, personal: Boolean = false): SuggestionAction = when {
             canBlock -> BLOCK
             learned && !personal -> LEARNED
             personal && !learned -> PERSONAL
-            else -> REMOVE
+            learned && personal -> REMOVE
+            else -> UNCONFIRMED
         }
     }
 }

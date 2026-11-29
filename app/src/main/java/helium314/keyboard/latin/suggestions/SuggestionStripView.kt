@@ -422,7 +422,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             } else if (details != null && (showIcon || helium314.keyboard.dwell.suggestions.isTypedText(info))) {
                 actionWord = info.word
                 action = listener.getSuggestionAction(info.word)
-                showIcon = showIcon || action != helium314.keyboard.dwell.suggestions.SuggestionAction.REMOVE
+                showIcon = showIcon || action != helium314.keyboard.dwell.suggestions.SuggestionAction.UNCONFIRMED
                 details.explain(if (showIcon) action.label else R.string.dwell_suggestion_typed)
             }
         }

@@ -16,8 +16,8 @@ class SuggestionActionTest {
     }
 
     @Test
-    fun combinedOrUnconfirmedActionsUseGenericRemoval() {
+    fun combinedEntriesAreDistinguishedFromUnconfirmedEntries() {
         assertEquals(SuggestionAction.REMOVE, SuggestionAction.forEntries(canBlock = false, learned = true, personal = true))
-        assertEquals(SuggestionAction.REMOVE, SuggestionAction.forEntries(canBlock = false, learned = false, personal = false))
+        assertEquals(SuggestionAction.UNCONFIRMED, SuggestionAction.forEntries(canBlock = false, learned = false, personal = false))
     }
 }
