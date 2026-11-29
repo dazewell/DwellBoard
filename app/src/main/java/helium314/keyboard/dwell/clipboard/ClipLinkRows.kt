@@ -39,6 +39,7 @@ object ClipLinkRows {
             return
         }
         val context = contentText.context
+        val item = parent.parent as? View // the item view, which holds the pin long-press
         if (container == null) {
             container = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -76,6 +77,8 @@ object ClipLinkRows {
                 false
             }
             line.setOnClickListener { onPick?.invoke(url) }
+            // without this a long press on the line would end as a click and paste; it pins the clip like the rest of the item
+            line.setOnLongClickListener { item?.performLongClick() ?: false }
         }
     }
 
