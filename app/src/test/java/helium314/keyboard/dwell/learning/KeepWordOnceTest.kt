@@ -123,6 +123,16 @@ class KeepWordOnceTest {
         verifyLearned("wrd")
     }
 
+    @Test fun resumedWordAdvancesOverItsExistingSpaceWithoutDuplicatingIt() {
+        logic.mConnection.commitText("wrd next", 1)
+        assertTrue(logic.mConnection.setSelection(0, 3))
+        assertNotNull(pick(compose("wrd"), true))
+        assertEquals("wrd next", ShadowInputMethodService.text)
+        assertEquals(4, ShadowInputMethodService.selectionStart)
+        assertEquals(4, ShadowInputMethodService.selectionEnd)
+        Mockito.verify(facilitator, Mockito.never()).addToUserHistory(any(), anyBoolean(), any(), anyLong(), anyBoolean(), anyBoolean())
+    }
+
     @Test fun staleSpellingAndNonTypedCandidatesHaveNoEffects() {
         compose("wrd")
         Mockito.clearInvocations(facilitator)

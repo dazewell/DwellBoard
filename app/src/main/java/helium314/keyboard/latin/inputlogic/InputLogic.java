@@ -294,6 +294,7 @@ public final class InputLogic {
             CapsMode keyboardCapsMode, LatinIME.UIHandler handler, boolean keepOnce) {
         if (keepOnce && !helium314.keyboard.dwell.learning.KeepWordOnce.canKeep(suggestionInfo, mWordComposer, mConnection))
             return null;
+        final boolean spaceAfterKeptWord = keepOnce && helium314.keyboard.dwell.learning.KeepWordOnce.spaceFollows(mConnection); // DwellBoard: read before the editor commit can be queued
         if (isInlineEmojiSearchAction()) {
             deleteTextReplacedByEmoji();
         }
@@ -356,7 +357,7 @@ public final class InputLogic {
         commitChosenWord(settingsValues, suggestion, suggestionInfo,
                 keepOnce ? helium314.keyboard.dwell.learning.KeepWordOnce.COMMIT_TYPE : LastComposedWord.COMMIT_TYPE_MANUAL_PICK,
                 LastComposedWord.NOT_A_SEPARATOR); // DwellBoard: carry the choice only for this commit
-        if (keepOnce) mConnection.commitCodePoint(Constants.CODE_SPACE); // DwellBoard: the swipe finishes the word immediately
+        if (keepOnce) helium314.keyboard.dwell.learning.KeepWordOnce.finishWithSpace(mConnection, spaceAfterKeptWord); // DwellBoard: reuse a resumed word's separator
         mConnection.endBatchEdit();
         // Don't allow cancellation of manual pick
         mLastComposedWord.deactivate();
