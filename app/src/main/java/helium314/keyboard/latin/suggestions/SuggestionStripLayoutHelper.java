@@ -338,14 +338,17 @@ final class SuggestionStripLayoutHelper {
             // DwellBoard: use the same range as the popup, and fit the word around the tap target.
             final Integer lastIndex = (Integer)centerWordView.getTag();
             final int popupStart = (lastIndex == null ? 0 : lastIndex) + 1;
-            final int buttonWidth = overflowButton.getLayoutParams().width;
+            final int overflowWidth = overflowButton.getLayoutParams().width + mDividerWidth;
             final boolean showOverflow = popupStart < suggestedWords.size()
-                    && mMaxMoreSuggestionsRow > 0 && stripWidth - mPadding > buttonWidth;
+                    && mMaxMoreSuggestionsRow > 0 && stripWidth - mPadding > overflowWidth;
             layoutWord(context, mCenterPositionInStrip, stripWidth - mPadding
-                    - (showOverflow ? buttonWidth : 0));
+                    - (showOverflow ? overflowWidth : 0));
             stripView.addView(centerWordView);
             setLayoutWeight(centerWordView, 1.0f, ViewGroup.LayoutParams.MATCH_PARENT);
-            if (showOverflow) stripView.addView(overflowButton); // DwellBoard: logical end, including RTL.
+            if (showOverflow) { // DwellBoard: keep the normal separator at the logical end, including RTL.
+                addDivider(stripView, mDividerViews.get(0));
+                stripView.addView(overflowButton);
+            }
             if (SuggestionStripView.DEBUG_SUGGESTIONS) {
                 layoutDebugInfo(mCenterPositionInStrip, placerView, stripWidth);
             }
