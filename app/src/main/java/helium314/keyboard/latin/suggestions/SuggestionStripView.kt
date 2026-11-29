@@ -248,6 +248,15 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         toolbarExpandKey.scaleX = (if (toolbarVisible) -1f else 1f) * direction
     }
 
+    init {
+        // DwellBoard: suggestions can arrive before the first measurement can choose the collapsed layout.
+        suggestionsStrip.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (oldRight == oldLeft && right > left && !isExternalSuggestionVisible && suggestedWords.isNotEmpty()) {
+                setSuggestions(suggestedWords, direction != 1)
+            }
+        }
+    }
+
     fun setSuggestions(suggestions: SuggestedWords, isRtlLanguage: Boolean) {
         clear()
         setRtl(isRtlLanguage)
