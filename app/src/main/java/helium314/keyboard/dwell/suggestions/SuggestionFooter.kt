@@ -90,7 +90,6 @@ class SuggestionActionKey(
             icon.setTint(color)
             icon.draw(canvas)
         }
-        paint.clearShadowLayer()
         paint.textScaleX = 1f
     }
 
