@@ -138,6 +138,17 @@ class KeepWordOnceTest {
         verifyLearned("blorpy")
     }
 
+    @Test fun skipCancelsAPendingHistoryWriteForTheTypedWord() {
+        assertNotNull(pick(compose("wrd"), true))
+        Mockito.verify(facilitator).unlearnFromUserHistory(eq("wrd"), any(), anyLong(),
+            eq(DictionaryFacilitator.UnlearnEvent.REJECTION))
+    }
+
+    @Test fun ordinaryPickDoesNotCancelHistoryWrites() {
+        assertNotNull(pick(compose("wrd"), false))
+        Mockito.verify(facilitator, Mockito.never()).unlearnFromUserHistory(any(), any(), anyLong(), any())
+    }
+
     @Test fun skipAddsOneImmediateSpaceWithSuggestionAutospaceEnabled() {
         autospace()
         assertNotNull(pick(compose("wrd"), true))

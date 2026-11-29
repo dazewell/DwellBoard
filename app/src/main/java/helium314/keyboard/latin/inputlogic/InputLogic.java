@@ -296,6 +296,8 @@ public final class InputLogic {
             CapsMode keyboardCapsMode, LatinIME.UIHandler handler, boolean keepOnce) {
         if (keepOnce && !helium314.keyboard.dwell.learning.KeepWordOnce.canKeep(suggestionInfo, mWordComposer, mConnection))
             return null;
+        // DwellBoard: a resumed word may still have its earlier commit's delayed history write queued; cancel it
+        if (keepOnce) unlearnWord(mWordComposer.getTypedWord(), settingsValues, DictionaryFacilitator.UnlearnEvent.REJECTION);
         final boolean spaceAfterKeptWord = keepOnce && settingsValues.mAutospaceAfterSuggestion
                 && helium314.keyboard.dwell.learning.KeepWordOnce.isAtTextEnd(mConnection); // DwellBoard: don't insert before existing text; read before the queued commit
         if (isInlineEmojiSearchAction()) {
