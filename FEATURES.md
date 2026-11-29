@@ -32,7 +32,7 @@ Dictionary words you removed from suggestions, by long-pressing one and tapping 
 
 ### Learn new words only when tapped <!-- #learn-only-picked -->
 
-Words that are in no dictionary are learned only when you tap them in the suggestion strip, not when you type a space after them; the strip then shows the typed word. Known words still learn as you type. Setting: Text correction → "Learn new words only when tapped", off by default. "Show typed word on the left", also off, keeps the correction centered with the typed word beside it.
+Unknown words are learned when you tap them in the suggestion strip. Known words still learn as you type. Setting: Text correction → "Learn new words only when tapped", off by default. "Show typed word on the left", also off, puts the typed word beside the centered suggestion while typing or when you move the cursor back into the word.
 
 ### Show learned and blocked words <!-- #learned-word-popup --> <!-- #blocked-word-popup -->
 
@@ -41,6 +41,10 @@ When a word in no dictionary can now be suggested, it floats up from the strip a
 ### Suggestion details <!-- #suggestion-actions -->
 
 Words shown as typed appear in italics. Hold a dictionary suggestion to see its removal action in the menu. A circle-slash means block, an undo arrow means forget a learned word, and a bin can hide a personal suggestion. Setting: Text correction → "Show suggestion details", off by default.
+
+### More suggestions button <!-- #suggestion-overflow -->
+
+When a long suggestion takes up the strip on its own, tap `...` beside it to see the remaining suggestions, including the typed word when it’s available there.
 
 ### Instant space after punctuation <!-- #punctuation-autospace --> <!-- #punctuation-space-swap -->
 

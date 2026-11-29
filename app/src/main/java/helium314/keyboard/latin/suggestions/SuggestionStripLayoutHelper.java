@@ -323,7 +323,8 @@ final class SuggestionStripLayoutHelper {
      * @return the start index of more suggestions.
      */
     public int layoutAndReturnStartIndexOfMoreSuggestions(Context context, SuggestedWords suggestedWords,
-                                                          ViewGroup stripView, ViewGroup placerView) {
+                                                          ViewGroup stripView, ViewGroup placerView,
+                                                          View overflowButton) { // DwellBoard: only the collapsed layout reserves a button slot.
         if (suggestedWords instanceof PunctuationSuggestions punc) {
             return layoutPunctuationsAndReturnStartIndexOfMoreSuggestions(punc, stripView);
         }
@@ -340,14 +341,24 @@ final class SuggestionStripLayoutHelper {
             // by consolidating all slots in the strip.
             final int countInStrip = 1;
             mMoreSuggestionsAvailable = (wordCountToShow > countInStrip);
-            layoutWord(context, mCenterPositionInStrip, stripWidth - mPadding);
+            // DwellBoard: use the same range as the popup, and fit the word around the tap target.
+            final Integer lastIndex = (Integer)centerWordView.getTag();
+            final int popupStart = (lastIndex == null ? 0 : lastIndex) + 1;
+            final int overflowWidth = overflowButton.getLayoutParams().width + mDividerWidth;
+            final boolean showOverflow = popupStart < suggestedWords.size()
+                    && mMaxMoreSuggestionsRow > 0 && stripWidth - mPadding > overflowWidth;
+            layoutWord(context, mCenterPositionInStrip, stripWidth - mPadding
+                    - (showOverflow ? overflowWidth : 0));
             stripView.addView(centerWordView);
             setLayoutWeight(centerWordView, 1.0f, ViewGroup.LayoutParams.MATCH_PARENT);
+            if (showOverflow) { // DwellBoard: keep the normal separator at the logical end, including RTL.
+                addDivider(stripView, mDividerViews.get(0));
+                stripView.addView(overflowButton);
+            }
             if (SuggestionStripView.DEBUG_SUGGESTIONS) {
                 layoutDebugInfo(mCenterPositionInStrip, placerView, stripWidth);
             }
-            final Integer lastIndex = (Integer)centerWordView.getTag();
-            return (lastIndex == null ? 0 : lastIndex) + 1;
+            return popupStart;
         }
 
         final int countInStrip = mSuggestionsCountInStrip;
