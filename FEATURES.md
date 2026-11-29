@@ -38,6 +38,10 @@ Words that are in no dictionary are learned only when you tap them in the sugges
 
 When a word in no dictionary can now be suggested, it floats up from the strip as "💡word" and fades. With "Learn new words only when tapped" that is the tap; otherwise the second time you type it, 25 seconds later, if you are still in that field. Removing a suggestion that gets blocked, not just forgotten, shows "🚫word". Setting: Text correction → "Show learned and blocked words", off by default.
 
+### More suggestions button <!-- #suggestion-overflow -->
+
+When a long suggestion takes up the strip on its own, tap `...` beside it to open the same menu as a long press. The menu contains the remaining suggestions, including the typed word when it’s available there.
+
 ### Instant space after punctuation <!-- #punctuation-autospace --> <!-- #punctuation-space-swap -->
 
 With the setting on, typing , ; : ! ? after a word, ; ! ? after a number, or a dash after "word ", "2 " or ") ", adds the space right away; the next letter gets it. The same marks typed after "word " move in front of that space: "word ," becomes "word, ". Setting: Text correction → "Autospace after punctuation", off by default.

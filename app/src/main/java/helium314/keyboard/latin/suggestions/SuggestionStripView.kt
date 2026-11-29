@@ -204,6 +204,12 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         gestureDetector = GestureDetector(context, slidingListener)
     }
 
+    // DwellBoard: a tap ends before the panel opens, so enter tap-to-select mode immediately.
+    private val suggestionOverflow = helium314.keyboard.dwell.suggestions.SuggestionOverflowButton(context) {
+        AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, this, HapticEvent.KEY_PRESS)
+        if (showMoreSuggestions()) moreSuggestionsView.setModalMode()
+    }
+
     // public stuff
 
     val isShowingMoreSuggestionPanel get() = moreSuggestionsView.isShowingInParent
@@ -247,7 +253,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         setRtl(isRtlLanguage)
         suggestedWords = suggestions
         startIndexOfMoreSuggestions = layoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
-            context, suggestedWords, suggestionsStrip, this
+            context, suggestedWords, suggestionsStrip, this, suggestionOverflow // DwellBoard: include the tap target in the word width calculation.
         )
         isExternalSuggestionVisible = false
         updateKeys()
