@@ -222,6 +222,24 @@ class KeyboardUndoTest {
         assertEquals("So, Hi, there. Ok", text)
     }
 
+    @Test fun typingAfterUndoNeverMergesIntoAShiftedEntry() {
+        setText("Hi, ")
+        type("t"); type("th"); type("the"); type("ther"); type("there")
+        ic.finishComposingText()
+        moveCursor(0)
+        ic.editable!!.insert(0, "So ")
+        moveCursor(9)
+        type("x")
+        assertNotNull(replay())
+        assertEquals("So Hi, there", text)
+        type("y")
+        assertEquals("So Hi, thyere", text)
+        assertNotNull(replay())
+        assertEquals("So Hi, there", text)
+        assertNull(replay())
+        assertEquals("So Hi, there", text)
+    }
+
     @Test fun editAtANewCursorStacksOnOlderEdits() {
         setText("abc")
         commit("d")

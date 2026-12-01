@@ -200,6 +200,8 @@ class KeyboardUndo {
         suppressed = true
         before = null
         touched = Int.MAX_VALUE
+        // The entry now on top may have been recorded before an app edit; typing after replay starts a new one.
+        mergeable = false
         if (!enabled || ic == null) return null
         val source = if (isRedo) redo else undo
         val destination = if (isRedo) undo else redo
