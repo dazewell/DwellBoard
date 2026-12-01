@@ -42,6 +42,8 @@ class KeyboardUndo {
     private var inBatch = false
     // Set when this batch's cache can no longer be trusted for a fresh capture.
     private var tainted = false
+    // Typing may extend the newest entry only if the cursor never left it; positions alone can't show an app edit before it.
+    private var mergeable = false
     private val invalidatedByReader = AtomicBoolean()
     var replayAttempted = false
         private set
@@ -59,6 +61,7 @@ class KeyboardUndo {
         before = null
         bytes = 0
         preserveReload = false
+        mergeable = false
         if (inBatch) tainted = true
     }
 
@@ -118,6 +121,7 @@ class KeyboardUndo {
 
     /** Cursor or selection moved without changing text. */
     private fun moved() {
+        mergeable = false
         if (!inBatch) return
         if (touched != Int.MAX_VALUE) invalidate()
         before = null
@@ -299,7 +303,7 @@ class KeyboardUndo {
             && Character.isLowSurrogate(final.text[position - final.origin])) position--
         val previous = undo.peekLast()
         var edit = Edit(initial, final, position, isTyping)
-        if (isTyping && previous?.typing == true && initial.start == initial.end
+        if (isTyping && mergeable && previous?.typing == true && initial.start == initial.end
             && previous.after.end == initial.start && position == initial.start
             && previous.changeStart >= maxOf(previous.before.origin, final.origin)) {
             undo.removeLast()
@@ -309,6 +313,7 @@ class KeyboardUndo {
         for (discarded in redo) bytes -= discarded.bytes
         redo.clear()
         undo.addLast(edit)
+        mergeable = edit.typing
         bytes += edit.bytes
         while (undo.size > MAX_ENTRIES || bytes > MAX_BYTES) bytes -= undo.removeFirst().bytes
     }

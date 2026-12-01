@@ -207,6 +207,21 @@ class KeyboardUndoTest {
         assertEquals("", text)
     }
 
+    @Test fun typingNeverMergesAcrossACursorMoveAfterAnAppEdit() {
+        setText("Hi, there. ")
+        type("O"); type("Ok")
+        ic.finishComposingText()
+        ic.editable!!.insert(0, "So, ")
+        // The old entry's end (13) now falls right after "there".
+        moveCursor(13)
+        type("x")
+        assertEquals("So, Hi, therex. Ok", text)
+        assertNotNull(replay())
+        assertEquals("So, Hi, there. Ok", text)
+        assertNull(replay())
+        assertEquals("So, Hi, there. Ok", text)
+    }
+
     @Test fun editAtANewCursorStacksOnOlderEdits() {
         setText("abc")
         commit("d")
