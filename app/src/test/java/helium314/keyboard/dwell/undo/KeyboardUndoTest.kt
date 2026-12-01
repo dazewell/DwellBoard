@@ -20,6 +20,7 @@ class KeyboardUndoTest {
         var rejectSelection = false
         var rejectSelectionAfter = 0
         var invalidateDuringRead = false
+        var readCap = Int.MAX_VALUE
         override fun getExtractedText(request: ExtractedTextRequest?, flags: Int) = ExtractedText().apply {
             selectionStart = Selection.getSelectionStart(editable)
             selectionEnd = Selection.getSelectionEnd(editable)
@@ -33,7 +34,7 @@ class KeyboardUndoTest {
                 worker.join(1000)
                 assertFalse(worker.isAlive)
             }
-            return super.getTextBeforeCursor(length, flags)
+            return super.getTextBeforeCursor(minOf(length, readCap), flags)
         }
         override fun getSelectedText(flags: Int): CharSequence? {
             reads++
@@ -55,6 +56,13 @@ class KeyboardUndoTest {
 
     private fun begin(allowed: Boolean = true) = history.begin(ic, committed, composing, start, end, allowed)
     private fun finish() = history.end(ic, committed, composing, start, end)
+    private fun replacing(from: Int, to: Int, newCursor: Int = 1) =
+        history.replacing(ic, committed, composing, start, end, from, to, newCursor)
+    private fun moveCursor(position: Int) {
+        // An outside tap: the editor moves first, then the keyboard reloads its cache outside a batch.
+        Selection.setSelection(ic.editable, position)
+        history.reload()
+    }
     private fun setText(value: String, cursor: Int = value.length) {
         ic.finishComposingText()
         ic.editable!!.replace(0, ic.editable!!.length, value)
@@ -64,14 +72,14 @@ class KeyboardUndoTest {
     private fun type(word: String) {
         begin()
         history.composing(composing, word)
-        history.replacing(start - composing.length, end, 1)
+        replacing(start - composing.length, end, 1)
         ic.setComposingText(word, 1)
         finish()
     }
     private fun commit(value: String) {
         begin()
         history.beforeCommit(ic, committed, composing, value, start, end)
-        history.replacing(start - composing.length, end, 1)
+        replacing(start - composing.length, end, 1)
         ic.commitText(value, 1)
         finish()
     }
@@ -87,9 +95,9 @@ class KeyboardUndoTest {
         type("t"); type("te"); type("teh")
         begin()
         history.beforeCommit(ic, committed, composing, "the", start, end)
-        history.replacing(0, end, 1)
+        replacing(0, end, 1)
         ic.commitText("the", 1)
-        history.replacing(start, end, 1)
+        replacing(start, end, 1)
         ic.commitText(" ", 1)
         finish()
         assertEquals("the ", text)
@@ -132,7 +140,7 @@ class KeyboardUndoTest {
     @Test fun deletionAndNewEditClearRedo() {
         setText("hello world")
         begin()
-        history.replacing(start - 5, end, 1)
+        replacing(start - 5, end, 1)
         ic.deleteSurroundingText(5, 0)
         finish()
         assertNotNull(replay())
@@ -147,23 +155,147 @@ class KeyboardUndoTest {
         type("h"); type("he"); type("hel")
         assertEquals(0, ic.reads)
         begin(false)
-        history.replacing(start, end, 1)
+        replacing(start, end, 1)
         ic.commitText("!", 1)
         finish()
         assertNull(replay())
     }
 
-    @Test fun changedTextAndCursorFailValidationWithoutEditing() {
+    @Test fun changedTextFailsValidationWithoutEditing() {
         setText("before ")
         commit("paste")
         ic.editable!!.replace(0, 1, "B")
         assertNull(replay())
         assertEquals("Before paste", text)
-        setText("before ")
-        commit("paste")
-        Selection.setSelection(ic.editable, 0)
+        ic.editable!!.replace(0, 1, "b")
         assertNull(replay())
         assertEquals("before paste", text)
+    }
+
+    @Test fun undoWorksAfterTheCursorMovedAway() {
+        setText("one two")
+        commit(" three")
+        moveCursor(0)
+        assertNotNull(replay())
+        assertEquals("one two", text)
+        assertEquals(7, start)
+        moveCursor(3)
+        assertNotNull(replay(true))
+        assertEquals("one two three", text)
+    }
+
+    @Test fun typingThenTapKeepsTheWholeHistory() {
+        setText("")
+        type("h"); type("hi")
+        commit("hi ")
+        moveCursor(1)
+        moveCursor(3)
+        assertNotNull(replay())
+        assertEquals("hi", text)
+        assertNotNull(replay())
+        assertEquals("", text)
+    }
+
+    @Test fun editAtANewCursorStacksOnOlderEdits() {
+        setText("abc")
+        commit("d")
+        moveCursor(0)
+        commit("x")
+        assertEquals("xabcd", text)
+        assertNotNull(replay())
+        assertEquals("abcd", text)
+        assertNotNull(replay())
+        assertEquals("abc", text)
+    }
+
+    @Test fun navigationInsideABatchRecapturesBeforeTheFirstEdit() {
+        setText("abc def")
+        commit("!")
+        begin()
+        history.selection(3, 3, start, end)
+        ic.setSelection(3, 3)
+        history.reload()
+        replacing(start, end)
+        ic.commitText("X", 1)
+        finish()
+        assertEquals("abcX def!", text)
+        assertNotNull(replay())
+        assertEquals("abc def!", text)
+        assertNotNull(replay())
+        assertEquals("abc def", text)
+    }
+
+    @Test fun navigationAfterAnEditInTheSameBatchClears() {
+        setText("abc")
+        commit("d")
+        begin()
+        replacing(start, end)
+        ic.commitText("e", 1)
+        history.selection(0, 0, start, end)
+        ic.setSelection(0, 0)
+        finish()
+        assertNull(replay())
+        assertEquals("abcde", text)
+    }
+
+    @Test fun cursorKeysKeepHistoryButOtherKeyEventsClearIt() {
+        setText("abc")
+        commit("d")
+        history.keyEvent(android.view.KeyEvent.KEYCODE_DPAD_LEFT)
+        moveCursor(3)
+        assertNotNull(replay())
+        assertEquals("abc", text)
+        commit("d")
+        history.keyEvent(android.view.KeyEvent.KEYCODE_V)
+        assertNull(replay())
+    }
+
+    @Test fun cursorKeyThenEditInOneBatchIsNotRecapturedFromAStaleCache() {
+        setText("abc")
+        commit("d")
+        begin()
+        history.keyEvent(android.view.KeyEvent.KEYCODE_DPAD_LEFT)
+        replacing(start, end)
+        ic.commitText("e", 1)
+        finish()
+        assertNull(replay())
+    }
+
+    @Test fun uncachedDeleteInsideABatchIsNeverRecorded() {
+        setText("say hello")
+        commit("!")
+        begin()
+        history.invalidate()
+        ic.deleteSurroundingText(1, 0)
+        replacing(start, end)
+        ic.commitText("?", 1)
+        finish()
+        assertNull(replay())
+        assertEquals("say hello?", text)
+    }
+
+    @Test fun farEditWaitsInsteadOfReadingTheDocument() {
+        val tail = "x".repeat(40000)
+        setText("ab$tail", 2)
+        commit("c")
+        moveCursor(text.length)
+        assertNull(replay())
+        assertFalse(history.replayAttempted)
+        assertEquals("abc$tail", text)
+        moveCursor(3)
+        assertNotNull(replay())
+        assertEquals("ab$tail", text)
+    }
+
+    @Test fun shortEditorReadKeepsHistory() {
+        setText("before ")
+        commit("paste")
+        ic.readCap = 3
+        assertNull(replay())
+        assertEquals("before paste", text)
+        ic.readCap = Int.MAX_VALUE
+        assertNotNull(replay())
+        assertEquals("before ", text)
     }
 
     @Test fun invalidationAndSessionResetDropBothStacks() {
@@ -189,14 +321,37 @@ class KeyboardUndoTest {
     @Test fun uncapturedDeletionAndOversizedPasteInvalidateHistory() {
         setText("x".repeat(1500))
         begin()
-        history.replacing(0, end, 1)
+        replacing(0, end, 1)
         ic.deleteSurroundingText(1500, 0)
         finish()
         assertNull(replay())
         assertEquals("", text)
-        commit("x".repeat(1500))
+        commit("x".repeat(9000))
         assertNull(replay())
-        assertEquals(1500, text.length)
+        assertEquals(9000, text.length)
+    }
+
+    @Test fun largePasteAndCutStayUndoable() {
+        val clip = "word ".repeat(1000)
+        setText("before ")
+        commit(clip)
+        assertNotNull(replay())
+        assertEquals("before ", text)
+        assertNotNull(replay(true))
+        assertEquals("before $clip", text)
+        Selection.setSelection(ic.editable, 7, 7 + clip.length)
+        begin()
+        history.selection(end, end, start, end)
+        ic.setSelection(end, end)
+        history.reload()
+        replacing(7, end)
+        ic.deleteSurroundingText(clip.length, 0)
+        finish()
+        assertEquals("before ", text)
+        assertNotNull(replay())
+        assertEquals("before $clip", text)
+        assertEquals(7, start)
+        assertEquals(7 + clip.length, end)
     }
 
     @Test fun composingMiddleCannotRecordAnIncompleteWord() {
@@ -204,10 +359,41 @@ class KeyboardUndoTest {
         history.composingRegion(7, 11, 9)
         ic.setComposingRegion(7, 11)
         begin()
-        history.replacing(7, 11, 1)
+        replacing(7, 11, 1)
         ic.setComposingText("replacement", 1)
         finish()
         assertNull(replay())
+    }
+
+    @Test fun tappingIntoAWordKeepsHistoryUntilItIsEdited() {
+        setText("before word", 11)
+        commit("s")
+        moveCursor(9)
+        history.composingRegion(7, 12, 9)
+        begin()
+        finish()
+        moveCursor(12)
+        history.finishComposition()
+        assertNotNull(replay())
+        assertEquals("before word", text)
+    }
+
+    @Test fun typingInsideAResumedWordRecordsAfterTheCompositionFinishes() {
+        setText("before word", 11)
+        commit("s")
+        moveCursor(9)
+        history.composingRegion(7, 12, 9)
+        begin()
+        history.reload()
+        history.finishComposition()
+        replacing(start, end)
+        ic.commitText("x", 1)
+        finish()
+        assertEquals("before woxrds", text)
+        assertNotNull(replay())
+        assertEquals("before words", text)
+        assertNotNull(replay())
+        assertEquals("before word", text)
     }
 
     @Test fun failedEditorRequestDropsHistory() {
@@ -259,7 +445,7 @@ class KeyboardUndoTest {
         history.selection(15, 15, 7, 15)
         ic.setSelection(15, 15)
         history.reload()
-        history.replacing(7, 15, 1)
+        replacing(7, 15, 1)
         ic.deleteSurroundingText(8, 0)
         finish()
         assertNotNull(replay())

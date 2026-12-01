@@ -388,6 +388,8 @@ public final class RichInputConnection implements PrivateCommandPerformer {
             lengthAfter = startIndex;
         }
         beginBatchEdit(); // batch to avoid getting unwanted selection updates
+        // DwellBoard: this delete bypasses the text cache, so the batch cannot be recorded.
+        mKeyboardUndo.invalidate();
         mIC.deleteSurroundingText(lengthBefore, lengthAfter);
         commitText(textToCommit, newCursorPosition);
         endBatchEdit();
@@ -403,7 +405,8 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         // DwellBoard: substitutions undo separately from the word that was typed.
         mKeyboardUndo.beforeCommit(mIC, mCommittedTextBeforeComposingText, mComposingText,
                 text, mExpectedSelStart, mExpectedSelEnd);
-        mKeyboardUndo.replacing(mExpectedSelStart - mComposingText.length(), mExpectedSelEnd, newCursorPosition);
+        mKeyboardUndo.replacing(mIC, mCommittedTextBeforeComposingText, mComposingText, mExpectedSelStart,
+                mExpectedSelEnd, mExpectedSelStart - mComposingText.length(), mExpectedSelEnd, newCursorPosition);
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         if (DEBUG_PREVIOUS_TEXT) checkConsistencyForDebug();
         if (DebugFlags.DEBUG_ENABLED)
@@ -647,7 +650,8 @@ public final class RichInputConnection implements PrivateCommandPerformer {
 
     public void deleteTextBeforeCursor(final int beforeLength) {
         // DwellBoard: an inverse must not need deleted text outside the captured window.
-        mKeyboardUndo.replacing(Math.max(0, mExpectedSelStart - beforeLength), mExpectedSelEnd, 1);
+        mKeyboardUndo.replacing(mIC, mCommittedTextBeforeComposingText, mComposingText, mExpectedSelStart,
+                mExpectedSelEnd, Math.max(0, mExpectedSelStart - beforeLength), mExpectedSelEnd, 1);
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         // TODO: the following is incorrect if the cursor is not immediately after the composition.
         //  Right now we never come here in this case because we reset the composing state before we
@@ -689,8 +693,8 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     public void sendKeyEvent(final KeyEvent keyEvent) {
-        // DwellBoard: legacy key events can have app-defined effects beyond the text cache.
-        mKeyboardUndo.invalidate();
+        // DwellBoard: cursor keys keep the history; other key events can have app-defined effects beyond the text cache.
+        mKeyboardUndo.keyEvent(keyEvent.getKeyCode());
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         if (DebugFlags.DEBUG_ENABLED) // no details, might be too sensitive
             Log.d(TAG, "key event with action "+keyEvent.getAction()+", is control: "+Character.isISOControl(keyEvent.getUnicodeChar()));
@@ -781,7 +785,8 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         // DwellBoard: suggestion underline refreshes outside a batch change spans, not undoable text.
         if (!TextUtils.equals(mComposingText, text) || newCursorPosition != 1) {
             mKeyboardUndo.composing(mComposingText, text);
-            mKeyboardUndo.replacing(mExpectedSelStart - mComposingText.length(), mExpectedSelEnd, newCursorPosition);
+            mKeyboardUndo.replacing(mIC, mCommittedTextBeforeComposingText, mComposingText, mExpectedSelStart,
+                    mExpectedSelEnd, mExpectedSelStart - mComposingText.length(), mExpectedSelEnd, newCursorPosition);
         }
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         if (DEBUG_PREVIOUS_TEXT) checkConsistencyForDebug();
@@ -850,8 +855,6 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     public void selectAll() {
-        // DwellBoard: this command bypasses the cached selection setter.
-        mKeyboardUndo.invalidate();
         if (!isConnected()) return;
         if (mExpectedSelStart != mExpectedSelEnd && mExpectedSelStart == 0 && !hasTextAfterCursor()) { // all text already selected
             mIC.setSelection(mExpectedSelEnd, mExpectedSelEnd);
@@ -859,8 +862,6 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     public void selectWord(SpacingAndPunctuations spacingAndPunctuations) {
-        // DwellBoard: this command bypasses the cached selection setter.
-        mKeyboardUndo.invalidate();
         if (!isConnected()) return;
         if (mExpectedSelStart != mExpectedSelEnd) { // already something selected
             mIC.setSelection(mExpectedSelEnd, mExpectedSelEnd);

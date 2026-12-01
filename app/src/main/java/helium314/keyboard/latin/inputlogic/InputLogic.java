@@ -214,8 +214,6 @@ public final class InputLogic {
      * Clean up the input logic after input is finished.
      */
     public void finishInput() {
-        // DwellBoard: release retained text as soon as the editor stops accepting input.
-        mConnection.clearKeyboardUndo();
         if (mWordComposer.isComposingWord()) {
             mConnection.finishComposingText();
             StatsUtils.onWordCommitUserTyped(mWordComposer.getTypedWord(), mWordComposer.isBatchMode());
