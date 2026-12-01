@@ -116,4 +116,4 @@ When space bar's vertical swipe is set to move the cursor, it only does so in te
 
 ### Keyboard Undo and Redo <!-- #keyboard-undo -->
 
-Undo and Redo keep recent keyboard text edits, including substitutions, typing, paste, cut and deletion. A substitution can be undone without removing the whole word. Setting: Toolbar → "Keyboard Undo and Redo", off by default; its description explains the added processing, memory use and history limits.
+Undo and Redo keep recent keyboard text edits, including substitutions, typing, paste, cut and deletion. A substitution can be undone without removing the whole word. Moving the cursor keeps the history, and Undo also works away from the cursor; closing the keyboard clears it. Setting: Toolbar → "Keyboard Undo and Redo", off by default; its description explains the added processing, memory use and history limits.

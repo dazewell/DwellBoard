@@ -963,6 +963,8 @@ public class LatinIME extends InputMethodService implements
         mHandler.cancelUpdateSuggestionStrip();
         // Should do the following in onFinishInputInternal but until JB MR2 it's not called :(
         mInputLogic.finishInput();
+        // DwellBoard: release undo text when input stops; swipes also call finishInput but keep it.
+        mInputLogic.mConnection.clearKeyboardUndo();
         mKeyboardActionListener.resetMetaState();
     }
 
