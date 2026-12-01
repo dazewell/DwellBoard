@@ -145,6 +145,11 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val inputStyle = if (resultsArePredictions) {
             if (suggestionResults.ngramContext.isBeginningOfSentenceContext) InputStyle.BEGINNING_OF_SENTENCE_PREDICTION
             else InputStyle.PREDICTION
+        } else if (inputStyleIfNotPrediction == InputStyle.RECORRECTION
+                && Settings.getValues().mTypedWordPosition != helium314.keyboard.dwell.learning.TypedWordPosition.CENTER) {
+            // DwellBoard: a recorrection update posted on a cursor move can run after a word has been started and cancel
+            // the typing update; its layout would center the typed word, so use the typing layout the side slot is built for.
+            InputStyle.TYPING
         } else {
             inputStyleIfNotPrediction
         }
