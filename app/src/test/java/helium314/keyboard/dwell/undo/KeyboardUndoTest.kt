@@ -312,7 +312,8 @@ class KeyboardUndoTest {
         finish()
         assertEquals("keep  tail", text)
         ic.editable!!.insert(0, "- ")
-        moveCursor(text.length)
+        // The recorded cursor position, so only the snapshot's text can reveal the shift.
+        moveCursor(5)
         assertNull(replay())
         assertEquals("- keep  tail", text)
     }
