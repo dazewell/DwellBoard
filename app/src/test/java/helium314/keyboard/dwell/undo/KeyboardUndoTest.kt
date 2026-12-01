@@ -52,7 +52,15 @@ class KeyboardUndoTest {
         val from = BaseInputConnection.getComposingSpanStart(ic.editable!!)
         return if (from < 0) "" else text.substring(from, start)
     }
-    private val committed get() = text.substring(0, start - composing.length)
+    private var cacheStart = 0
+    private val committed: String get() {
+        val composingStart = start - composing.length
+        return text.substring(minOf(cacheStart, composingStart), composingStart)
+    }
+    private fun reloadCache() {
+        history.reload()
+        cacheStart = maxOf(0, start - 1024)
+    }
 
     private fun begin(allowed: Boolean = true) = history.begin(ic, committed, composing, start, end, allowed)
     private fun finish() = history.end(ic, committed, composing, start, end)
@@ -61,13 +69,14 @@ class KeyboardUndoTest {
     private fun moveCursor(position: Int) {
         // An outside tap: the editor moves first, then the keyboard reloads its cache outside a batch.
         Selection.setSelection(ic.editable, position)
-        history.reload()
+        reloadCache()
     }
     private fun setText(value: String, cursor: Int = value.length) {
         ic.finishComposingText()
         ic.editable!!.replace(0, ic.editable!!.length, value)
         Selection.setSelection(ic.editable, cursor)
         history.reset()
+        cacheStart = maxOf(0, cursor - 1024)
     }
     private fun type(word: String) {
         begin()
@@ -86,6 +95,8 @@ class KeyboardUndoTest {
     private fun replay(redo: Boolean = false): KeyboardUndo.Snapshot? {
         begin()
         val result = history.replay(ic, redo)
+        // The connection sets its cache to the restored prefix without reading back.
+        if (result != null) cacheStart = result.origin
         finish()
         return result
     }
@@ -214,7 +225,7 @@ class KeyboardUndoTest {
         begin()
         history.selection(3, 3, start, end)
         ic.setSelection(3, 3)
-        history.reload()
+        reloadCache()
         replacing(start, end)
         ic.commitText("X", 1)
         finish()
@@ -287,6 +298,37 @@ class KeyboardUndoTest {
         assertEquals("ab$tail", text)
     }
 
+    @Test fun largeCutIsNotReinsertedAfterTextShiftsBeforeIt() {
+        val block = "block ".repeat(400)
+        setText("keep $block tail")
+        Selection.setSelection(ic.editable, 5, 5 + block.length)
+        reloadCache()
+        begin()
+        history.selection(end, end, start, end)
+        ic.setSelection(end, end)
+        reloadCache()
+        replacing(5, end)
+        ic.deleteSurroundingText(block.length, 0)
+        finish()
+        assertEquals("keep  tail", text)
+        ic.editable!!.insert(0, "- ")
+        moveCursor(text.length)
+        assertNull(replay())
+        assertEquals("- keep  tail", text)
+    }
+
+    @Test fun snapshotWithoutContextNeedsTheRecordedCursor() {
+        setText("z".repeat(1500) + "ab")
+        cacheStart = start
+        commit("!")
+        assertNotNull(replay())
+        assertEquals("z".repeat(1500) + "ab", text)
+        ic.editable!!.insert(0, "--")
+        assertNull(replay(true))
+        assertFalse(history.replayAttempted)
+        assertEquals("--" + "z".repeat(1500) + "ab", text)
+    }
+
     @Test fun shortEditorReadKeepsHistory() {
         setText("before ")
         commit("paste")
@@ -340,10 +382,11 @@ class KeyboardUndoTest {
         assertNotNull(replay(true))
         assertEquals("before $clip", text)
         Selection.setSelection(ic.editable, 7, 7 + clip.length)
+        reloadCache()
         begin()
         history.selection(end, end, start, end)
         ic.setSelection(end, end)
-        history.reload()
+        reloadCache()
         replacing(7, end)
         ic.deleteSurroundingText(clip.length, 0)
         finish()
@@ -384,7 +427,7 @@ class KeyboardUndoTest {
         moveCursor(9)
         history.composingRegion(7, 12, 9)
         begin()
-        history.reload()
+        reloadCache()
         history.finishComposition()
         replacing(start, end)
         ic.commitText("x", 1)
@@ -444,7 +487,7 @@ class KeyboardUndoTest {
         begin()
         history.selection(15, 15, 7, 15)
         ic.setSelection(15, 15)
-        history.reload()
+        reloadCache()
         replacing(7, 15, 1)
         ic.deleteSurroundingText(8, 0)
         finish()

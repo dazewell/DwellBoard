@@ -117,7 +117,7 @@ class KeyboardUndo {
     }
 
     /** Cursor or selection moved without changing text. */
-    fun moved() {
+    private fun moved() {
         if (!inBatch) return
         if (touched != Int.MAX_VALUE) invalidate()
         before = null
@@ -232,6 +232,9 @@ class KeyboardUndo {
         val selStart = extracted.startOffset.toLong() + extracted.selectionStart
         val selEnd = extracted.startOffset.toLong() + extracted.selectionEnd
         if (selStart < 0 || selEnd < selStart) return Check.UNKNOWN
+        // Too little text to tell a shifted position from the recorded one; only the recorded cursor locates it.
+        if (expected.origin > 0 && expected.text.length < CONTEXT_CHARS
+            && (selStart != expected.start.toLong() || selEnd != expected.end.toLong())) return Check.UNKNOWN
         val from = minOf(expected.origin.toLong(), selStart)
         val to = maxOf(expected.end.toLong(), selEnd)
         // Far from the cursor, Undo waits instead of reading a large part of the document.
@@ -278,7 +281,8 @@ class KeyboardUndo {
         return Snapshot(start - prefixLength, text, start, end)
     }
 
-    private fun record(initial: Snapshot, final: Snapshot, minTouched: Int, isTyping: Boolean) {
+    private fun record(initial: Snapshot, recorded: Snapshot, minTouched: Int, isTyping: Boolean) {
+        val final = withContext(initial, recorded, minTouched)
         val origin = maxOf(initial.origin, final.origin)
         if (minTouched < origin || origin > initial.end || origin > final.end) {
             invalidate()
@@ -307,6 +311,17 @@ class KeyboardUndo {
         undo.addLast(edit)
         bytes += edit.bytes
         while (undo.size > MAX_ENTRIES || bytes > MAX_BYTES) bytes -= undo.removeFirst().bytes
+    }
+
+    /**
+     * A large deletion can empty the cache, leaving the final snapshot no text to be checked against.
+     * Nothing in the batch changed text before [minTouched], so the initial snapshot's text there still holds.
+     */
+    private fun withContext(initial: Snapshot, final: Snapshot, minTouched: Int): Snapshot {
+        val from = maxOf(initial.origin, minOf(final.origin, minTouched - CONTEXT_CHARS))
+        if (from >= final.origin || final.origin > minTouched || final.origin > initial.end) return final
+        val context = initial.text.substring(from - initial.origin, final.origin - initial.origin)
+        return Snapshot(from, context + final.text, final.start, final.end)
     }
 
     companion object {
