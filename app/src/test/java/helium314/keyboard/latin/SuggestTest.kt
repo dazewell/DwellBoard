@@ -703,7 +703,25 @@ class SuggestTest {
         assertEquals(listOf("suge", "surge", "suge", "sure"), left.suggestedWordInfoList.map { it.word })
     }
 
-    private fun getSuggestedWords(gesture: Boolean, typedWord: String, capsMode: CapsMode, unshiftedByUser: Boolean = false, resumed: Boolean = false): SuggestedWords {
+    // a recorrection update queued by a cursor move can run once a new word is being typed
+    @Test fun `recorrection style uses the typing layout with typed word on a side`() = inTextField {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_LEARN_ONLY_PICKED, true) }
+        tapTypingSuggestions = suggestionResults(listOf(
+            suggestion("surge", 1000),
+            suggestion("sure", 935),
+            suggestion("siege", 925),
+        ))
+        assertEquals(InputStyle.RECORRECTION,
+            getSuggestedWords(false, "suge", CapsMode.OFF, inputStyle = InputStyle.RECORRECTION).inputStyle)
+
+        latinIME.prefs().edit { putInt(Settings.PREF_LEARN_ONLY_PICKED_TYPED_POSITION, helium314.keyboard.dwell.learning.TypedWordPosition.RIGHT.ordinal) }
+        val right = getSuggestedWords(false, "suge", CapsMode.OFF, inputStyle = InputStyle.RECORRECTION)
+        assertEquals(InputStyle.TYPING, right.inputStyle)
+        assertEquals(listOf("suge", "surge", "sure", "suge", "siege"), right.suggestedWordInfoList.map { it.word })
+    }
+
+    private fun getSuggestedWords(gesture: Boolean, typedWord: String, capsMode: CapsMode, unshiftedByUser: Boolean = false, resumed: Boolean = false,
+                                  inputStyle: InputStyle = InputStyle.NONE): SuggestedWords {
         val wc = WordComposer()
         wc.setUnshiftedByUser(unshiftedByUser)
         if (gesture) wc.setBatchInputPointers(InputPointers(1))
@@ -736,7 +754,7 @@ class SuggestTest {
         suggest.clearNextWordSuggestionsCache()
         return suggest.getSuggestedWords(
             wc, null, NgramContext.EMPTY_PREV_WORDS_INFO, Keyboard(params), Settings.getValues().mSettingsValuesForSuggestion,
-            Settings.getValues().mAutoCorrectEnabled, InputStyle.NONE, 0
+            Settings.getValues().mAutoCorrectEnabled, inputStyle, 0
         )
     }
 
