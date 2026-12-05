@@ -327,26 +327,26 @@ that head SHA**, with that head checked out:
 ```
 
 It answers `no-code` on a doc- or process-only diff and refuses a packet over
-160 KB (split with `-Path`). It needs the `claude` CLI signed in — if not, that
-is dazewell's one-time `claude auth login`, so ask — and bills that account;
-a token saved by `Set-BugHuntToken` (`set-bug-hunt-token.ps1`) takes precedence.
-Model and effort come from what the changed lines touch (editor I/O, stored
-data, privacy, the input pipeline, core files), named in its `reasons`;
-`-Level` only when dazewell asks.
+160 KB (split with `-Path`). If `claude` cannot run (signed out, access
+disabled, billing) it falls back to a Codex review itself (`engine`,
+`fallbackReason`); never ask dazewell to sign in. Model and effort come from
+what the changed lines touch (editor I/O, stored data, privacy, the input
+pipeline, core files), named in its `reasons`; `-Level` only when he asks.
 
 - **Verify before acting.** Read every cited `path:line` yourself. A
   `plausible` finding needs its unproved step proved, or a reason it cannot
   happen.
 - **Severity floor.** It reports only critical and important. Speculative
   defensive guards are still not grounds for a commit.
-- **Budget: two runs per branch.** The second only after pushing fixes for a
-  finding, once `ci.yml` is green on that new head. Findings left after it:
-  **stop and report** — that usually means the design needs revisiting.
+- **Budget: two runs per branch**, either engine. The second only after
+  pushing fixes for a finding, once `ci.yml` is green on that new head.
+  Findings left after it: **stop and report** — that usually means the design
+  needs revisiting.
   `-Force` past the budget only when dazewell asks by name.
 
-Fix real findings as new commits; decline false positives with a reason. It
-opens no threads, so each finding's disposition (fixed in `<sha>`, or declined
-and why) goes in the handback's Review line.
+Fix real findings as new commits; decline false positives with a reason. A
+Claude run opens no threads, so each disposition (fixed in `<sha>`, or declined
+and why) goes in the handback's Review line; Codex's are review threads.
 
 **Request the verification APK build only after round 2 and the bug hunt have
 settled** — not before. Review can still find Criticals after you think you

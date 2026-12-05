@@ -212,7 +212,7 @@ also gets one earlier smoke build after compile, for reachability only.
 
 The bug hunt runs once architect round 2 has cleared and `ci.yml` is green on
 the head SHA: `.github/scripts/invoke-bug-hunt.ps1 -PullRequest <n>`. **Two per
-branch**, the second only after fixing an Important-or-above finding; none on
+branch**, a Codex fallback included, the second only after fixing an Important-or-above finding; none on
 doc- or process-only PRs (the script answers `no-code`). The script enforces
 this; never run the skill any other way.
 
