@@ -462,6 +462,7 @@ public class KeyboardView extends View {
         String hintLabel = key.getHintLabel();
         Drawable hintIcon = (keyboard == null || !mShowsHints || hintLabel != null) ? null
                         : key.getHintIcon(keyboard.mIconsSet, params.mAnimAlpha);
+        if (keyboard != null && mShowsHints && hintLabel == null) hintIcon = helium314.keyboard.dwell.holdaction.HoldKeys.hintIcon(key.getCode(), keyboard.mIconsSet, params.mAnimAlpha, hintIcon); // DwellBoard: #hold-enter, show what the hold does
         if (hintLabel != null && mShowsHints) {
             paint.setTextSize(key.selectHintTextSize(params) * mHintFontSizeMultiplier);
             paint.setColor(key.selectHintTextColor(params));

@@ -3,6 +3,7 @@ package helium314.keyboard.dwell.holdaction
 
 import android.content.SharedPreferences
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import helium314.keyboard.latin.utils.ToolbarKey
 
 /**
  * What holding a key does instead of opening its popup. Stored by name. Not tied to Enter,
@@ -43,6 +44,19 @@ enum class HoldAction {
             PASTE -> KeyCode.CLIPBOARD_PASTE
             UNDO -> KeyCode.UNDO
         }
+
+        /** The toolbar key whose icon shows what [code] returned, or null for no icon. */
+        fun iconName(holdCode: Int): String? = when (holdCode) {
+            KeyCode.CLIPBOARD -> ToolbarKey.CLIPBOARD
+            KeyCode.EMOJI -> ToolbarKey.EMOJI
+            KeyCode.CLIPBOARD_SELECT_ALL -> ToolbarKey.SELECT_ALL
+            KeyCode.CLIPBOARD_SELECT_WORD -> ToolbarKey.SELECT_WORD
+            KeyCode.CLIPBOARD_COPY -> ToolbarKey.COPY
+            KeyCode.CLIPBOARD_CUT -> ToolbarKey.CUT
+            KeyCode.CLIPBOARD_PASTE -> ToolbarKey.PASTE
+            KeyCode.UNDO -> ToolbarKey.UNDO
+            else -> null
+        }?.name
 
         fun isSmart(action: HoldAction) = action == SELECT_ALL_COPY || action == SELECT_WORD_COPY || action == COPY_PASTE
     }

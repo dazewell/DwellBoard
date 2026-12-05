@@ -3,9 +3,12 @@ package helium314.keyboard.dwell.holdaction
 
 import android.content.SharedPreferences
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import helium314.keyboard.latin.utils.ToolbarKey
 import java.lang.reflect.Proxy
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class HoldActionTest {
     @Test fun popupKeepsTheUsualLongPress() {
@@ -59,6 +62,23 @@ class HoldActionTest {
         assertEquals(HoldAction.CUT, HoldAction.read(prefs { "CUT" }, "k", "POPUP"))
         assertEquals(HoldAction.POPUP, HoldAction.read(prefs { "gone" }, "k", "POPUP"))
         assertEquals(HoldAction.POPUP, HoldAction.read(prefs { throw ClassCastException() }, "k", "POPUP"))
+    }
+
+    @Test fun smartChoicesIconTheNextHold() {
+        assertEquals(ToolbarKey.SELECT_ALL.name, HoldAction.iconName(HoldAction.code(HoldAction.SELECT_ALL_COPY, false)))
+        assertEquals(ToolbarKey.COPY.name, HoldAction.iconName(HoldAction.code(HoldAction.SELECT_ALL_COPY, true)))
+        assertEquals(ToolbarKey.SELECT_WORD.name, HoldAction.iconName(HoldAction.code(HoldAction.SELECT_WORD_COPY, false)))
+        assertEquals(ToolbarKey.PASTE.name, HoldAction.iconName(HoldAction.code(HoldAction.COPY_PASTE, false)))
+    }
+
+    @Test fun everyDirectChoiceHasAnIcon() {
+        for (action in HoldAction.entries) {
+            if (action == HoldAction.POPUP || action == HoldAction.NOTHING) continue
+            for (selected in listOf(false, true))
+                assertNotNull(HoldAction.iconName(HoldAction.code(action, selected)), action.name)
+        }
+        assertNull(HoldAction.iconName(HoldAction.SHOW_POPUP))
+        assertNull(HoldAction.iconName(HoldAction.NO_ACTION))
     }
 
     private fun prefs(getString: () -> String?): SharedPreferences =
