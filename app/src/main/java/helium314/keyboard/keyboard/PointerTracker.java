@@ -1201,7 +1201,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         final int holdCode = helium314.keyboard.dwell.holdaction.HoldKeys.resolve(code, sListener);
         if (holdCode != helium314.keyboard.dwell.holdaction.HoldAction.SHOW_POPUP) {
             sListener.onLongPressKey(code);
-            cancelKeyTracking(); // before sending, so a switch to clipboard or emoji view can't make release send Enter
+            cancelKeyTracking(); // same order as the no-panel popup key below
             helium314.keyboard.dwell.holdaction.HoldKeys.send(holdCode, sListener);
             return;
         }
