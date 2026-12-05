@@ -538,6 +538,7 @@ public class KeyboardView extends View {
             hintIcon.setColorFilter(key.selectHintTextColor(params), PorterDuff.Mode.MULTIPLY);
             drawIcon(canvas, hintIcon, (int)hintX, (int)(hintBaseline + adjustmentY), iconSize, iconSize);
         } else if (key.getPopupKeys() != null && ! key.hasNoPanelAutoPopupKey()
+                        && !helium314.keyboard.dwell.holdaction.HoldKeys.hasHoldAction(key.getCode()) // DwellBoard: #hold-enter, the hold opens no popup
                         && (key.hasActionKeyBackground() || key.getBackgroundType() == Key.BACKGROUND_TYPE_FUNCTIONAL)) {
             drawKeyPopupHint(key, canvas, paint, params);
         }

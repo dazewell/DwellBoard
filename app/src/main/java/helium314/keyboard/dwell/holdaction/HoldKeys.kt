@@ -10,12 +10,12 @@ import helium314.keyboard.latin.settings.Settings
 /** Hold actions as PointerTracker and Key see them. Only Enter has a setting so far. */
 object HoldKeys {
     /**
-     * Enter only gets a long press from its popup keys, and password, number, email and some
-     * other fields give it none. A direct action needs the long press there too; Popup keeps
-     * upstream's behaviour of no long press at all.
+     * Whether holding the key runs a chosen action instead of its own long press. Key then
+     * enables a long press even without popup keys (password, number, email and some other
+     * fields give Enter none), and KeyboardView drops the popup hint the hold no longer opens.
      */
     @JvmStatic
-    fun enablesLongPress(code: Int): Boolean = isEnter(code) && action() != HoldAction.POPUP
+    fun hasHoldAction(code: Int): Boolean = isEnter(code) && action() != HoldAction.POPUP
 
     /**
      * The key code a long press on [code] should send, [HoldAction.NO_ACTION] when the hold is
