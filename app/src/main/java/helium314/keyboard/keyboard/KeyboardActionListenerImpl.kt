@@ -262,6 +262,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     // DwellBoard: #enter-swipe selects like delete swipe, with its own letters/words mode
     override fun onMoveEnterPointer(steps: Int) = moveSelectionStart(steps, settings.current.mEnterSwipe == 2)
+    override fun hasSelection() = connection.hasSelection() // DwellBoard: #hold-enter
 
     private fun moveSelectionStart(steps: Int, isSwipeWords: Boolean) {
         inputLogic.finishInput()

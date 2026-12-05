@@ -110,6 +110,10 @@ In Words mode, delete swipe and enter swipe step from one word to the next: slid
 
 In Words mode, makes every word of delete swipe and enter swipe take the same finger travel. Without it the first word needs twice the slide of each word after it. Setting: the "Same distance for every word" switch in each swipe's sensitivity dialog (Advanced), off by default.
 
+### Hold enter <!-- #hold-enter -->
+
+Holding enter can do one thing straight away instead of opening its popup: open clipboard or emoji, select all, copy, cut, paste, undo, or nothing. "Select all, then copy", "Select word, then copy" and "Copy or paste" pick by whether text is selected, so a second hold copies. Works in every field, including those without the popup. Setting: Advanced → "Hold enter", Popup keys by default.
+
 ### Up and down swipe only in multi-line text <!-- #vertical-cursor-guard -->
 
 When space bar's vertical swipe is set to move the cursor, it only does so in text fields where Enter starts a new line, and in terminals. Fields that wrap text but use Enter as Done or Send count as single-line. In other fields a slightly vertical slide on space stays a space tap or a sideways cursor swipe, instead of jumping the cursor or leaving the field. Always on.

@@ -126,6 +126,7 @@ public interface KeyboardActionListener {
     void onMoveDeletePointer(int steps);
     void onUpWithDeletePointerActive();
     default void onMoveEnterPointer(int steps) {} // DwellBoard: #enter-swipe
+    default boolean hasSelection() { return false; } // DwellBoard: #hold-enter
     void resetMetaState();
 
     KeyboardActionListener EMPTY_LISTENER = new Adapter();

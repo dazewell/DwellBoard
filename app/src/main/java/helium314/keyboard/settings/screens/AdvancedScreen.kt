@@ -75,6 +75,7 @@ fun AdvancedSettingsScreen(
         if (prefs.getInt(Settings.PREF_DELETE_SWIPE, Defaults.PREF_DELETE_SWIPE) > 0) Settings.PREF_DELETE_SWIPE_SENSITIVITY else null,
         Settings.PREF_ENTER_SWIPE, // DwellBoard: #enter-swipe
         if (helium314.keyboard.dwell.enterswipe.EnterSwipe.read(prefs) > 0) Settings.PREF_ENTER_SWIPE_SENSITIVITY else null,
+        Settings.PREF_HOLD_ENTER, // DwellBoard: #hold-enter
         Settings.PREF_SPACE_TO_CHANGE_LANG,
         Settings.PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD,
         Settings.PREF_ENABLE_EMOJI_ALT_PHYSICAL_KEY,
@@ -196,6 +197,9 @@ fun createAdvancedSettings(context: Context) = listOf(
             Defaults.PREF_ENTER_SWIPE_SENSITIVITY, Defaults.PREF_ENTER_SWIPE_SENSITIVITY_RIGHT,
             Settings.PREF_ENTER_SWIPE_EVEN_WORDS, Defaults.PREF_ENTER_SWIPE_EVEN_WORDS // DwellBoard: #even-word-steps
         )
+    },
+    Setting(context, Settings.PREF_HOLD_ENTER, R.string.dwell_hold_enter) { // DwellBoard: #hold-enter
+        helium314.keyboard.dwell.holdaction.HoldEnterPreference(it)
     },
     Setting(context, Settings.PREF_SPACE_TO_CHANGE_LANG,
         R.string.prefs_long_press_keyboard_to_change_lang,
