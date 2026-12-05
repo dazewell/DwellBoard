@@ -1198,14 +1198,11 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         final int code = key.getCode();
         // DwellBoard: #hold-enter, a chosen Enter hold action fires at once like the no-panel popup key below, so a
         // dwell needs no second target; SHOW_POPUP keeps the usual path
-        final int holdCode = helium314.keyboard.dwell.holdaction.HoldEnter.resolve(code, sListener);
+        final int holdCode = helium314.keyboard.dwell.holdaction.HoldKeys.resolve(code, sListener);
         if (holdCode != helium314.keyboard.dwell.holdaction.HoldAction.SHOW_POPUP) {
             sListener.onLongPressKey(code);
-            cancelKeyTracking();
-            if (holdCode == helium314.keyboard.dwell.holdaction.HoldAction.NO_ACTION) return;
-            sListener.onPressKey(holdCode, 0, 1, HapticEvent.NO_HAPTICS);
-            sListener.onCodeInput(holdCode, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false);
-            sListener.onReleaseKey(holdCode, false);
+            cancelKeyTracking(); // before sending, so a switch to clipboard or emoji view can't make release send Enter
+            helium314.keyboard.dwell.holdaction.HoldKeys.send(holdCode, sListener);
             return;
         }
         sListener.onLongPressKey(code);
