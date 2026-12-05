@@ -976,6 +976,7 @@ public class LatinIME extends InputMethodService implements
     public void onUpdateSelection(int oldSelStart, int oldSelEnd, int newSelStart, int newSelEnd,
                                   int composingSpanStart, int composingSpanEnd) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, composingSpanStart, composingSpanEnd);
+        helium314.keyboard.dwell.holdaction.HoldKeys.onSelectionUpdate(oldSelStart != oldSelEnd, newSelStart != newSelEnd, mKeyboardSwitcher.getMainKeyboardView()); // DwellBoard: #hold-enter, Enter's hint follows the selection
         if (DebugFlags.DEBUG_ENABLED) {
             Log.i(TAG, "onUpdateSelection: oss=" + oldSelStart + ", ose=" + oldSelEnd
                     + ", nss=" + newSelStart + ", nse=" + newSelEnd

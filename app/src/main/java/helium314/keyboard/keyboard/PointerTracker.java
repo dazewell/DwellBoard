@@ -1196,6 +1196,15 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             return;
         }
         final int code = key.getCode();
+        // DwellBoard: #hold-enter, a chosen Enter hold action fires at once like the no-panel popup key below, so a
+        // dwell needs no second target; SHOW_POPUP keeps the usual path
+        final int holdCode = helium314.keyboard.dwell.holdaction.HoldKeys.resolve(code, sListener);
+        if (holdCode != helium314.keyboard.dwell.holdaction.HoldAction.SHOW_POPUP) {
+            sListener.onLongPressKey(code);
+            cancelKeyTracking(); // same order as the no-panel popup key below
+            helium314.keyboard.dwell.holdaction.HoldKeys.send(holdCode, sListener);
+            return;
+        }
         sListener.onLongPressKey(code);
         if (key.hasNoPanelAutoPopupKey()) {
             cancelKeyTracking();

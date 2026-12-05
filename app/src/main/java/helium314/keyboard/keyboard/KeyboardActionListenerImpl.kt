@@ -37,6 +37,7 @@ import kotlin.math.abs
 class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inputLogic: InputLogic) : KeyboardActionListener {
 
     private val connection = inputLogic.mConnection
+    init { helium314.keyboard.dwell.holdaction.HoldKeys.selectionSource = this } // DwellBoard: #hold-enter, Enter's hint reads the selection
     private val emojiAltPhysicalKeyDetector by lazy { EmojiAltPhysicalKeyDetector(latinIME.resources) }
 
     // We expect to have only one decoder in almost all cases, hence the default capacity of 1.
@@ -262,6 +263,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     // DwellBoard: #enter-swipe selects like delete swipe, with its own letters/words mode
     override fun onMoveEnterPointer(steps: Int) = moveSelectionStart(steps, settings.current.mEnterSwipe == 2)
+    override fun hasSelection() = connection.hasSelection() // DwellBoard: #hold-enter
 
     private fun moveSelectionStart(steps: Int, isSwipeWords: Boolean) {
         inputLogic.finishInput()

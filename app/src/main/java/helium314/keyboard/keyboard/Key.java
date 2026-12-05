@@ -1187,6 +1187,7 @@ public class Key implements Comparable<Key> {
             if (mCode == Constants.CODE_SPACE
                     || mCode == KeyCode.LANGUAGE_SWITCH
                     || (mCode == KeyCode.SYMBOL_ALPHA && !params.mId.getElement().isAlphabet())
+                    || helium314.keyboard.dwell.holdaction.HoldKeys.hasHoldAction(mCode) // DwellBoard: #hold-enter, also in fields without Enter popup keys
             )
                 actionFlags |= ACTION_FLAGS_ENABLE_LONG_PRESS;
             if (mCode <= Constants.CODE_SPACE && mCode != KeyCode.MULTIPLE_CODE_POINTS && mIconName == null)
