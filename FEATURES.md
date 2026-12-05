@@ -112,7 +112,7 @@ In Words mode, makes every word of delete swipe and enter swipe take the same fi
 
 ### Hold enter <!-- #hold-enter -->
 
-Holding enter can do one thing straight away instead of opening its popup: open clipboard or emoji, select all, copy, cut, paste, undo, or nothing. "Select all, then copy", "Select word, then copy" and "Copy or paste" pick by whether text is selected, so a second hold copies. Works in every field, including those without the popup. Setting: Advanced → "Hold enter", Popup keys by default.
+Holding enter can do one thing straight away instead of opening its popup: open clipboard or emoji, select all, copy, cut, paste, undo, or nothing. "Select all, then copy" and "Select word, then copy" select on one hold and copy on the next; "Copy or paste" copies a selection, otherwise pastes. Works in every field, including those without the popup. Setting: Advanced → "Hold enter", Popup keys by default.
 
 ### Up and down swipe only in multi-line text <!-- #vertical-cursor-guard -->
 
