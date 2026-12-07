@@ -787,7 +787,8 @@ public class LatinIME extends InputMethodService implements
         SettingsValues currentSettingsValues = mSettings.getCurrent();
         boolean inputTypeChanged = !currentSettingsValues.isSameInputType(editorInfo);
         // learned data is separated by learning context, which depends on the app
-        final boolean learningContextChanged = LearningContexts.INSTANCE.setCurrentForPackage(
+        // DwellBoard: emoji search is this app's own editor, it stays in the context (and look) of the app it was opened from
+        final boolean learningContextChanged = !isEmojiSearch() && LearningContexts.INSTANCE.setCurrentForPackage(
                 KtxKt.prefs(this), editorInfo == null ? null : editorInfo.packageName,
                 // pending recent emojis must be saved to the old context, and the emoji grid rebuilt for the new one
                 mKeyboardSwitcher::onLearningContextChanging);

@@ -480,6 +480,8 @@ class KeyboardSwitcher private constructor() {
 
     // DwellBoard: the emoji grid is built from the current learning context's recents
     fun onLearningContextChanging() {
+        // DwellBoard: a colors-only difference between app contexts never rebuilds the view otherwise; setThemeNeedsReload would hide the window
+        if (helium314.keyboard.dwell.contexts.ContextAppearance.anyOverride(latinIME.prefs())) themeNeedsReload = true
         val view = emojiPalettes ?: return
         view.stopEmojiPalettes()
         view.clearKeyboardCache()

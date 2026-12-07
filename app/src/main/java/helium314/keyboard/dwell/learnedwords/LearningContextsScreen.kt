@@ -54,6 +54,8 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import helium314.keyboard.dwell.contexts.ContextAppearanceScreen
+import helium314.keyboard.dwell.contexts.contextAppearanceSummary
 import helium314.keyboard.latin.utils.AppsUtils
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.LearningContext
@@ -207,9 +209,15 @@ fun LearningContextScreen(id: String, onClickBack: () -> Unit) {
     }
     var picker by rememberSaveable(id) { mutableStateOf(false) }
     var action by rememberSaveable(id) { mutableStateOf<String?>(null) }
+    var appearance by rememberSaveable(id) { mutableStateOf(false) }
     if (picker) {
         BackHandler { picker = false }
         ContextAppsScreen(current, contexts) { picker = false }
+        return
+    }
+    if (appearance && !isDefault) {
+        BackHandler { appearance = false }
+        ContextAppearanceScreen(id, current.name) { appearance = false }
         return
     }
     val preview = if (current.packages.isEmpty()) null else rememberContextApps(current.packages)
@@ -271,6 +279,10 @@ fun LearningContextScreen(id: String, onClickBack: () -> Unit) {
                     stringResource(R.string.dwell_learned_words_title),
                     stringResource(R.string.dwell_learned_words_summary),
                 ) { SettingsDestination.navigateTo(SettingsDestination.LearnedWords + contextRouteId(id)) }
+                ContextAction(stringResource(R.string.settings_screen_appearance), contextAppearanceSummary(id)) {
+                    // the default context has no overrides, its look is the Appearance settings
+                    if (isDefault) SettingsDestination.navigateTo(SettingsDestination.Appearance) else appearance = true
+                }
                 ContextAction(
                     stringResource(R.string.dwell_learning_context_clear),
                     stringResource(R.string.dwell_learning_context_clear_summary, current.name),
