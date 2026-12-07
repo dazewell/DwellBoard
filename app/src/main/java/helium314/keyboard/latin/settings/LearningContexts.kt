@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import helium314.keyboard.dwell.clipboard.ContextPins
+import helium314.keyboard.dwell.contexts.ContextAppearance
+import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.emoji.RecentEmojis
 import helium314.keyboard.latin.dictionary.history.PersonalizationHelper
 import helium314.keyboard.latin.utils.ExecutorUtils
@@ -72,6 +74,7 @@ object LearningContexts {
         val new = create(prefs, name)
         if (sourceId == DEFAULT || get(prefs, sourceId) != null) {
             RecentEmojis.copyContext(sourceId, new.id)
+            ContextAppearance.copy(prefs, sourceId, new.id)
             ContextPins.copyContext(context, sourceId, new.id)
             suspendCancellableCoroutine { continuation ->
                 PersonalizationHelper.copyUserHistoryDictionaries(context, sourceId, new.id) {
@@ -104,7 +107,12 @@ object LearningContexts {
         save(prefs, getAll(prefs).filterNot { it.id == id })
         PersonalizationHelper.removeUserHistoryDictionaries(context, id)
         RecentEmojis.clearContext(id)
-        if (current == id) current = DEFAULT // the facilitator will reload on the next input start
+        ContextAppearance.delete(prefs, id)
+        if (current == id) {
+            current = DEFAULT // the facilitator will reload on the next input start
+            // the next input start in the same app finds no context change, so the look has to be reloaded here
+            KeyboardSwitcher.getInstance().setThemeNeedsReload()
+        }
         ContextPins.deleteContext(context, id) // after the reset, so a shown pin of this context is replaced by the default's
     }
 

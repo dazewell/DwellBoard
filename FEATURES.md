@@ -18,9 +18,9 @@ Learns capitalized ("Hello") and ALL CAPS ("HELLO") words in lowercase; mixed ca
 
 Emojis don't count as words for auto-capitalization: in "Done. 🚀 and" the "and" gets a capital like after any full stop, while "done 🚀 and" stays lowercase. Follows Text correction → "Auto-capitalization", on by default.
 
-### Learning contexts <!-- #learning-contexts --> <!-- #learning-contexts-redesign -->
+### App contexts <!-- #learning-contexts --> <!-- #learning-contexts-redesign --> <!-- #app-contexts -->
 
-Keeps learned words, predictions, recent emojis and pinned clips separate for chosen apps. Open a context in Learning contexts to see its apps, edit assignments or clear learned data. Create a context empty or copy data from another one. Unassigned apps use Default. A toolbar arrow dot shows when the app uses a context. Long-press it for the name.
+Keeps learned words, predictions, recent emojis and pinned clips separate for chosen apps, and can give them their own style, colors and key borders. Open a context in App contexts to edit its apps, change its appearance or clear learned data. Create a context empty or as a copy. Unassigned apps use Default. A toolbar arrow dot shows when the app uses a context. Long-press it for the name.
 
 ### Learned words <!-- #learned-words -->
 

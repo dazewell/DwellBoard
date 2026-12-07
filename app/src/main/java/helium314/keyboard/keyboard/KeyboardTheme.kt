@@ -121,7 +121,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
 
         @JvmStatic
         fun getKeyboardTheme(context: Context): KeyboardTheme {
-            val prefs = context.prefs()
+            val prefs = helium314.keyboard.dwell.contexts.ContextAppearance.prefs(context) // DwellBoard: app contexts can override style and borders
             val style = prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE)
             val borders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
             val matchingId = when (style) {
@@ -140,7 +140,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
 
         @JvmStatic
         fun getColorsForCurrentTheme(context: Context): Colors {
-            val prefs = context.prefs()
+            val prefs = helium314.keyboard.dwell.contexts.ContextAppearance.prefs(context) // DwellBoard: app contexts can override colors, style and borders
             val isNight = SettingsActivity.forceNight
                 ?: (ResourceUtils.isNight(context.resources) && prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT))
             val themeName = SettingsActivity.forceTheme ?: if (isNight)
@@ -472,6 +472,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     putString(Settings.PREF_THEME_COLORS, to)
                 if (prefs.getString(Settings.PREF_THEME_COLORS_NIGHT, Defaults.PREF_THEME_COLORS_NIGHT) == from)
                     putString(Settings.PREF_THEME_COLORS_NIGHT, to)
+                helium314.keyboard.dwell.contexts.ContextAppearance.renameColors(this, prefs, from, to) // DwellBoard: app context overrides follow the rename
             }
             return true
         }
