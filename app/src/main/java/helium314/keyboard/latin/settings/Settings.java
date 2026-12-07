@@ -218,6 +218,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_ABC_AFTER_SYMBOL_CHARS = "abc_after_symbol_chars"; // DwellBoard: #symbols-punctuation-abc
     public static final String PREF_ABC_AFTER_SYMBOL_CHARS_LIST = "abc_after_symbol_chars_list"; // DwellBoard: #symbols-punctuation-abc
     public static final String PREF_CLIP_LINKS = "clip_links"; // DwellBoard: #clip-links
+    public static final String PREF_WEB_SUGGEST_APPS = "web_suggest_apps"; // DwellBoard: #web-suggest-apps
     public static final String PREF_REMOVE_REDUNDANT_POPUPS = "remove_redundant_popups";
     public static final String PREF_SPACE_BAR_TEXT = "space_bar_text";
     public static final String PREF_TIMESTAMP_FORMAT = "timestamp_format";

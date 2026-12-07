@@ -54,6 +54,10 @@ When a long suggestion takes up the strip on its own, tap `...` beside it to see
 
 When copied text contains a link, the clipboard suggestion gets a second chip with a link icon that pastes just the link. In clipboard history, up to three links show under the clip they came from. They are offered, not saved as separate clips. Only links starting with http(s):// or www. count. Setting: Text correction → "Extract links from clipboard", on by default.
 
+### Suggestions in chosen apps' web fields <!-- #web-suggest-apps -->
+
+With "Always show suggestions" and "Don't always show suggestions for web edit fields" both on, pick apps whose web edit fields still get suggestions, such as a shopping app's search box. Autocorrect there follows "More autocorrect". Setting: Text correction → "Apps that still show suggestions", no apps by default.
+
 ### Instant space after punctuation <!-- #punctuation-autospace --> <!-- #punctuation-space-swap -->
 
 With the setting on, typing , ; : ! ? after a word, ; ! ? after a number, or a dash after "word ", "2 " or ") ", adds the space right away; the next letter gets it. The same marks typed after "word " move in front of that space: "word ," becomes "word, ". Setting: Text correction → "Autospace after punctuation", off by default.

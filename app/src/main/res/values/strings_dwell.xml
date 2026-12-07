@@ -196,4 +196,7 @@
     <string name="dwell_clip_links">Extract links from clipboard</string>
     <string name="dwell_clip_links_summary">Offer links found in copied text on their own, in the suggestion strip and clipboard history. They are not saved as separate clips.</string>
     <string name="dwell_clip_links_paste">Paste link %1$s</string>
+    <string name="dwell_web_suggest_apps">Apps that still show suggestions</string>
+    <string name="dwell_web_suggest_apps_summary">Web edit fields in these apps keep suggestions. If typing goes wrong in one, remove it here.</string>
+    <string name="dwell_web_suggest_apps_chosen">Showing suggestions</string>
 </resources>
