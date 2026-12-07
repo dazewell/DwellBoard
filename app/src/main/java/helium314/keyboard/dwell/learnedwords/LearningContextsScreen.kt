@@ -312,11 +312,11 @@ private fun ContextAction(title: String, summary: String, onClick: () -> Unit) {
 }
 
 private const val PREVIEW_SIZE = 3
-private data class ContextApp(val packageName: String, val name: String = packageName, val icon: ImageBitmap? = null)
-private data class AppLoad(val apps: List<ContextApp> = emptyList(), val loading: Boolean = true, val failed: Boolean = false)
+internal data class ContextApp(val packageName: String, val name: String = packageName, val icon: ImageBitmap? = null)
+internal data class AppLoad(val apps: List<ContextApp> = emptyList(), val loading: Boolean = true, val failed: Boolean = false)
 
 @Composable
-private fun rememberContextApps(preview: Set<String>? = null, retry: Int = 0): AppLoad {
+internal fun rememberContextApps(preview: Set<String>? = null, retry: Int = 0): AppLoad {
     val ctx = LocalContext.current
     val iconSize = with(LocalDensity.current) { 32.dp.roundToPx() }
     var result by remember(preview, retry, iconSize) { mutableStateOf(AppLoad()) }
@@ -353,7 +353,7 @@ private fun rememberContextApps(preview: Set<String>? = null, retry: Int = 0): A
 }
 
 @Composable
-private fun AppIcon(app: ContextApp) {
+internal fun AppIcon(app: ContextApp) {
     app.icon?.let { Image(it, null, Modifier.size(32.dp)) }
 }
 

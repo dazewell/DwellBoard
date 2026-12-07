@@ -144,6 +144,9 @@ fun SettingsNavHost(
         composable(SettingsDestination.BlockedWords) { // DwellBoard
             helium314.keyboard.dwell.blockedwords.BlockedWordsScreen(onClickBack = ::goBack)
         }
+        composable(SettingsDestination.WebSuggestApps) { // DwellBoard: #web-suggest-apps
+            helium314.keyboard.dwell.websuggest.WebSuggestAppsScreen(onClickBack = ::goBack)
+        }
         composable(SettingsDestination.Layouts) {
             SecondaryLayoutScreen(onClickBack = ::goBack)
         }
@@ -185,6 +188,7 @@ object SettingsDestination {
     const val LearningContext = "learning_context/"
     const val LearnedWords = "learned_words/" // followed by contextRouteId
     const val BlockedWords = "blocked_words" // DwellBoard
+    const val WebSuggestApps = "web_suggest_apps" // DwellBoard: #web-suggest-apps
     val navTarget = MutableStateFlow(Settings)
 
     private val navScope = CoroutineScope(Dispatchers.Default)

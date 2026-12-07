@@ -210,6 +210,7 @@ object Defaults {
     const val PREF_ABC_AFTER_SYMBOL_CHARS = false // DwellBoard: #symbols-punctuation-abc
     const val PREF_ABC_AFTER_SYMBOL_CHARS_LIST = "?!;-\"')" // DwellBoard: #symbols-punctuation-abc
     const val PREF_CLIP_LINKS = true // DwellBoard: #clip-links
+    val PREF_WEB_SUGGEST_APPS = emptySet<String>() // DwellBoard: #web-suggest-apps
     const val PREF_REMOVE_REDUNDANT_POPUPS = false
     const val PREF_SPACE_BAR_TEXT = ""
     const val PREF_TIMESTAMP_FORMAT = "yyyy-MM-dd HH:mm:ss"
