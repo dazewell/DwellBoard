@@ -58,7 +58,9 @@ internal fun contextAppearanceSummary(id: String): String {
     if (id == LearningContexts.DEFAULT) return stringResource(R.string.dwell_context_appearance_default_summary)
     val ctx = LocalContext.current
     val prefs = ctx.prefs()
-    fun string(key: String) = ContextAppearance.override(prefs, key, id) as? String
+    val effective = ContextAppearance.overlay(prefs, id)
+    // overridden keys only, but shown as the keyboard resolves them (holo_white may fall back)
+    fun string(key: String) = if (ContextAppearance.override(prefs, key, id) == null) null else effective.getString(key, null)
     val borders = ContextAppearance.override(prefs, Settings.PREF_THEME_KEY_BORDERS, id) as? Boolean
     val parts = listOfNotNull(
         string(Settings.PREF_THEME_STYLE)?.getStringResourceOrName("style_name_", ctx),
