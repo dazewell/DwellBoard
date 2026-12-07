@@ -56,7 +56,7 @@ When copied text contains a link, the clipboard suggestion gets a second chip wi
 
 ### Suggestions in chosen apps' web fields <!-- #web-suggest-apps -->
 
-With "Always show suggestions" and "Don't always show suggestions for web edit fields" both on, pick apps whose web edit fields still get suggestions, such as a shopping app's search box. Autocorrect there follows "More autocorrect". Setting: Text correction → "Apps that still show suggestions", no apps by default.
+With "Always show suggestions" and "Don't always show suggestions for web edit fields" both on, pick apps whose web edit fields still get suggestions, such as a shopping app's search box. Autocorrect there follows "More auto-correction". Setting: Text correction → "Apps that still show suggestions", no apps by default.
 
 ### Instant space after punctuation <!-- #punctuation-autospace --> <!-- #punctuation-space-swap -->
 
