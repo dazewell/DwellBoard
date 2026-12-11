@@ -10,7 +10,7 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.settings.Settings
 
-/** Hold actions as PointerTracker, Key and KeyboardView see them. Only Enter has a setting so far. */
+/** Hold actions as PointerTracker, Key and KeyboardView see them. Enter and space have a setting. */
 object HoldKeys {
     /**
      * Where the hint reads the selection while drawing. Set once by the IME's action listener;
@@ -25,7 +25,7 @@ object HoldKeys {
      * fields give Enter none), and KeyboardView shows the action's icon as the hint.
      */
     @JvmStatic
-    fun hasHoldAction(code: Int): Boolean = isEnter(code) && action() != HoldAction.POPUP
+    fun hasHoldAction(code: Int): Boolean = action(code) != HoldAction.POPUP
 
     /**
      * The key code a long press on [code] should send, [HoldAction.NO_ACTION] when the hold is
@@ -33,8 +33,7 @@ object HoldKeys {
      */
     @JvmStatic
     fun resolve(code: Int, listener: KeyboardActionListener): Int {
-        if (!isEnter(code)) return HoldAction.SHOW_POPUP
-        val action = action()
+        val action = action(code)
         return HoldAction.code(action, HoldAction.isSmart(action) && listener.hasSelection())
     }
 
@@ -53,8 +52,8 @@ object HoldKeys {
      */
     @JvmStatic
     fun hintIcon(code: Int, iconsSet: KeyboardIconsSet, alpha: Int, fallback: Drawable?): Drawable? {
-        if (!hasHoldAction(code)) return fallback
-        val action = action()
+        val action = action(code)
+        if (action == HoldAction.POPUP) return fallback
         val selected = HoldAction.isSmart(action) && selectionSource?.hasSelection() == true
         val name = HoldAction.iconName(HoldAction.code(action, selected)) ?: return null
         return ownCopy(name, iconsSet)?.also { it.alpha = alpha }
@@ -72,17 +71,21 @@ object HoldKeys {
         return copy
     }
 
-    /** Redraws Enter when a smart choice's hint would change, i.e. a selection appeared or went. */
+    /** Redraws a key when a smart choice's hint would change, i.e. a selection appeared or went. */
     @JvmStatic
     fun onSelectionUpdate(hadSelection: Boolean, hasSelection: Boolean, view: KeyboardView?) {
-        if (hadSelection == hasSelection || view == null || !HoldAction.isSmart(action())) return
+        if (hadSelection == hasSelection || view == null) return
         val keyboard = view.keyboard ?: return
-        view.invalidateKey(keyboard.getKey(Constants.CODE_ENTER))
-        view.invalidateKey(keyboard.getKey(KeyCode.SHIFT_ENTER))
+        for (code in intArrayOf(Constants.CODE_ENTER, KeyCode.SHIFT_ENTER, Constants.CODE_SPACE))
+            if (HoldAction.isSmart(action(code))) view.invalidateKey(keyboard.getKey(code))
     }
 
-    // null only before settings are first loaded, e.g. in a test building a keyboard
-    private fun action(): HoldAction = Settings.getValues()?.mHoldEnter ?: HoldAction.POPUP
+    // Settings are null only before first loaded, e.g. in a test building a keyboard
+    private fun action(code: Int): HoldAction = when {
+        isEnter(code) -> Settings.getValues()?.mHoldEnter
+        code == Constants.CODE_SPACE -> Settings.getValues()?.mHoldSpace
+        else -> null
+    } ?: HoldAction.POPUP
 
     private fun isEnter(code: Int) = code == Constants.CODE_ENTER || code == KeyCode.SHIFT_ENTER
 }
