@@ -118,6 +118,10 @@ In Words mode, makes every word of delete swipe and enter swipe take the same fi
 
 Holding enter or space can run one action instead of its usual long press: clipboard, emoji, select all, copy, cut, paste, undo, or nothing. "Select all, then copy" and "Select word, then copy" select on one hold and copy on the next; "Copy or paste" copies a selection, otherwise pastes. A hint icon shows what the next hold does. Settings: Advanced → "Hold enter" and "Hold space", unchanged by default.
 
+### Select word picks the nearest word <!-- #nearest-word -->
+
+Select word, from the toolbar or a hold action, selects the closest word when the cursor is not touching one, such as after a space or punctuation. On a tie it takes the word before. Always on.
+
 ### Up and down swipe only in multi-line text <!-- #vertical-cursor-guard -->
 
 When space bar's vertical swipe is set to move the cursor, it only does so in text fields where Enter starts a new line, and in terminals. Fields that wrap text but use Enter as Done or Send count as single-line. In other fields a slightly vertical slide on space stays a space tap or a sideways cursor swipe, instead of jumping the cursor or leaving the field. Always on.
