@@ -164,16 +164,14 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             var totalWidth = 0f
             val allKeys = (functionalKeysLeft + keys + functionalKeysRight)
             allKeys.forEach {
-                if (it.mWidth == -1f) varWidthKeys.add(it)
+                if (it.mWidth < 0f) varWidthKeys.add(it) // DwellBoard: -x fills too, with x as floor (FillWidth)
                 else totalWidth += it.mWidth
             }
 
             // set width for varWidthKeys
             if (varWidthKeys.isNotEmpty()) {
-                val width = if (totalWidth + varWidthKeys.size * params.mDefaultKeyWidth > 1)
-                    params.mDefaultKeyWidth // never go below default width
-                else (1f - totalWidth) / varWidthKeys.size // split remaining space evenly
-                varWidthKeys.forEach { it.mWidth = width }
+                // DwellBoard: replaces upstream's even split with a default-width floor; same result when all are -1
+                helium314.keyboard.dwell.fillwidth.FillWidth.distribute(varWidthKeys, totalWidth, params.mDefaultKeyWidth)
 
                 // re-calculate total width
                 totalWidth = allKeys.sumOf { it.mWidth }

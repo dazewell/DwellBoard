@@ -78,6 +78,10 @@ Adds empty space above the space bar row on the letter and symbol keyboards, up 
 
 A Gboard-like style: flat keys with no bottom edge, roomier gaps in portrait, pill-shaped ?123 and action keys, and the globe key coloured like a letter. Looks best with key borders on; the key gap setting still applies. Setting: Appearance → Style → "Pill"; Material stays the default.
 
+### Fill keys with a minimum width <!-- #fill-min-width -->
+
+In a custom layout, a key width between 0 and -1, like `-0.12`, makes the key fill the row's leftover space but never narrower than 0.12. Gives shift and delete Gboard's sizing: wide on short rows like English, while long rows like Russian squeeze the letters instead. Width -1 works as before.
+
 ### Clear emoji search <!-- #emoji-search-clear -->
 
 Emoji search starts empty again once you've returned to the main keyboard yourself with ABC or the emoji key; searching and picking emojis in between keeps what you typed. Setting: Preferences → "Clear emoji search", on by default.
