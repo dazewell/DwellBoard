@@ -122,6 +122,7 @@ object Defaults {
     const val PREF_DELETE_SWIPE_EVEN_WORDS = false // DwellBoard: #even-word-steps
     const val PREF_ENTER_SWIPE_EVEN_WORDS = false // DwellBoard: #even-word-steps
     const val PREF_HOLD_ENTER = "POPUP" // DwellBoard: #hold-enter, a HoldAction name
+    const val PREF_HOLD_SPACE = "POPUP" // DwellBoard: #hold-space, a HoldAction name
     const val PREF_AUTOSPACE_AFTER_PUNCTUATION = false
     const val PREF_AUTOSPACE_AFTER_SUGGESTION = true
     const val PREF_AUTOSPACE_AFTER_GESTURE_TYPING = true

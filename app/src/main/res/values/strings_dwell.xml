@@ -187,6 +187,9 @@
     <string name="dwell_hold_enter">Hold enter</string>
     <string name="dwell_hold_enter_summary">What holding the enter key does. Every choice except Popup keys acts as soon as you have held long enough. The combined choices depend on whether text is selected.</string>
     <string name="dwell_hold_action_popup">Popup keys</string>
+    <string name="dwell_hold_space">Hold space</string>
+    <string name="dwell_hold_space_summary">What holding the space bar does. Default keeps its usual long press, set by “Change input method with space key”. Every other choice acts as soon as you have held long enough.</string>
+    <string name="dwell_hold_action_default">Default</string>
     <string name="dwell_hold_action_nothing">Nothing</string>
     <string name="dwell_hold_action_then">%1$s, then %2$s</string>
     <string name="dwell_hold_action_or">%1$s or %2$s</string>

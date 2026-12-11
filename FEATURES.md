@@ -118,9 +118,13 @@ In Words mode, delete swipe and enter swipe step from one word to the next: slid
 
 In Words mode, makes every word of delete swipe and enter swipe take the same finger travel. Without it the first word needs twice the slide of each word after it. Setting: the "Same distance for every word" switch in each swipe's sensitivity dialog (Advanced), off by default.
 
-### Hold enter <!-- #hold-enter -->
+### Hold enter and space <!-- #hold-enter --> <!-- #hold-space -->
 
-Holding enter can do one thing instead of opening its popup: open clipboard or emoji, select all, copy, cut, paste, undo, or nothing. "Select all, then copy" and "Select word, then copy" select on one hold and copy on the next; "Copy or paste" copies a selection, otherwise pastes. Enter's hint icon shows what the next hold does. Setting: Advanced → "Hold enter", Popup keys by default.
+Holding enter or space can run one action instead of its usual long press: clipboard, emoji, select all, copy, cut, paste, undo, or nothing. "Select all, then copy" and "Select word, then copy" select on one hold and copy on the next; "Copy or paste" copies a selection, otherwise pastes. A hint icon shows what the next hold does. Settings: Advanced → "Hold enter" and "Hold space", unchanged by default.
+
+### Select word picks the nearest word <!-- #nearest-word -->
+
+Select word, from the toolbar or a hold action, selects the closest word when the cursor is not touching one, such as after a space or punctuation. On a tie it takes the word before. Always on.
 
 ### Up and down swipe only in multi-line text <!-- #vertical-cursor-guard -->
 

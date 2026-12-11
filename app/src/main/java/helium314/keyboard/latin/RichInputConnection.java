@@ -869,7 +869,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         }
         TextAtCursor text = getTextAtCursor();
         if (text == null) return;
-        TextAtCursor.WordAtCursor wordAtCursor = text.getWordAtCursor(spacingAndPunctuations);
+        TextAtCursor.WordAtCursor wordAtCursor = helium314.keyboard.dwell.nearestword.NearestWord.find(text, spacingAndPunctuations); // DwellBoard: #nearest-word, also when the cursor sits in a gap
         mIC.setSelection(mExpectedSelStart - wordAtCursor.getNumberOfCharsBeforeCursor(), mExpectedSelStart + wordAtCursor.getNumberOfCharsAfterCursor());
     }
 

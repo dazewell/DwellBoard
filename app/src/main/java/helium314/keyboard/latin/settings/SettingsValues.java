@@ -91,6 +91,7 @@ public class SettingsValues {
     public final int mDeleteSwipe;
     public final int mEnterSwipe; // DwellBoard: #enter-swipe
     public final helium314.keyboard.dwell.holdaction.HoldAction mHoldEnter; // DwellBoard: #hold-enter
+    public final helium314.keyboard.dwell.holdaction.HoldAction mHoldSpace; // DwellBoard: #hold-space
     public final int mDeleteSwipeSensitivity; // DwellBoard: #swipe-sensitivity, slide left
     public final int mDeleteSwipeSensitivityRight; // DwellBoard: #swipe-sensitivity, slide right
     public final int mEnterSwipeSensitivity; // DwellBoard: #swipe-sensitivity, slide left
@@ -308,6 +309,7 @@ public class SettingsValues {
         mDeleteSwipe = prefs.getInt(Settings.PREF_DELETE_SWIPE, Defaults.PREF_DELETE_SWIPE);
         mEnterSwipe = helium314.keyboard.dwell.enterswipe.EnterSwipe.read(prefs); // DwellBoard: #enter-swipe, falls back on a bad stored value
         mHoldEnter = helium314.keyboard.dwell.holdaction.HoldAction.read(prefs, Settings.PREF_HOLD_ENTER, Defaults.PREF_HOLD_ENTER); // DwellBoard: #hold-enter, unknown names are Popup
+        mHoldSpace = helium314.keyboard.dwell.holdaction.HoldAction.read(prefs, Settings.PREF_HOLD_SPACE, Defaults.PREF_HOLD_SPACE); // DwellBoard: #hold-space
         // DwellBoard: #swipe-sensitivity, clamped so PointerTracker can divide by it; one per swipe direction
         mDeleteSwipeSensitivity = helium314.keyboard.dwell.swipesensitivity.SwipeSensitivity.read(prefs,
                 Settings.PREF_DELETE_SWIPE_SENSITIVITY, Defaults.PREF_DELETE_SWIPE_SENSITIVITY);
