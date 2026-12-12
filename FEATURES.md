@@ -76,7 +76,7 @@ Adds empty space above the space bar row on the letter and symbol keyboards, up 
 
 ### Resize on the keyboard <!-- #resize-mode -->
 
-Drag the edges of the open keyboard to size it and see the result right away: the top sets height, the bottom sets bottom padding, either side sets side padding. Reset goes back to the defaults, Done closes. These are the same values as the Appearance scale settings, kept per orientation. Toolbar key "Resize keyboard", off by default; floating mode has its own handle.
+Drag the handles on the open keyboard to size it and see the result right away: the top sets height, the bottom sets bottom padding, either side sets side padding. Reset goes back to the defaults, Done closes. These are the same values as the Appearance scale settings, kept per orientation. Toolbar key "Resize keyboard", off by default; floating mode has its own handle.
 
 ### Pill keyboard style <!-- #pill-style -->
 

@@ -40,9 +40,6 @@ internal class ResizeOverlay(
     private val keyboardFrame: View,
     private val keyboardView: MainKeyboardView
 ) : FrameLayout(themeContext) {
-    var sizeChanged = false
-        private set
-
     private val folded = FoldableUtils.isFolded
 
     private val density = resources.displayMetrics.density
@@ -69,7 +66,7 @@ internal class ResizeOverlay(
         gravity = Gravity.CENTER
         addView(createButton(R.string.dwell_resize_reset) { reset() })
         // posted, because this removes the view that is still handling the click
-        addView(createButton(R.string.dwell_resize_done) { post { if (isAttachedToWindow) KeyboardSwitcher.getInstance().endResizeMode() } })
+        addView(createButton(R.string.dwell_resize_done) { post { if (isAttachedToWindow) ResizeMode.close() } })
     }
     private val valueLabel = createLabel().apply { isInvisible = true }
 
@@ -79,6 +76,7 @@ internal class ResizeOverlay(
     private var edge: ResizeMath.Edge? = null
     private var startX = 0f
     private var startY = 0f
+    private var startKey = ""
     private var startScale = 0f
     private var basePx = 0f
 
@@ -115,7 +113,13 @@ internal class ResizeOverlay(
         (keyboardFrame.parent as? ViewGroup)?.offsetDescendantRectToMyCoords(keyboardView, view)
         val side = ResizeValue.SIDE_PADDING.run { basePx(context, sv) * current(sv) }
         val bottom = ResizeValue.BOTTOM_PADDING.run { basePx(context, sv) * current(sv) }
-        keys.set(view.left + side, view.top.toFloat(), view.right - side, view.bottom - bottom)
+        // the view's own padding is the space it leaves for system bars
+        keys.set(
+            view.left + keyboardView.paddingLeft + side,
+            (view.top + keyboardView.paddingTop).toFloat(),
+            view.right - keyboardView.paddingRight - side,
+            view.bottom - keyboardView.paddingBottom - bottom
+        )
 
         updateGrips()
 
@@ -195,7 +199,8 @@ internal class ResizeOverlay(
             }
             MotionEvent.ACTION_MOVE -> drag(event)
             // raw coordinates belong to the first pointer, which may change once there is a second one
-            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> endDrag()
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP -> endDrag()
+            MotionEvent.ACTION_CANCEL -> cancelDrag()
         }
         return true
     }
@@ -207,7 +212,7 @@ internal class ResizeOverlay(
     private fun endIfFoldChanged(): Boolean {
         if (FoldableUtils.isFolded == folded) return false
         endDrag()
-        post { if (isAttachedToWindow) KeyboardSwitcher.getInstance().endResizeMode() }
+        post { if (isAttachedToWindow) ResizeMode.close() }
         return true
     }
 
@@ -222,6 +227,7 @@ internal class ResizeOverlay(
         startX = event.rawX
         startY = event.rawY
         startScale = value.current(sv).coerceIn(value.range)
+        startKey = value.key(sv)
         showValue(value)
         buttons.isInvisible = true
         valueLabel.isInvisible = false
@@ -235,11 +241,24 @@ internal class ResizeOverlay(
         val value = edge.value
         val default = value.default(sv)
         val growth = ResizeMath.growth(edge, event.rawX - startX, event.rawY - startY)
-        val new = ResizeMath.scale(startScale, growth, basePx, default, value.range, 4 * density)
+        val snap = (4 * density).coerceAtMost(basePx / 10) // some paddings are only a few dp at 100%
+        val new = ResizeMath.scale(startScale, growth, basePx, default, value.range, snap)
         val step = if (value == ResizeValue.HEIGHT) 1f else density // padding steps also drop the parsed layouts
         if (!ResizeMath.isWorthApplying(value.current(sv), new, basePx, default, value.range, step)) return
         value.write(context.prefs(), sv, new)
         showValue(value)
+        reloadKeyboard(value != ResizeValue.HEIGHT)
+    }
+
+    /** The system took over the gesture, e.g. for going home, so the moves so far were not meant as resizing. */
+    private fun cancelDrag() {
+        val value = edge?.value
+        endDrag()
+        // also called when the view is removed during a drag: the mode is over then, or settings may be for another orientation
+        if (value == null || !ResizeMode.isActive || FoldableUtils.isFolded != folded) return
+        val sv = Settings.getValues()
+        if (value.key(sv) != startKey || value.current(sv) == startScale) return
+        value.write(context.prefs(), sv, startScale)
         reloadKeyboard(value != ResizeValue.HEIGHT)
     }
 
@@ -257,7 +276,7 @@ internal class ResizeOverlay(
     }
 
     private fun reloadKeyboard(paddingChanged: Boolean) {
-        sizeChanged = true
+        ResizeMode.onSizeChanged()
         // height is part of KeyboardId but paddings are not, so we would get the old keyboard from the cache
         if (paddingChanged) KeyboardLayoutSet.onKeyboardThemeChanged()
         val switcher = KeyboardSwitcher.getInstance()

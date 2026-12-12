@@ -19,13 +19,14 @@ import helium314.keyboard.latin.utils.FoldableUtils
  */
 object ResizeMode {
     private var overlay: ResizeOverlay? = null
+    private var sizeChanged = false
 
     @JvmStatic
     val isActive get() = overlay != null
 
     fun toggle() {
         val switcher = KeyboardSwitcher.getInstance()
-        if (isActive) return switcher.endResizeMode()
+        if (isActive) return close()
         val keyboardView = switcher.mainKeyboardView ?: return
         val frame = switcher.wrapperView?.parent as? View ?: return
         val root = frame.parent as? InputView ?: return
@@ -46,13 +47,19 @@ object ResizeMode {
         root.addView(view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     }
 
-    /** Use [KeyboardSwitcher.endResizeMode] instead. Returns whether the keyboard size was changed. */
-    fun close(): Boolean {
-        val view = overlay ?: return false
+    /** Views that don't follow the size are rebuilt later, in [KeyboardSwitcher.endResizeMode]. */
+    fun close() {
+        val view = overlay ?: return
         overlay = null
         (view.parent as? InputView)?.removeView(view)
-        return view.sizeChanged
     }
+
+    internal fun onSizeChanged() {
+        sizeChanged = true
+    }
+
+    /** Whether the size was changed since the last call. */
+    fun takeSizeChanged() = sizeChanged.also { sizeChanged = false }
 
     internal fun onDetached(view: ResizeOverlay) {
         if (overlay === view) overlay = null
