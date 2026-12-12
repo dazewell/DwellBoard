@@ -106,6 +106,8 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
         when (primaryCode) {
+            // DwellBoard: #resize-mode - returns before InputLogic, which would drop the state for reverting an autocorrection
+            KeyCode.DWELL_RESIZE -> return helium314.keyboard.dwell.resize.ResizeMode.toggle()
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
             KeyCode.TOGGLE_INCOGNITO_MODE -> {
                 settings.toggleAlwaysIncognitoMode()

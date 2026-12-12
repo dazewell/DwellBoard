@@ -210,11 +210,10 @@ which trigger and ref produced the APK. A workflow that never ran is not a pass.
 Request behaviour verification only after review is clean. A UI-facing change
 also gets one earlier smoke build after compile, for reachability only.
 
-The bug hunt runs once architect round 2 has cleared and `ci.yml` is green on
-the head SHA: `.github/scripts/invoke-bug-hunt.ps1 -PullRequest <n>`. **Two per
-branch**, a Codex fallback included, the second only after fixing an Important-or-above finding; none on
-doc- or process-only PRs (the script answers `no-code`). The script enforces
-this; never run the skill any other way.
+CodeRabbit is the outside review, requested once architect round 2 has cleared
+and `ci.yml` is green on the head SHA (or path-ignores the change). The bug hunt
+and Codex are fallbacks for when it gives none. Commands and budgets are in the
+implementer's step 10.
 
 Close every review point: fix or reply why not, resolve, verify none remain
 (`.github/scripts/get-review-threads.ps1`).

@@ -387,4 +387,12 @@
         <item>Constrains horizontal text fitting to the smaller background dimension. Use with Scale horizontally.</item>
         <item>Removes the hint text and icon. Long-press choices remain available.</item>
     </string-array>
+    <!-- Toolbar key, looked up by its name, hence tools:keep -->
+    <string name="dwell_resize" tools:keep="@string/dwell_resize">Resize keyboard</string>
+    <string name="dwell_resize_reset">Reset</string>
+    <string name="dwell_resize_done">Done</string>
+    <!-- e.g. Keyboard height scale: 110% -->
+    <string name="dwell_resize_value">%1$s: %2$d%%</string>
+    <string name="dwell_resize_floating">Use the handle below the floating keyboard to resize it</string>
+    <string name="dwell_resize_no_keyboard">Open the full keyboard to resize it</string>
 </resources>

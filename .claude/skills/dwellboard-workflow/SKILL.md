@@ -255,7 +255,7 @@ the phone has a differently-signed build under that id the install fails, and on
 A local alternative is `.\gradlew.bat :app:assembleDebug`, which installs
 side by side as `helium314.keyboard.dazewell.debug`; say which one you handed over.
 
-PR mechanics — running the bug hunt, its budget, the severity floor, and
+PR mechanics — the outside review, its fallbacks and budgets, and
 thread resolution — are normative in
 `.github/agents/dwellboard-implementer.agent.md` and are not restated here.
 

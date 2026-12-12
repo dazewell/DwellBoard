@@ -88,7 +88,7 @@ steps from memory or read raw logs. Each prints short JSON (`pwsh -File`).
 | Re-read head, CI runs, open threads for the handback | `pr-state.ps1 -PullRequest <n>` |
 | List, reply to, resolve review threads | `review-thread.ps1 -Action list\|reply\|resolve` |
 | Edit a PR body (reads it back) | `set-pr-body.ps1 -PullRequest <n> -BodyFile\|-AppendFile\|-HandoffFile <f>` |
-| Bug hunt, the cold outside review | `invoke-bug-hunt.ps1 -PullRequest <n>` |
+| Bug hunt, the fallback outside review | `invoke-bug-hunt.ps1 -PullRequest <n>` |
 | APK for dazewell to test (returns the phone download link) | `request-apk-build.ps1 -PullRequest <n> -Wait` |
 | Install that APK on the connected phone | `install-apk.ps1 -PullRequest <n>` |
 | After the merge: wait for the `dev` build, install it | `install-dev-build.ps1 -PullRequest <n>` |
@@ -270,8 +270,8 @@ until the end. Run the `-Wait` scripts the same way. Give up at about twice the
 run's usual duration and report. Never poll every 30–60 s, and never stream a
 watcher's output.
 
-Opening the PR requests no review. The bug hunt is yours to run, once the head
-deserves one — step 10.
+Opening the PR requests no review. The outside review is yours to request, once
+the head deserves it: step 10.
 
 **Close every review point.** Each thread gets a fix or an explicit reply saying
 why it will not change, then gets resolved. Reply *in the thread*, not as a
@@ -283,7 +283,7 @@ loose PR comment. Verify none remain unresolved.
 .\.github\scripts\review-thread.ps1 -Action resolve -ThreadId <PRRT_...>
 ```
 
-### 10. Round 2, the bug hunt, and the APK
+### 10. Round 2, the outside review, and the APK
 
 Once it compiles — or once CI has gated it — take the **real diff** back to
 `dwellboard-architect` for round 2. A dispatched round 2 runs on a **different,
@@ -309,47 +309,50 @@ finding is right, just fix it; the diff shows you heard it, so skip the thanks.
 Fix one item per commit.
 
 **A logic commit pushed after the last architect round is unreviewed.** The
-bug-hunt budget below bounds that pass, not architect rounds — applying it to
+review budgets below bound those passes, not architect rounds — applying them to
 both is how commits ship that their reviewer never saw. Send the new head back,
 or name those commits as unreviewed in the handback — that second option is
 what keeps this from becoming an unbounded loop.
 
-**Then run the bug hunt — yourself, once.** Round 2 asks whether the change
-fits the fork; the bug hunt asks what sequence of touches, keys, editor states
-or stored values makes it do the wrong thing. It runs `dwellboard-bug-hunt` in
-a clean headless session that gets only that skill, the code diff and
-read-only access to the checkout, so it reads cold. Never load that skill here.
-Run it in the background once round 2 has cleared and `ci.yml` is green **on
-that head SHA**, with that head checked out:
+**Then ask CodeRabbit, the outside review**, yourself, once round 2 has cleared
+and `ci.yml` is green **on that head SHA**, or path-ignores the change so no run
+exists:
+
+```powershell
+gh pr comment <n> --repo dazewell/DwellBoard --body '@coderabbitai review'
+```
+
+Once per PR, again only after pushing a fix for an Important+ finding. Its check
+goes green even when it skipped or was rate limited, so it reviewed only if its
+PR comment reports findings or none. Read the review body too: not every finding
+is a thread. Wait for it once, up to 15 minutes, in one background command.
+
+**Fallbacks, only when CodeRabbit gives no review** (no reply, rate limit,
+error) or dazewell asks by name. First the bug hunt, a cold failure-scenario
+read, with that head checked out:
 
 ```powershell
 .\.github\scripts\invoke-bug-hunt.ps1 -PullRequest <n>
 ```
 
-It answers `no-code` on a doc- or process-only diff and refuses a packet over
-160 KB (split with `-Path`). If `claude` cannot run (signed out, access
-disabled, billing) it falls back to a Codex review itself (`engine`,
-`fallbackReason`); never ask dazewell to sign in. Model and effort come from
-what the changed lines touch (editor I/O, stored data, privacy, the input
-pipeline, core files), named in its `reasons`; `-Level` only when he asks.
+It runs `dwellboard-bug-hunt` in a clean headless session (never load that skill
+here). Run it in the background. It answers `no-code` on a doc- or process-only
+diff and refuses a packet over 160 KB (split with `-Path`). If `claude` cannot
+run it falls back to Codex itself (`engine`, `fallbackReason`); never ask
+dazewell to sign in. `-Level` only when he asks. It reports only critical and
+important; its Claude run opens no threads, so each disposition goes in the
+handback. **Two runs per branch**, either engine, the second only after a fix,
+on green CI; then stop and report. `-Force` only when he asks by name. Codex
+directly (`-Engine codex`) only if the hunt failed for another reason or he
+asks.
 
-- **Verify before acting.** Read every cited `path:line` yourself. A
-  `plausible` finding needs its unproved step proved, or a reason it cannot
-  happen.
-- **Severity floor.** It reports only critical and important. Speculative
-  defensive guards are still not grounds for a commit.
-- **Budget: two runs per branch**, either engine. The second only after
-  pushing fixes for a finding, once `ci.yml` is green on that new head.
-  Findings left after it: **stop and report** — that usually means the design
-  needs revisiting.
-  `-Force` past the budget only when dazewell asks by name.
+**Verify before acting** on any reviewer's finding: read the cited lines, and
+prove an unproved step or say why it cannot happen. Speculative defensive guards
+are not grounds for a commit. Fix real findings as new commits; decline false
+positives with a reason.
 
-Fix real findings as new commits; decline false positives with a reason. A
-Claude run opens no threads, so each disposition (fixed in `<sha>`, or declined
-and why) goes in the handback's Review line; Codex's are review threads.
-
-**Request the verification APK build only after round 2 and the bug hunt have
-settled** — not before. Review can still find Criticals after you think you
+**Request the verification APK build only after round 2 and the outside review
+have settled** — not before. Review can still find Criticals after you think you
 are done, which makes any earlier verification build stale the moment it lands.
 The one exception is the **smoke build** a UI-facing change earns earlier: a
 disposable, reachability-only build defined in `dwellboard-workflow` step 9,
@@ -475,7 +478,7 @@ PR:            <url>  (state, draft: no)
 Compile gate:  local | ci.yml | not applicable (doc-only) — with the evidence
 Unit tests:    local | ci.yml | not applicable — with the evidence
 Diagnostics:   not applicable | added in <sha>, reverted in <sha> | still in (why)
-Review:        <architect verdict; bug hunt runs n/2, x findings fixed, y declined with reason>
+Review:        <architect verdict; CodeRabbit @ sha or absent; fallback used; x fixed, y declined with reason>
 Review threads: <n, all resolved?>
 Processes:     <none> | one block per item, in the process-lifecycle ledger format
 Isolated GRADLE_USER_HOME: <absolute path> | <none>
