@@ -65,7 +65,8 @@ internal fun SecondaryEditor(
                         error = 0
                     }) { Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.undo)) }
                     Button(enabled = validName, onClick = {
-                        if (!validDraft(ctx, type, text)) error = R.string.le_invalid
+                        if (!validDraft(ctx, type, text)) error =
+                            if (type == LayoutType.NUMBER_ROW) R.string.le_invalid_number else R.string.le_invalid
                         else {
                             save(text)
                             dismiss()
@@ -109,7 +110,7 @@ internal fun SecondaryEditor(
                         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
                             Box(Modifier.padding(12.dp)) { LayoutPreview(type, text) }
                         }
-                        RowEditor(rows, type == LayoutType.FUNCTIONAL) { update(it.render()) }
+                        RowEditor(rows, type) { update(it.render()) }
                     }
                 }
             }
@@ -144,7 +145,9 @@ internal fun SecondaryEditor(
 }
 
 @Composable
-private fun RowEditor(rows: Rows, functional: Boolean, update: (Rows) -> Unit) {
+private fun RowEditor(rows: Rows, type: LayoutType, update: (Rows) -> Unit) {
+    val functional = type == LayoutType.FUNCTIONAL
+    val maxRows = if (type == LayoutType.NUMBER_ROW) 1 else 8
     val drag = remember { DragSlots() }
     var rowIndex by rememberSaveable { mutableIntStateOf(-1) }
     var keyIndex by rememberSaveable { mutableIntStateOf(-1) }
@@ -179,7 +182,11 @@ private fun RowEditor(rows: Rows, functional: Boolean, update: (Rows) -> Unit) {
     } else Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.le_help), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         HelpButton(stringResource(R.string.le_visual), stringResource(
-            if (functional) R.string.le_help_functional else R.string.le_help_rows))
+            when (type) {
+                LayoutType.FUNCTIONAL -> R.string.le_help_functional
+                LayoutType.NUMBER_ROW -> R.string.le_help_number
+                else -> R.string.le_help_rows
+            }))
     }
     if (functional) {
         Text(stringResource(R.string.le_top), style = MaterialTheme.typography.titleMedium)
@@ -232,7 +239,7 @@ private fun RowEditor(rows: Rows, functional: Boolean, update: (Rows) -> Unit) {
             }
         }
     }
-    OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = rows.size < 8, onClick = { insert(rows.size, false) }) {
+    OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = rows.size < maxRows, onClick = { insert(rows.size, false) }) {
         Text(stringResource(R.string.le_add_row))
     }
     val row = rows.getOrNull(rowIndex) ?: return

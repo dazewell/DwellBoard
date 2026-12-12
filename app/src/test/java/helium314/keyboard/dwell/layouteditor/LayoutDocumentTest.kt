@@ -66,6 +66,12 @@ class LayoutDocumentTest {
         assertTrue(validDraft(ctx, LayoutType.NUMBER, text.replace("abcdefghijk", "abc|longer output")))
     }
 
+    @Test fun numberRowNeedsOneUsableRow() {
+        assertFalse(validDraft(ctx, LayoutType.NUMBER_ROW, """[[{"label":"1"}],[{"label":"2"}]]"""))
+        assertFalse(validDraft(ctx, LayoutType.NUMBER_ROW, """[[{"$":"keyboard_state_selector","emojiKeyEnabled":{"label":"1"}}]]"""))
+        assertTrue(validDraft(ctx, LayoutType.NUMBER_ROW, """[[{"label":"1"}]]"""))
+    }
+
     @Test fun validateInEditedKeyboardState() {
         val symbols = """[[{"$":"keyboard_state_selector","symbols":{"label":"!"}}]]"""
         assertTrue(validDraft(ctx, LayoutType.SYMBOLS, symbols))

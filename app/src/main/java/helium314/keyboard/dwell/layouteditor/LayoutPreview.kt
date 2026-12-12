@@ -78,6 +78,14 @@ internal fun validDraft(ctx: Context, type: LayoutType, text: String) = runCatch
         val params = previewParams(ctx, type, language)
         params.readAttributes(ctx, null)
         validateBranches(text, params)
+        if (type == LayoutType.NUMBER_ROW) {
+            // Only the first row is used. It must still have keys after optional buttons are disabled.
+            val baseline = previewParams(ctx, type, language)
+            baseline.mId = params.mId.copy(emojiKeyEnabled = false, languageSwitchKeyEnabled = false,
+                dpadKeyEnabled = false, emojiSearchAvailable = false).also { it.editorInfo = params.mId.editorInfo }
+            val row = draft.rowsFor(type, baseline)!!.single()
+            require(row.any { it.type != helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyType.PLACEHOLDER })
+        }
         val rows = draft.rowsFor(type, params)!!.map { row -> row.map { it.toKeyParams(params) } }
         // Functional rows overlay the base keyboard and may disappear entirely under a condition.
         val active = if (type == LayoutType.FUNCTIONAL) rows.filter { it.isNotEmpty() } else rows
