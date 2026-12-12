@@ -6,7 +6,6 @@ import android.content.SharedPreferences
 import android.content.res.Configuration
 import androidx.core.content.edit
 import helium314.keyboard.latin.R
-import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValues
 import helium314.keyboard.latin.settings.createPrefKeyForBooleanSettings
@@ -17,14 +16,13 @@ import helium314.keyboard.latin.utils.ResourceUtils
 /** The size settings the resize mode edits. Same keys, defaults and ranges as the sliders in AppearanceScreen. */
 internal enum class ResizeValue(
     private val prefix: String,
-    private val defaults: Array<Float>,
     private val dependsOnSplit: Boolean,
     val range: ClosedFloatingPointRange<Float>,
     val titleId: Int
 ) {
-    HEIGHT(Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX, Defaults.PREF_KEYBOARD_HEIGHT_SCALE, false, 0.3f..1.5f, R.string.prefs_keyboard_height_scale),
-    BOTTOM_PADDING(Settings.PREF_BOTTOM_PADDING_SCALE_PREFIX, Defaults.PREF_BOTTOM_PADDING_SCALE, false, 0f..5f, R.string.prefs_bottom_padding_scale),
-    SIDE_PADDING(Settings.PREF_SIDE_PADDING_SCALE_PREFIX, Defaults.PREF_SIDE_PADDING_SCALE, true, 0f..3f, R.string.prefs_side_padding_scale);
+    HEIGHT(Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX, false, 0.3f..1.5f, R.string.prefs_keyboard_height_scale),
+    BOTTOM_PADDING(Settings.PREF_BOTTOM_PADDING_SCALE_PREFIX, false, 0f..5f, R.string.prefs_bottom_padding_scale),
+    SIDE_PADDING(Settings.PREF_SIDE_PADDING_SCALE_PREFIX, true, 0f..3f, R.string.prefs_side_padding_scale);
 
     // looked up on every use: folding the device changes the variant without recreating anything
     private fun index(sv: SettingsValues): Int {
@@ -35,7 +33,11 @@ internal enum class ResizeValue(
 
     fun key(sv: SettingsValues) = createPrefKeyForBooleanSettings(prefix, index(sv), if (dependsOnSplit) 3 else 2)
 
-    fun default(sv: SettingsValues) = defaults[index(sv)]
+    fun default(sv: SettingsValues): Float = when (this) {
+        HEIGHT -> SizeDefaults.height()
+        BOTTOM_PADDING -> SizeDefaults.bottomPadding()
+        SIDE_PADDING -> SizeDefaults.sidePadding()
+    }[index(sv)]
 
     fun current(sv: SettingsValues) = when (this) {
         HEIGHT -> sv.mKeyboardHeightScale
