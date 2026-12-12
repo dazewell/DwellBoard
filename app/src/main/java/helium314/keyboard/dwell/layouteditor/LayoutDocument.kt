@@ -2,10 +2,13 @@
 package helium314.keyboard.dwell.layouteditor
 
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyLabel.convertFlorisLabel
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.PopupSet
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.SimplePopups
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.TextKeyData
 import helium314.keyboard.keyboard.internal.keyboard_parser.LayoutParser
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.latin.utils.LayoutType
+import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.*
 
@@ -105,9 +108,14 @@ internal fun validateBranches(text: String, params: KeyboardParams) {
         val data = leaf.compute(params, popup) ?: return
         require(data.width.isFinite() && data.width >= -1f)
         require(data.code <= Character.MAX_CODE_POINT)
-        if (popup) data.getPopupLabel(params)
-        else require((data.toKeyParams(params).mLabel?.length ?: 0) <= 20)
+        if (popup) {
+            // Resolve just this branch through the normal popup parser, including code suffixes
+            // and layout directives that are removed before measuring the displayed label.
+            val host = TextKeyData(label = "a", popup = PopupSet(main = leaf))
+            require(host.toKeyParams(params).mPopupKeys.orEmpty().all { (it.mLabel?.length ?: 0) <= 10 })
+        } else require((data.toKeyParams(params).mLabel?.length ?: 0) <= 20)
     }
+    if (POPUP_KEYS_LAYOUT !in params.mPopupKeyOrder) params.mPopupKeyOrder.add(POPUP_KEYS_LAYOUT)
     val rows = parseRows(text)
     require(rows.size in 1..8)
     rows.forEach { row ->

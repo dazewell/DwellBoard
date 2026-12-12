@@ -60,6 +60,12 @@ class LayoutDocumentTest {
         assertFalse(validDraft(ctx, LayoutType.NUMBER, "[[oops"))
     }
 
+    @Test fun hiddenPopupLimitUsesDisplayedLabel() {
+        val text = """[[{"$":"variation_selector","default":{"label":"a"},"email":{"label":"b","popup":{"main":{"label":"abcdefghijk"}}}}]]"""
+        assertFalse(validDraft(ctx, LayoutType.NUMBER, text))
+        assertTrue(validDraft(ctx, LayoutType.NUMBER, text.replace("abcdefghijk", "abc|longer output")))
+    }
+
     @Test fun validateInEditedKeyboardState() {
         val symbols = """[[{"$":"keyboard_state_selector","symbols":{"label":"!"}}]]"""
         assertTrue(validDraft(ctx, LayoutType.SYMBOLS, symbols))
