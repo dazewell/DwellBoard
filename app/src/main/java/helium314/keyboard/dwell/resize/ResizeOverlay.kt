@@ -23,8 +23,6 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
-import helium314.keyboard.keyboard.KeyboardLayoutSet
-import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.MainKeyboardView
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
@@ -247,7 +245,7 @@ internal class ResizeOverlay(
         if (!ResizeMath.isWorthApplying(value.current(sv), new, basePx, default, value.range, step)) return
         value.write(context.prefs(), sv, new)
         showValue(value)
-        reloadKeyboard(value != ResizeValue.HEIGHT)
+        ResizeMode.onSizeChanged(value != ResizeValue.HEIGHT)
     }
 
     /** The system took over the gesture, e.g. for going home, so the moves so far were not meant as resizing. */
@@ -259,7 +257,7 @@ internal class ResizeOverlay(
         val sv = Settings.getValues()
         if (value.key(sv) != startKey || value.current(sv) == startScale) return
         value.write(context.prefs(), sv, startScale)
-        reloadKeyboard(value != ResizeValue.HEIGHT)
+        ResizeMode.onSizeChanged(value != ResizeValue.HEIGHT)
     }
 
     private fun endDrag() {
@@ -272,16 +270,7 @@ internal class ResizeOverlay(
         if (endIfFoldChanged()) return
         val sv = Settings.getValues()
         ResizeValue.entries.forEach { it.write(context.prefs(), sv, it.default(sv)) }
-        reloadKeyboard(true)
-    }
-
-    private fun reloadKeyboard(paddingChanged: Boolean) {
-        ResizeMode.onSizeChanged()
-        // height is part of KeyboardId but paddings are not, so we would get the old keyboard from the cache
-        if (paddingChanged) KeyboardLayoutSet.onKeyboardThemeChanged()
-        val switcher = KeyboardSwitcher.getInstance()
-        switcher.saveKeyboardState() // reloading goes back to letters otherwise
-        switcher.reloadKeyboard()
+        ResizeMode.onSizeChanged(true)
     }
 
     private fun showValue(value: ResizeValue) {

@@ -4,6 +4,7 @@ package helium314.keyboard.dwell.resize
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.FrameLayout
+import helium314.keyboard.keyboard.KeyboardLayoutSet
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.InputView
 import helium314.keyboard.latin.R
@@ -37,9 +38,10 @@ object ResizeMode {
         if (!keyboardView.isShown) // only the toolbar is shown
             return switcher.showToast(root.context.getString(R.string.dwell_resize_no_keyboard), true)
 
-        if (FoldableUtils.isFoldable) { // folding doesn't reload settings, so they may still be for the other state
+        if (FoldableUtils.isFoldable) { // folding reloads neither settings nor keyboard, so they may still be for the other state
             val settings = Settings.getInstance()
             settings.loadSettings(root.context, settings.current.mLocale, settings.current.mInputAttributes)
+            reloadKeyboard(true)
         }
         keyboardView.cancelAllOngoingEvents()
         val view = ResizeOverlay(root.context, frame, keyboardView)
@@ -54,8 +56,17 @@ object ResizeMode {
         (view.parent as? InputView)?.removeView(view)
     }
 
-    internal fun onSizeChanged() {
+    internal fun onSizeChanged(paddingChanged: Boolean) {
         sizeChanged = true
+        reloadKeyboard(paddingChanged)
+    }
+
+    private fun reloadKeyboard(paddingChanged: Boolean) {
+        // height is part of KeyboardId but paddings are not, so we would get the old keyboard from the cache
+        if (paddingChanged) KeyboardLayoutSet.onKeyboardThemeChanged()
+        val switcher = KeyboardSwitcher.getInstance()
+        switcher.saveKeyboardState() // reloading goes back to letters otherwise
+        switcher.reloadKeyboard()
     }
 
     /** Whether the size was changed since the last call. */
