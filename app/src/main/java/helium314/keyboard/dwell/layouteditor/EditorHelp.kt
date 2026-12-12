@@ -21,12 +21,12 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
 
 internal fun selectorHelp(kind: String) = when (kind) {
-    "variation_selector" -> R.string.le_help_field
-    "keyboard_state_selector" -> R.string.le_help_keyboard
-    "shift_state_selector" -> R.string.le_help_shift
-    "case_selector" -> R.string.le_help_case
-    "layout_direction_selector" -> R.string.le_help_direction
-    else -> R.string.le_help_conditions
+    "variation_selector" -> R.string.dwell_le_help_field
+    "keyboard_state_selector" -> R.string.dwell_le_help_keyboard
+    "shift_state_selector" -> R.string.dwell_le_help_shift
+    "case_selector" -> R.string.dwell_le_help_case
+    "layout_direction_selector" -> R.string.dwell_le_help_direction
+    else -> R.string.dwell_le_help_conditions
 }
 
 @Composable
@@ -41,7 +41,7 @@ internal fun HelpHeading(title: String, help: Int) {
 internal fun HelpButton(title: String, message: String) {
     var open by remember { mutableStateOf(false) }
     IconButton(onClick = { open = true }) {
-        Icon(painterResource(R.drawable.ic_settings_about), stringResource(R.string.le_about, title),
+        Icon(painterResource(R.drawable.ic_settings_about), stringResource(R.string.dwell_le_about, title),
             Modifier.size(21.dp), tint = MaterialTheme.colorScheme.primary)
     }
     if (open) ThreeButtonAlertDialog(

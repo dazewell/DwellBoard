@@ -88,12 +88,12 @@ class LayoutDocumentTest {
     }
 
     @Test fun helpCoversEverySelectorAndFlag() {
-        val labels = ctx.resources.getStringArray(R.array.le_flags)
-        val help = ctx.resources.getStringArray(R.array.le_flag_help)
+        val labels = ctx.resources.getStringArray(R.array.dwell_le_flags)
+        val help = ctx.resources.getStringArray(R.array.dwell_le_flag_help)
         assertEquals(labels.size, help.size)
         assertTrue(help.all { it.isNotBlank() })
         selectors.keys.forEach {
-            assertNotEquals(R.string.le_help_conditions, selectorHelp(it))
+            assertNotEquals(R.string.dwell_le_help_conditions, selectorHelp(it))
             assertTrue(ctx.getString(selectorHelp(it)).isNotBlank())
         }
     }

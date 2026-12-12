@@ -33,7 +33,7 @@ internal fun SecondaryEditor(
     var text by rememberSaveable { mutableStateOf(start) }
     var raw by rememberSaveable { mutableStateOf(false) }
     var prompt by rememberSaveable { mutableIntStateOf(
-        if (start.isLayoutJson()) 0 else R.string.le_convert
+        if (start.isLayoutJson()) 0 else R.string.dwell_le_convert
     ) }
     var error by rememberSaveable { mutableIntStateOf(0) }
     val undo = remember { mutableStateListOf<String>() }
@@ -46,7 +46,7 @@ internal fun SecondaryEditor(
         error = 0
     }
     fun close() {
-        if (text != start || name != originalName) prompt = R.string.le_discard else dismiss()
+        if (text != start || name != originalName) prompt = R.string.dwell_le_discard else dismiss()
     }
     val rows = remember(text, raw) {
         if (raw) null else runCatching { parseRows(text) }.getOrNull()
@@ -66,7 +66,7 @@ internal fun SecondaryEditor(
                     }) { Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.undo)) }
                     Button(enabled = validName, onClick = {
                         if (!validDraft(ctx, type, text)) error =
-                            if (type == LayoutType.NUMBER_ROW) R.string.le_invalid_number else R.string.le_invalid
+                            if (type == LayoutType.NUMBER_ROW) R.string.dwell_le_invalid_number else R.string.dwell_le_invalid
                         else {
                             save(text)
                             dismiss()
@@ -79,12 +79,12 @@ internal fun SecondaryEditor(
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (rename == null) Text(name)
                     else OutlinedTextField(name, rename, Modifier.fillMaxWidth(), singleLine = true,
-                        label = { Text(stringResource(R.string.le_name)) }, isError = !validName,
+                        label = { Text(stringResource(R.string.dwell_le_name)) }, isError = !validName,
                         supportingText = if (validName) null else { { Text(stringResource(R.string.name_invalid)) } })
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         OutlinedButton(onClick = {
                             if (showJson) {
-                                if (runCatching { parseRows(text) }.isFailure) error = R.string.le_invalid
+                                if (runCatching { parseRows(text) }.isFailure) error = R.string.dwell_le_invalid
                                 else {
                                     rawStart?.takeIf { it != text }?.let {
                                         if (undo.size == 20) undo.removeAt(0)
@@ -98,9 +98,9 @@ internal fun SecondaryEditor(
                                 rawStart = text
                                 raw = true
                             }
-                        }) { Text(stringResource(if (showJson) R.string.le_visual else R.string.le_json)) }
-                        TextButton(onClick = { prompt = R.string.le_reset_title }) {
-                            Text(stringResource(R.string.le_reset))
+                        }) { Text(stringResource(if (showJson) R.string.dwell_le_visual else R.string.dwell_le_json)) }
+                        TextButton(onClick = { prompt = R.string.dwell_le_reset_title }) {
+                            Text(stringResource(R.string.dwell_le_reset))
                         }
                     }
                     if (showJson) {
@@ -120,18 +120,18 @@ internal fun SecondaryEditor(
         val action = prompt
         ConfirmationDialog(
             onDismissRequest = {
-                if (prompt == R.string.le_convert) dismiss()
+                if (prompt == R.string.dwell_le_convert) dismiss()
                 prompt = 0
             },
             title = { Text(stringResource(action)) },
             content = {
-                if (action == R.string.le_convert) Text(stringResource(R.string.le_convert_info))
-                if (action == R.string.le_reset_title) Text(stringResource(R.string.le_reset_info))
+                if (action == R.string.dwell_le_convert) Text(stringResource(R.string.dwell_le_convert_info))
+                if (action == R.string.dwell_le_reset_title) Text(stringResource(R.string.dwell_le_reset_info))
             },
             onConfirmed = {
                 when (action) {
-                    R.string.le_discard -> dismiss()
-                    R.string.le_convert -> text = convertSimple(start).render()
+                    R.string.dwell_le_discard -> dismiss()
+                    R.string.dwell_le_convert -> text = convertSimple(start).render()
                     else -> {
                         val default = LayoutUtils.getContent(type, type.default, ctx)
                         update(if (default.isLayoutJson()) default else convertSimple(default).render())
@@ -157,7 +157,7 @@ private fun RowEditor(rows: Rows, type: LayoutType, update: (Rows) -> Unit) {
     if (deleting >= 0) ConfirmationDialog(
         onDismissRequest = { deleting = -1 },
         onConfirmed = { update(rows.filterIndexed { i, _ -> i != deleting }) },
-        title = { Text(stringResource(R.string.le_remove_row)) },
+        title = { Text(stringResource(R.string.dwell_le_remove_row)) },
         confirmButtonText = stringResource(R.string.delete)
     )
 
@@ -178,34 +178,34 @@ private fun RowEditor(rows: Rows, type: LayoutType, update: (Rows) -> Unit) {
         })
     }
     if (moving != null) {
-        TextButton(onClick = { moving = null }) { Text(stringResource(R.string.le_drop)) }
+        TextButton(onClick = { moving = null }) { Text(stringResource(R.string.dwell_le_drop)) }
     } else Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.le_help), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        HelpButton(stringResource(R.string.le_visual), stringResource(
+        Text(stringResource(R.string.dwell_le_help), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        HelpButton(stringResource(R.string.dwell_le_visual), stringResource(
             when (type) {
-                LayoutType.FUNCTIONAL -> R.string.le_help_functional
-                LayoutType.NUMBER_ROW -> R.string.le_help_number
-                else -> R.string.le_help_rows
+                LayoutType.FUNCTIONAL -> R.string.dwell_le_help_functional
+                LayoutType.NUMBER_ROW -> R.string.dwell_le_help_number
+                else -> R.string.dwell_le_help_rows
             }))
     }
     if (functional) {
-        Text(stringResource(R.string.le_top), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.dwell_le_top), style = MaterialTheme.typography.titleMedium)
         TextButton(enabled = rows.size < (if (divider < 0) 7 else 8), onClick = { insert(0, true) }) {
-            Text(stringResource(R.string.le_add_row))
+            Text(stringResource(R.string.dwell_le_add_row))
         }
     }
     rows.forEachIndexed { r, row ->
         if (functional && r == divider.coerceAtLeast(0)) {
             HorizontalDivider()
-            Text(stringResource(R.string.le_bottom), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.dwell_le_bottom), style = MaterialTheme.typography.titleMedium)
             if (r == divider) return@forEachIndexed
         }
         OutlinedCard(Modifier.fillMaxWidth()) {
             Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.le_row, if (divider in 0..<r) r else r + 1), Modifier.weight(1f),
+                Text(stringResource(R.string.dwell_le_row, if (divider in 0..<r) r else r + 1), Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge)
                 drag.Item(Slot(r, row.size), null) {
-                    TextButton(onClick = { pick(Slot(r, row.size)) }) { Text(stringResource(R.string.le_add_key)) }
+                    TextButton(onClick = { pick(Slot(r, row.size)) }) { Text(stringResource(R.string.dwell_le_add_key)) }
                 }
                 if (moving == null) DeleteButton { deleting = r }
             }
@@ -229,7 +229,7 @@ private fun RowEditor(rows: Rows, type: LayoutType, update: (Rows) -> Unit) {
                         ) {
                             Box(Modifier.defaultMinSize(48.dp, 48.dp).padding(horizontal = 12.dp),
                                 contentAlignment = Alignment.Center) {
-                                Text(if (fixed) stringResource(R.string.le_letters)
+                                Text(if (fixed) stringResource(R.string.dwell_le_letters)
                                     else key.caption().ifEmpty { key.value("type") } + (if (special) " ▾" else ""),
                                     maxLines = 1)
                             }
@@ -240,7 +240,7 @@ private fun RowEditor(rows: Rows, type: LayoutType, update: (Rows) -> Unit) {
         }
     }
     OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = rows.size < maxRows, onClick = { insert(rows.size, false) }) {
-        Text(stringResource(R.string.le_add_row))
+        Text(stringResource(R.string.dwell_le_add_row))
     }
     val row = rows.getOrNull(rowIndex) ?: return
     val slot = Slot(rowIndex, keyIndex)

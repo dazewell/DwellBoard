@@ -214,57 +214,57 @@
     <string name="dwell_context_appearance_reset_message">Use the Appearance settings again in \"%s\"?</string>
 
     <!-- Secondary layout editor -->
-    <string name="le_preview_error">Preview unavailable. Check the rows and key values.</string>
-    <string name="le_convert">Convert to JSON?</string>
-    <string name="le_convert_info">Edit a JSON copy of this text layout. The original stays untouched until you save.</string>
-    <string name="le_discard">Discard your changes?</string>
-    <string name="le_invalid">Check the JSON and key values. Use 1–8 rows with 1–20 keys per row.</string>
-    <string name="le_name">Layout name</string>
-    <string name="le_visual">Visual editor</string>
-    <string name="le_json">View JSON</string>
-    <string name="le_reset_title">Reset to default?</string>
-    <string name="le_reset_info">Replace the draft with the built-in layout. Text layouts will be converted to JSON.</string>
-    <string name="le_reset">Reset to default</string>
-    <string name="le_drop">Tap a key to insert before it, or Add key to append. Cancel</string>
-    <string name="le_help">Tap a key to edit. Hold and drag it onto a key to insert before it, or onto Add key to append.</string>
-    <string name="le_top">Aligned to the top</string>
-    <string name="le_bottom">Aligned to the bottom</string>
-    <string name="le_add_row">＋ Add row</string>
-    <string name="le_row">Row %1$d</string>
-    <string name="le_add_key">＋ Add key</string>
-    <string name="le_letters">Letters</string>
-    <string name="le_move">Move</string>
-    <string name="le_remove_row">Delete this row and all its keys?</string>
-    <string name="le_compare">Compare languages</string>
-    <string name="le_bad_key">Check the label, code and popup entries in each branch.</string>
-    <string name="le_raw_only">Use View JSON to edit this selector.</string>
-    <string name="le_when">Show only when • %1$s</string>
-    <string name="le_branch">Add condition</string>
-    <string name="le_always">Always use %1$s</string>
-    <string name="le_width">Width</string>
-    <string name="le_percent">%1$d%% of row width</string>
-    <string name="le_style">Style</string>
-    <string name="le_conditions">Show only when</string>
-    <string name="le_any">Any</string>
-    <string name="le_kind">Key kind</string>
-    <string name="le_output">Text to type</string>
-    <string name="le_code">Key code (optional)</string>
-    <string name="le_group">Popup group</string>
-    <string name="le_flags">Label flags</string>
-    <string name="le_text">Text label</string>
-    <string name="le_key">Key</string>
-    <string name="le_label">Label</string>
-    <string name="le_popup">Long-press popup</string>
-    <string name="le_main">Use first popup as Main</string>
-    <string name="le_hint">Main</string>
-    <string name="le_relevant">Relevant</string>
-    <string-array name="le_widths">
+    <string name="dwell_le_preview_error">Preview unavailable. Check the rows and key values.</string>
+    <string name="dwell_le_convert">Convert to JSON?</string>
+    <string name="dwell_le_convert_info">Edit a JSON copy of this text layout. The original stays untouched until you save.</string>
+    <string name="dwell_le_discard">Discard your changes?</string>
+    <string name="dwell_le_invalid">Check the JSON and key values. Use 1–8 rows with 1–20 keys per row.</string>
+    <string name="dwell_le_name">Layout name</string>
+    <string name="dwell_le_visual">Visual editor</string>
+    <string name="dwell_le_json">View JSON</string>
+    <string name="dwell_le_reset_title">Reset to default?</string>
+    <string name="dwell_le_reset_info">Replace the draft with the built-in layout. Text layouts will be converted to JSON.</string>
+    <string name="dwell_le_reset">Reset to default</string>
+    <string name="dwell_le_drop">Tap a key to insert before it, or Add key to append. Cancel</string>
+    <string name="dwell_le_help">Tap a key to edit. Hold and drag it onto a key to insert before it, or onto Add key to append.</string>
+    <string name="dwell_le_top">Aligned to the top</string>
+    <string name="dwell_le_bottom">Aligned to the bottom</string>
+    <string name="dwell_le_add_row">＋ Add row</string>
+    <string name="dwell_le_row">Row %1$d</string>
+    <string name="dwell_le_add_key">＋ Add key</string>
+    <string name="dwell_le_letters">Letters</string>
+    <string name="dwell_le_move">Move</string>
+    <string name="dwell_le_remove_row">Delete this row and all its keys?</string>
+    <string name="dwell_le_compare">Compare languages</string>
+    <string name="dwell_le_bad_key">Check the label, code and popup entries in each branch.</string>
+    <string name="dwell_le_raw_only">Use View JSON to edit this selector.</string>
+    <string name="dwell_le_when">Show only when • %1$s</string>
+    <string name="dwell_le_branch">Add condition</string>
+    <string name="dwell_le_always">Always use %1$s</string>
+    <string name="dwell_le_width">Width</string>
+    <string name="dwell_le_percent">%1$d%% of row width</string>
+    <string name="dwell_le_style">Style</string>
+    <string name="dwell_le_conditions">Show only when</string>
+    <string name="dwell_le_any">Any</string>
+    <string name="dwell_le_kind">Key kind</string>
+    <string name="dwell_le_output">Text to type</string>
+    <string name="dwell_le_code">Key code (optional)</string>
+    <string name="dwell_le_group">Popup group</string>
+    <string name="dwell_le_flags">Label flags</string>
+    <string name="dwell_le_text">Text label</string>
+    <string name="dwell_le_key">Key</string>
+    <string name="dwell_le_label">Label</string>
+    <string name="dwell_le_popup">Long-press popup</string>
+    <string name="dwell_le_main">Use first popup as Main</string>
+    <string name="dwell_le_hint">Main</string>
+    <string name="dwell_le_relevant">Relevant</string>
+    <string-array name="dwell_le_widths">
         <item>Default</item>
         <item>Fixed</item>
         <item>Fill</item>
         <item>Fill with minimum</item>
     </string-array>
-    <string-array name="le_styles">
+    <string-array name="dwell_le_styles">
         <item>Default</item>
         <item>Character</item>
         <item>Enter / action</item>
@@ -277,26 +277,26 @@
         <item>Placeholder</item>
         <item>No background</item>
     </string-array>
-    <string-array name="le_kinds">
+    <string-array name="dwell_le_kinds">
         <item>Text</item>
         <item>Multi-text</item>
         <item>Auto-text</item>
     </string-array>
-    <string-array name="le_groups">
+    <string-array name="dwell_le_groups">
         <item>No extra popups</item>
         <item>Default</item>
         <item>Comma</item>
         <item>Period</item>
         <item>Enter</item>
     </string-array>
-    <string-array name="le_selectors">
+    <string-array name="dwell_le_selectors">
         <item>Field type</item>
         <item>Keyboard</item>
         <item>Shift state</item>
         <item>Case</item>
         <item>Layout direction</item>
     </string-array>
-    <string-array name="le_branches">
+    <string-array name="dwell_le_branches">
         <item>Default</item>
         <item>Email</item>
         <item>URL</item>
@@ -324,7 +324,7 @@
         <item>Left to right</item>
         <item>Right to left</item>
     </string-array>
-    <string-array name="le_flags">
+    <string-array name="dwell_le_flags">
         <item>Align hint to bottom</item>
         <item>Align icon to bottom</item>
         <item>Offset label</item>
@@ -347,26 +347,26 @@
         <item>Keep background aspect ratio</item>
         <item>Hide hint</item>
     </string-array>
-    <string name="le_about">About %1$s</string>
-    <string name="le_invalid_number">Check your keys. Use one row with 1–20 keys. Keep at least one key available when optional buttons are off.</string>
-    <string name="le_help_number">The keyboard uses one number row. Keep at least one key available even when the emoji, language and D-pad buttons are off.\n\nMove a key\nHold and drag, or tap a key and choose Move. Tap Add key to move it to the end.</string>
-    <string name="le_help_rows">Preview\nThe preview shows how the keyboard fits your keys. Rows below it also include keys hidden by conditions.\n\nMove a key\nHold and drag, or open an unchanged key and tap Move. Tap a destination key to insert before it, or Add key to move to the end.\n\nSave\nFill or remove empty rows. Use up to 8 rows and 20 keys per row. View JSON edits the same draft.</string>
-    <string name="le_help_functional">Compare languages\nTap a language to enlarge its preview. The same functional keys can leave different amounts of room for letters.\n\nTop and bottom\nTop rows line up from the first row down. Bottom rows line up from the last row up. If they meet, top keys sit farther out.\n\nLetters\nThis fixed marker leaves room for the base row. Keys before it go on the left and keys after it on the right. A row containing only this marker separates the top and bottom groups.\n\nBottom row\nA final row without the marker becomes its own row. If the base layout ends in two keys, they replace the comma and period positions.</string>
-    <string name="le_help_key">Text label\nType a character or short text. A reserved name like space still acts as a named key. To type that word, choose a different label and put the word in Multi-text output.\n\nNamed keys\nshift changes case, delete erases, space inserts a space and action follows the field, such as Search or Send. comma and period adapt to the language. com uses its first domain suffix.\n\nSwitches\nsymbol_alpha toggles letters and symbols. alpha opens letters and symbol opens symbols. language_switch changes languages. emoji, numpad and dpad open their panels.\n\nSpecial labels\nzwnj inserts a zero-width non-joiner. $$$ uses the local currency. $$$1 to $$$5 select alternatives. Toolbar names such as paste use the configured toolbar action. full_left and full_right move to the ends of the line. page_start and page_end move to the ends of the page.</string>
-    <string name="le_help_width" formatted="false">Default\nUses the usual key width. Space on keyboards with functional keys and Numeric on number layouts use Fill.\n\nFixed\nRequests a percentage of the whole row. Use 15% for a wider Shift key.\n\nFill\nStarts at the standard key width. All fill keys share any space left over equally.\n\nFill with minimum\nSets your own starting width. Try 12% for Shift and Delete so they grow on shorter rows.\n\nCrowded rows\nThe keyboard tries shrinking base keys first. If they would shrink by 18% or more, the whole row scales down, including fixed widths and minimums.</string>
-    <string name="le_help_style">Default\nChooses a background from the key and keyboard. Changing style alone does not assign an action.\n\nCharacter and Numeric\nBoth use the normal background. On number layouts, Numeric also fills available space by default and can supply number sizing.\n\nEnter / action\nUses the action button background.\n\nFunction, Lock, Modifier and System\nUse the functional background and text color.\n\nNavigation\nUses the space bar background.\n\nPlaceholder\nReserves space without a tap action. In functional rows, a default-width placeholder with no code marks where the base keys go.\n\nNo background\nHides the background but keeps the key active.</string>
-    <string name="le_help_popup">Order\nTap an entry to edit it. Hold and drag to reorder. Main comes first, followed by Relevant entries. With Main off, the first relevant entry leads.\n\nWhich hint appears?\nThe first available layout popup can supply the hint. A higher-priority hint source, such as the number row, can take its place. Hide hint suppresses it without removing the popups.\n\nOther popups\nThe keyboard can add language and built-in choices. Use Popup group in Advanced to change the built-in set.</string>
-    <string name="le_help_conditions">One key, several versions\nChoose a condition to show this key only when it matches. Add condition creates another version at the same level. Default is the fallback where available.\n\nCombine conditions\nChoose a second condition inside a version to require both. For example, put Letters inside Language key on to show the globe only on letters when enabled.\n\nRemove a condition\nAlways use keeps the selected version and drops the other versions at that level. Undo can restore them after Done.</string>
-    <string name="le_help_field">Field type\nThe app tells the keyboard what kind of input it wants. Password takes priority. Email, URL, Date, Time and Date and time each select their own version.\n\nNormal and Default\nNormal covers other fields. Default fills in when the matching version is missing. Without either a match or a fallback, the key disappears.</string>
-    <string name="le_help_keyboard">First match wins\nThe keyboard checks Emoji key on, Language key on and D-pad key on first, in that order. These refer to enabled features, even when another panel is open.\n\nCurrent panel\nNext it checks Symbols, More symbols, D-pad or Letters. Letters includes shifted layouts. Emoji search available comes next, then Default.\n\nExample\nTo show a key only on Symbols when the D-pad key is enabled, nest Symbols inside D-pad key on. Two separate versions would act as alternatives.</string>
-    <string name="le_help_shift">Unshifted\nMatches unshifted letters and the first symbols page.\n\nManual shift and Caps lock\nEach tries its own version first, then Manual or locked, then Shifted.\n\nAutomatic shift\nTries Automatic shift, then Shifted.\n\nDefault\nUsed when those choices are missing and on other panels, including More symbols. Without a matching version the key disappears.</string>
-    <string name="le_help_case">Uppercase\nUsed on shifted letter layouts, including automatic shift and caps lock.\n\nLowercase\nUsed everywhere else, including symbols. Both versions are required. They start as copies so you can change either one.</string>
-    <string name="le_help_direction">Left to right and Right to left\nThe active keyboard language chooses the version, independently of the text in the field. Both versions are required and start as copies.</string>
-    <string name="le_help_kind">Text\nUses the label or key code. A one-character label normally types that character.\n\nMulti-text\nKeep a short label on the key and enter a separate string in Text to type. For example, a key marked “sig” can type your full signature.\n\nAuto-text\nBehaves like Text here. The keyboard already handles case changes. Use Preserve case to prevent automatic capitalization.</string>
-    <string name="le_help_code">Leave blank or use 0\nThe keyboard derives the action from the label.\n\nPositive number\nEnter a decimal Unicode code point. For example, 64 types @ even if the label says “at”.\n\nNegative number\nOnly supported internal key codes work. Use the named key picker when possible. A code overrides the action inferred from a label. Switching to Multi-text replaces the code with text.</string>
-    <string name="le_help_group">Default\nAdds the usual choices for the key, such as punctuation for period.\n\nNo extra popups\nSkips automatic choices based on the key name. Your own entries and other enabled popup sources can still appear.\n\nComma, Period and Enter\nBorrow the long-press choices of that key. In a functional bottom row, Comma and Period also mark positions that a layout can replace.</string>
-    <string name="le_help_flags">These boxes show what the layout requests. The keyboard can add flags for named keys, styles and themes. Numeric keys can receive defaults when no flags are set.\n\nShared settings\nOnly one font and one text size can be selected at a time. Scale both axes combines the horizontal and vertical flags.</string>
-    <string-array name="le_flag_help">
+    <string name="dwell_le_about">About %1$s</string>
+    <string name="dwell_le_invalid_number">Check your keys. Use one row with 1–20 keys. Keep at least one key available when optional buttons are off.</string>
+    <string name="dwell_le_help_number">The keyboard uses one number row. Keep at least one key available even when the emoji, language and D-pad buttons are off.\n\nMove a key\nHold and drag, or tap a key and choose Move. Tap Add key to move it to the end.</string>
+    <string name="dwell_le_help_rows">Preview\nThe preview shows how the keyboard fits your keys. Rows below it also include keys hidden by conditions.\n\nMove a key\nHold and drag, or open an unchanged key and tap Move. Tap a destination key to insert before it, or Add key to move to the end.\n\nSave\nFill or remove empty rows. Use up to 8 rows and 20 keys per row. View JSON edits the same draft.</string>
+    <string name="dwell_le_help_functional">Compare languages\nTap a language to enlarge its preview. The same functional keys can leave different amounts of room for letters.\n\nTop and bottom\nTop rows line up from the first row down. Bottom rows line up from the last row up. If they meet, top keys sit farther out.\n\nLetters\nThis fixed marker leaves room for the base row. Keys before it go on the left and keys after it on the right. A row containing only this marker separates the top and bottom groups.\n\nBottom row\nA final row without the marker becomes its own row. If the base layout ends in two keys, they replace the comma and period positions.</string>
+    <string name="dwell_le_help_key">Text label\nType a character or short text. A reserved name like space still acts as a named key. To type that word, choose a different label and put the word in Multi-text output.\n\nNamed keys\nshift changes case, delete erases, space inserts a space and action follows the field, such as Search or Send. comma and period adapt to the language. com uses its first domain suffix.\n\nSwitches\nsymbol_alpha toggles letters and symbols. alpha opens letters and symbol opens symbols. language_switch changes languages. emoji, numpad and dpad open their panels.\n\nSpecial labels\nzwnj inserts a zero-width non-joiner. $$$ uses the local currency. $$$1 to $$$5 select alternatives. Toolbar names such as paste use the configured toolbar action. full_left and full_right move to the ends of the line. page_start and page_end move to the ends of the page.</string>
+    <string name="dwell_le_help_width" formatted="false">Default\nUses the usual key width. Space on keyboards with functional keys and Numeric on number layouts use Fill.\n\nFixed\nRequests a percentage of the whole row. Use 15% for a wider Shift key.\n\nFill\nStarts at the standard key width. All fill keys share any space left over equally.\n\nFill with minimum\nSets your own starting width. Try 12% for Shift and Delete so they grow on shorter rows.\n\nCrowded rows\nThe keyboard tries shrinking base keys first. If they would shrink by 18% or more, the whole row scales down, including fixed widths and minimums.</string>
+    <string name="dwell_le_help_style">Default\nChooses a background from the key and keyboard. Changing style alone does not assign an action.\n\nCharacter and Numeric\nBoth use the normal background. On number layouts, Numeric also fills available space by default and can supply number sizing.\n\nEnter / action\nUses the action button background.\n\nFunction, Lock, Modifier and System\nUse the functional background and text color.\n\nNavigation\nUses the space bar background.\n\nPlaceholder\nReserves space without a tap action. In functional rows, a default-width placeholder with no code marks where the base keys go.\n\nNo background\nHides the background but keeps the key active.</string>
+    <string name="dwell_le_help_popup">Order\nTap an entry to edit it. Hold and drag to reorder. Main comes first, followed by Relevant entries. With Main off, the first relevant entry leads.\n\nWhich hint appears?\nThe first available layout popup can supply the hint. A higher-priority hint source, such as the number row, can take its place. Hide hint suppresses it without removing the popups.\n\nOther popups\nThe keyboard can add language and built-in choices. Use Popup group in Advanced to change the built-in set.</string>
+    <string name="dwell_le_help_conditions">One key, several versions\nChoose a condition to show this key only when it matches. Add condition creates another version at the same level. Default is the fallback where available.\n\nCombine conditions\nChoose a second condition inside a version to require both. For example, put Letters inside Language key on to show the globe only on letters when enabled.\n\nRemove a condition\nAlways use keeps the selected version and drops the other versions at that level. Undo can restore them after Done.</string>
+    <string name="dwell_le_help_field">Field type\nThe app tells the keyboard what kind of input it wants. Password takes priority. Email, URL, Date, Time and Date and time each select their own version.\n\nNormal and Default\nNormal covers other fields. Default fills in when the matching version is missing. Without either a match or a fallback, the key disappears.</string>
+    <string name="dwell_le_help_keyboard">First match wins\nThe keyboard checks Emoji key on, Language key on and D-pad key on first, in that order. These refer to enabled features, even when another panel is open.\n\nCurrent panel\nNext it checks Symbols, More symbols, D-pad or Letters. Letters includes shifted layouts. Emoji search available comes next, then Default.\n\nExample\nTo show a key only on Symbols when the D-pad key is enabled, nest Symbols inside D-pad key on. Two separate versions would act as alternatives.</string>
+    <string name="dwell_le_help_shift">Unshifted\nMatches unshifted letters and the first symbols page.\n\nManual shift and Caps lock\nEach tries its own version first, then Manual or locked, then Shifted.\n\nAutomatic shift\nTries Automatic shift, then Shifted.\n\nDefault\nUsed when those choices are missing and on other panels, including More symbols. Without a matching version the key disappears.</string>
+    <string name="dwell_le_help_case">Uppercase\nUsed on shifted letter layouts, including automatic shift and caps lock.\n\nLowercase\nUsed everywhere else, including symbols. Both versions are required. They start as copies so you can change either one.</string>
+    <string name="dwell_le_help_direction">Left to right and Right to left\nThe active keyboard language chooses the version, independently of the text in the field. Both versions are required and start as copies.</string>
+    <string name="dwell_le_help_kind">Text\nUses the label or key code. A one-character label normally types that character.\n\nMulti-text\nKeep a short label on the key and enter a separate string in Text to type. For example, a key marked “sig” can type your full signature.\n\nAuto-text\nBehaves like Text here. The keyboard already handles case changes. Use Preserve case to prevent automatic capitalization.</string>
+    <string name="dwell_le_help_code">Leave blank or use 0\nThe keyboard derives the action from the label.\n\nPositive number\nEnter a decimal Unicode code point. For example, 64 types @ even if the label says “at”.\n\nNegative number\nOnly supported internal key codes work. Use the named key picker when possible. A code overrides the action inferred from a label. Switching to Multi-text replaces the code with text.</string>
+    <string name="dwell_le_help_group">Default\nAdds the usual choices for the key, such as punctuation for period.\n\nNo extra popups\nSkips automatic choices based on the key name. Your own entries and other enabled popup sources can still appear.\n\nComma, Period and Enter\nBorrow the long-press choices of that key. In a functional bottom row, Comma and Period also mark positions that a layout can replace.</string>
+    <string name="dwell_le_help_flags">These boxes show what the layout requests. The keyboard can add flags for named keys, styles and themes. Numeric keys can receive defaults when no flags are set.\n\nShared settings\nOnly one font and one text size can be selected at a time. Scale both axes combines the horizontal and vertical flags.</string>
+    <string-array name="dwell_le_flag_help">
         <item>Lines up a side hint with the baseline of the main label. Use with Show hint.</item>
         <item>Moves the key icon toward the bottom edge. Text stays in place.</item>
         <item>Offsets the main label to leave space for a hint, as on phone keys. Only applies when hints are shown.</item>

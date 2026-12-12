@@ -121,7 +121,7 @@ internal fun LayoutPreview(type: LayoutType, text: String) {
                     TextButton(modifier = Modifier.weight(1f),
                         onClick = { focused = if (focused == null) language else null }) {
                         Text(if (focused == null) language.locale.displayName + "  ⤢"
-                            else stringResource(R.string.le_compare),
+                            else stringResource(R.string.dwell_le_compare),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 } else Text(language.locale.displayName, style = MaterialTheme.typography.labelMedium,
@@ -141,7 +141,7 @@ private fun PreviewGrids(type: LayoutType, text: String, visible: List<RichInput
                 runCatching { previewRows(ctx, type, text, language) }.getOrNull()
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                if (rows.isNullOrEmpty()) Text(stringResource(R.string.le_preview_error))
+                if (rows.isNullOrEmpty()) Text(stringResource(R.string.dwell_le_preview_error))
                 else rows.forEach { row ->
                     Row(Modifier.fillMaxWidth().height(if (visible.size == 1) 36.dp else 26.dp)) {
                         row.forEach { key ->
