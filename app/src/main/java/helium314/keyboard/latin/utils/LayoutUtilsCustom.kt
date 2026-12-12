@@ -25,7 +25,7 @@ import java.util.Locale
 
 object LayoutUtilsCustom {
 
-    fun checkLayout(layoutContent: String, context: Context): Boolean {
+    fun checkLayout(layoutContent: String, context: Context, editorJson: Boolean = false): Boolean {
         if (Settings.getValues() == null)
             Settings.getInstance().loadSettings(context)
         val params = KeyboardParams()
@@ -34,10 +34,13 @@ object LayoutUtilsCustom {
         LocaleKeyboardInfos.addLocaleKeyTextsToParams(context, params, LocaleKeyboardInfos.POPUP_KEYS_NORMAL)
         try {
             if (layoutContent.trimStart().startsWith("[") || layoutContent.trimStart().startsWith("//")) {
-                val keys = LayoutParser.parseJsonString(layoutContent).map { row -> row.mapNotNull { it.compute(params)?.toKeyParams(params) } }
+                // DwellBoard: preserve extension fields while checking every branch of an editor draft.
+                if (editorJson) helium314.keyboard.dwell.layouteditor.validateBranches(layoutContent, params)
+                val keys = LayoutParser.parseJsonString(layoutContent, strict = !editorJson).map { row -> row.mapNotNull { it.compute(params)?.toKeyParams(params) } }
                 return checkKeys(keys)
             }
         } catch (e: SerializationException) {
+            if (editorJson) return false
             Log.w(TAG, "json parsing error", e)
             if (layoutContent.trimEnd().endsWith("]") && layoutContent.contains("},"))
                 return false // we're sure enough it's a json

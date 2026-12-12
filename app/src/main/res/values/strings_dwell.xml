@@ -212,4 +212,139 @@
     <string name="dwell_context_appearance_use_global">Use Appearance settings</string>
     <string name="dwell_context_appearance_reset">Reset appearance</string>
     <string name="dwell_context_appearance_reset_message">Use the Appearance settings again in \"%s\"?</string>
+
+    <!-- Secondary layout editor -->
+    <string name="le_preview_error">Preview unavailable. Check the rows and key values.</string>
+    <string name="le_convert">Convert to JSON?</string>
+    <string name="le_convert_info">Edit a JSON copy of this text layout. The original stays untouched until you save.</string>
+    <string name="le_discard">Discard your changes?</string>
+    <string name="le_invalid">Check the JSON and key values. Use 1–8 rows with 1–20 keys per row.</string>
+    <string name="le_name">Layout name</string>
+    <string name="le_visual">Visual editor</string>
+    <string name="le_json">View JSON</string>
+    <string name="le_reset_title">Reset to default?</string>
+    <string name="le_reset_info">Replace the draft with the built-in layout. Text layouts will be converted to JSON.</string>
+    <string name="le_reset">Reset to default</string>
+    <string name="le_drop">Tap a key to insert before it, or Add key to append. Cancel</string>
+    <string name="le_help">Tap a key to edit. Hold and drag it onto a key to insert before it, or onto Add key to append.</string>
+    <string name="le_top">Aligned to the top</string>
+    <string name="le_bottom">Aligned to the bottom</string>
+    <string name="le_add_row">＋ Add row</string>
+    <string name="le_row">Row %1$d</string>
+    <string name="le_add_key">＋ Add key</string>
+    <string name="le_letters">Letters</string>
+    <string name="le_move">Move</string>
+    <string name="le_remove_row">Delete this row and all its keys?</string>
+    <string name="le_compare">Compare languages</string>
+    <string name="le_bad_key">Check the label, code and popup entries in each branch.</string>
+    <string name="le_raw_only">Use View JSON to edit this selector.</string>
+    <string name="le_when">Show only when • %1$s</string>
+    <string name="le_branch">Add condition</string>
+    <string name="le_always">Always use %1$s</string>
+    <string name="le_width">Width</string>
+    <string name="le_percent">%1$d%% of row width</string>
+    <string name="le_style">Style</string>
+    <string name="le_conditions">Show only when</string>
+    <string name="le_any">Any</string>
+    <string name="le_kind">Key kind</string>
+    <string name="le_output">Text to type</string>
+    <string name="le_code">Key code (optional)</string>
+    <string name="le_group">Popup group</string>
+    <string name="le_flags">Label flags</string>
+    <string name="le_text">Text label</string>
+    <string name="le_key">Key</string>
+    <string name="le_label">Label</string>
+    <string name="le_popup">Long-press popup</string>
+    <string name="le_main">Use first popup as main hint</string>
+    <string name="le_hint">Main · hint</string>
+    <string name="le_relevant">Relevant</string>
+    <string-array name="le_widths">
+        <item>Default</item>
+        <item>Fixed</item>
+        <item>Fill</item>
+        <item>Fill with minimum</item>
+    </string-array>
+    <string-array name="le_styles">
+        <item>Default</item>
+        <item>Character</item>
+        <item>Enter / action</item>
+        <item>Function</item>
+        <item>Lock</item>
+        <item>Modifier</item>
+        <item>Navigation</item>
+        <item>System</item>
+        <item>Numeric</item>
+        <item>Placeholder</item>
+        <item>No background</item>
+    </string-array>
+    <string-array name="le_kinds">
+        <item>Text</item>
+        <item>Multi-text</item>
+        <item>Auto-text</item>
+    </string-array>
+    <string-array name="le_groups">
+        <item>No extra popups</item>
+        <item>Default</item>
+        <item>Comma</item>
+        <item>Period</item>
+        <item>Enter</item>
+    </string-array>
+    <string-array name="le_selectors">
+        <item>Field type</item>
+        <item>Keyboard</item>
+        <item>Shift state</item>
+        <item>Case</item>
+        <item>Layout direction</item>
+    </string-array>
+    <string-array name="le_branches">
+        <item>Default</item>
+        <item>Email</item>
+        <item>URL</item>
+        <item>Normal</item>
+        <item>Password</item>
+        <item>Date</item>
+        <item>Time</item>
+        <item>Date and time</item>
+        <item>Letters</item>
+        <item>Symbols</item>
+        <item>Language key on</item>
+        <item>Emoji key on</item>
+        <item>More symbols</item>
+        <item>D-pad</item>
+        <item>D-pad key on</item>
+        <item>Emoji search available</item>
+        <item>Unshifted</item>
+        <item>Shifted</item>
+        <item>Manual shift</item>
+        <item>Automatic shift</item>
+        <item>Caps lock</item>
+        <item>Manual or locked</item>
+        <item>Lowercase</item>
+        <item>Uppercase</item>
+        <item>Left to right</item>
+        <item>Right to left</item>
+    </string-array>
+    <string-array name="le_flags">
+        <item>Align hint to bottom</item>
+        <item>Align icon to bottom</item>
+        <item>Offset label</item>
+        <item>Normal font</item>
+        <item>Monospace font</item>
+        <item>Default font</item>
+        <item>Large letter size</item>
+        <item>Letter size</item>
+        <item>Label size</item>
+        <item>Hint size</item>
+        <item>Shifted letter hint</item>
+        <item>Show hint</item>
+        <item>Scale horizontally</item>
+        <item>Scale vertically</item>
+        <item>Scale both axes</item>
+        <item>Preserve case</item>
+        <item>Activate shifted letter</item>
+        <item>Custom action label</item>
+        <item>Functional text color</item>
+        <item>Keep background aspect ratio</item>
+        <item>Hide hint</item>
+    </string-array>
 </resources>
