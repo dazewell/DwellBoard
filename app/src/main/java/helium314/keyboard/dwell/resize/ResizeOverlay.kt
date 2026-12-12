@@ -29,6 +29,7 @@ import helium314.keyboard.keyboard.MainKeyboardView
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.FoldableUtils
 import helium314.keyboard.latin.utils.prefs
 import kotlin.math.roundToInt
 
@@ -41,6 +42,8 @@ internal class ResizeOverlay(
 ) : FrameLayout(themeContext) {
     var sizeChanged = false
         private set
+
+    private val folded = FoldableUtils.isFolded
 
     private val density = resources.displayMetrics.density
     private val reach = 48 * density
@@ -66,7 +69,7 @@ internal class ResizeOverlay(
         gravity = Gravity.CENTER
         addView(createButton(R.string.dwell_resize_reset) { reset() })
         // posted, because this removes the view that is still handling the click
-        addView(createButton(R.string.dwell_resize_done) { post { if (isAttachedToWindow) KeyboardSwitcher.getInstance().endResizeMode(true) } })
+        addView(createButton(R.string.dwell_resize_done) { post { if (isAttachedToWindow) KeyboardSwitcher.getInstance().endResizeMode() } })
     }
     private val valueLabel = createLabel().apply { isInvisible = true }
 
@@ -197,7 +200,19 @@ internal class ResizeOverlay(
         return true
     }
 
+    /**
+     * Folding changes which preferences are used, but neither reloads settings nor recreates the view.
+     * Going on would store a size that is based on the other fold state, so end the mode instead.
+     */
+    private fun endIfFoldChanged(): Boolean {
+        if (FoldableUtils.isFolded == folded) return false
+        endDrag()
+        post { if (isAttachedToWindow) KeyboardSwitcher.getInstance().endResizeMode() }
+        return true
+    }
+
     private fun startDrag(event: MotionEvent) {
+        if (endIfFoldChanged()) return
         val picked = ResizeMath.pickEdge(event.x, event.y, grips.left, grips.top, grips.right, grips.bottom, reach) ?: return
         val sv = Settings.getValues()
         val value = picked.value
@@ -215,6 +230,7 @@ internal class ResizeOverlay(
     // MOVE events are delivered at most once per frame, so this doesn't pile up when rebuilding the keyboard is slow
     private fun drag(event: MotionEvent) {
         val edge = edge ?: return
+        if (endIfFoldChanged()) return
         val sv = Settings.getValues()
         val value = edge.value
         val default = value.default(sv)
@@ -234,6 +250,7 @@ internal class ResizeOverlay(
     }
 
     private fun reset() {
+        if (endIfFoldChanged()) return
         val sv = Settings.getValues()
         ResizeValue.entries.forEach { it.write(context.prefs(), sv, it.default(sv)) }
         reloadKeyboard(true)

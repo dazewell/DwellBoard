@@ -293,7 +293,7 @@ class KeyboardSwitcher private constructor() {
     }
 
     fun onHideWindow() {
-        endResizeMode(false) // DwellBoard
+        endResizeMode() // DwellBoard
         inputView?.keyboardView?.onHideWindow()
     }
 
@@ -488,11 +488,11 @@ class KeyboardSwitcher private constructor() {
         view.clearKeyboardCache()
     }
 
-    // DwellBoard: #resize-mode - emoji and clipboard views keep sizes from when they were created, so they are rebuilt
-    // after a resize: right [now] by hiding and showing the window, or the next time an input view starts
-    fun endResizeMode(now: Boolean) {
-        if (!helium314.keyboard.dwell.resize.ResizeMode.close() || (emojiPalettes == null && clipboardHistory == null)) return
-        if (now) setThemeNeedsReload() else themeNeedsReload = true
+    // DwellBoard: #resize-mode - emoji and clipboard views keep sizes from when they were created, so they are rebuilt the next
+    // time an input view starts. Not with setThemeNeedsReload: hiding the window finishes the input, which drops the undo history
+    fun endResizeMode() {
+        if (helium314.keyboard.dwell.resize.ResizeMode.close() && (emojiPalettes != null || clipboardHistory != null))
+            themeNeedsReload = true
     }
 
     fun trimMemory() {

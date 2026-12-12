@@ -8,6 +8,7 @@ import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.InputView
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.FoldableUtils
 
 /**
  * Resizing the open keyboard by dragging its edges. All of it runs on the main thread.
@@ -24,7 +25,7 @@ object ResizeMode {
 
     fun toggle() {
         val switcher = KeyboardSwitcher.getInstance()
-        if (isActive) return switcher.endResizeMode(true)
+        if (isActive) return switcher.endResizeMode()
         val keyboardView = switcher.mainKeyboardView ?: return
         val frame = switcher.wrapperView?.parent as? View ?: return
         val root = frame.parent as? InputView ?: return
@@ -35,6 +36,10 @@ object ResizeMode {
         if (!keyboardView.isShown) // only the toolbar is shown
             return switcher.showToast(root.context.getString(R.string.dwell_resize_no_keyboard), true)
 
+        if (FoldableUtils.isFoldable) { // folding doesn't reload settings, so they may still be for the other state
+            val settings = Settings.getInstance()
+            settings.loadSettings(root.context, settings.current.mLocale, settings.current.mInputAttributes)
+        }
         keyboardView.cancelAllOngoingEvents()
         val view = ResizeOverlay(root.context, frame, keyboardView)
         overlay = view

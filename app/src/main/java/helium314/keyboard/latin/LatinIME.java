@@ -798,7 +798,7 @@ public class LatinIME extends InputMethodService implements
 
         // we want to reload the settings before calling updateKeyboardTheme, because updateKeyboardTheme reads SettingsValues.mToolbarMode
         if (isDifferentTextField || !currentSettingsValues.hasSameOrientation(getResources().getConfiguration())) {
-            mKeyboardSwitcher.endResizeMode(false); // DwellBoard: #resize-mode - would block typing in the new field; updateKeyboardTheme below does the rebuild
+            mKeyboardSwitcher.endResizeMode(); // DwellBoard: #resize-mode - would block typing in the new field; updateKeyboardTheme below does the rebuild
             loadSettings();
             if (hasSuggestionStripView())
                 mSuggestionStripView.updateVoiceKey();

@@ -24,7 +24,7 @@ internal enum class ResizeValue(
     BOTTOM_PADDING(Settings.PREF_BOTTOM_PADDING_SCALE_PREFIX, false, 0f..5f, R.string.prefs_bottom_padding_scale),
     SIDE_PADDING(Settings.PREF_SIDE_PADDING_SCALE_PREFIX, true, 0f..3f, R.string.prefs_side_padding_scale);
 
-    // looked up on every use: folding the device changes the variant without recreating anything
+    // ResizeOverlay ends when the device is folded or unfolded, so this and sv are for the same variant
     private fun index(sv: SettingsValues): Int {
         val landscape = sv.mDisplayOrientation == Configuration.ORIENTATION_LANDSCAPE
         return if (dependsOnSplit) findIndexOfDefaultSetting(landscape, sv.mIsSplitKeyboardEnabled, FoldableUtils.isFolded)
