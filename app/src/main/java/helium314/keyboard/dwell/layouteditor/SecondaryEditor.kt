@@ -56,7 +56,6 @@ internal fun SecondaryEditor(
         text.isLayoutJson() && LayoutUtilsCustom.checkLayout(text, ctx, editorJson = true)
     }.getOrDefault(false)
 
-    LaunchedEffect(type) { Log.i("DWELL_SMOKE_secondary-editor", "editor type=$type") }
     Dialog(::close, DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.imePadding()) {
