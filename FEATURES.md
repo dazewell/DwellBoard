@@ -74,6 +74,10 @@ Sets how many rows of recent emojis the emoji keyboard keeps, 1 to 20, and how m
 
 Adds empty space above the space bar row on the letter and symbol keyboards, up to one row's height where the keys are wide enough for taps in it to still register; the rows above shrink so the keyboard stays the same height. Setting: Appearance → "Gap above space bar row", per orientation, 0% by default.
 
+### Resize on the keyboard <!-- #resize-mode -->
+
+Drag the edges of the open keyboard to size it and see the result right away: the top sets height, the bottom sets bottom padding, either side sets side padding. Reset goes back to the defaults, Done closes. These are the same values as the Appearance scale settings, kept per orientation. Toolbar key "Resize keyboard", off by default; floating mode has its own handle.
+
 ### Pill keyboard style <!-- #pill-style -->
 
 A Gboard-like style: flat keys with no bottom edge, roomier gaps in portrait, pill-shaped ?123 and action keys, and the globe key coloured like a letter. Looks best with key borders on; the key gap setting still applies. Setting: Appearance → Style → "Pill"; Material stays the default.
