@@ -92,7 +92,7 @@ private fun KeyTree(key: JsonObject, change: (JsonObject) -> Unit) {
     val present = fields.filter { key[it] is JsonObject }
     var selected by rememberSaveable(key.kind) { mutableStateOf(present.firstOrNull().orEmpty()) }
     val branch = selected.takeIf { it in present } ?: present.firstOrNull()
-    Text(stringResource(R.string.le_when, selectorTitle(key.kind)), style = MaterialTheme.typography.titleMedium)
+    HelpHeading(stringResource(R.string.le_when, selectorTitle(key.kind)), selectorHelp(key.kind))
     Column(Modifier.fillMaxWidth().padding(start = 12.dp)
         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -105,7 +105,8 @@ private fun KeyTree(key: JsonObject, change: (JsonObject) -> Unit) {
             }
         }
         val available = fields - present.toSet()
-        if (available.isNotEmpty()) Choice(stringResource(R.string.le_branch), "＋", available.map { branchName(it) }) {
+        if (available.isNotEmpty()) Choice(stringResource(R.string.le_branch), "＋", available.map { branchName(it) },
+            R.string.le_help_conditions) {
             selected = available[it]
             change(key.patch(selected, keyOf("")))
         }
@@ -125,7 +126,7 @@ private fun KeyFields(key: JsonObject, change: (JsonObject) -> Unit) {
     val width = key.value("width").toFloatOrNull()?.takeIf { it.isFinite() } ?: 0f
     val modes = stringArrayResource(R.array.le_widths)
     val mode = when { width == 0f -> 0; width > 0 -> 1; width == -1f -> 2; else -> 3 }
-    Choice(stringResource(R.string.le_width), modes[mode], modes.toList()) {
+    Choice(stringResource(R.string.le_width), modes[mode], modes.toList(), R.string.le_help_width) {
         if (it != mode) change(key.patch("width", listOf(null, JsonPrimitive(0.12f), JsonPrimitive(-1), JsonPrimitive(-0.12f))[it]))
     }
     if (mode == 1 || mode == 3) {
@@ -138,13 +139,13 @@ private fun KeyFields(key: JsonObject, change: (JsonObject) -> Unit) {
     val styles = listOf("") + KeyType.entries.map { it.toString() }
     val labels = stringArrayResource(R.array.le_styles)
     Choice(stringResource(R.string.le_style), labels.getOrNull(styles.indexOf(key.value("type"))) ?: key.value("type"),
-        labels.toList()) { change(key.patch("type", styles[it].takeIf(String::isNotEmpty)?.let(::JsonPrimitive))) }
+        labels.toList(), R.string.le_help_style) { change(key.patch("type", styles[it].takeIf(String::isNotEmpty)?.let(::JsonPrimitive))) }
     Popups(key, advanced, change)
     HorizontalDivider()
-    Text(stringResource(R.string.le_conditions), style = MaterialTheme.typography.titleMedium)
+    HelpHeading(stringResource(R.string.le_conditions), R.string.le_help_conditions)
     selectors.entries.take(if (advanced) 5 else 2).forEach { (kind, fields) ->
         val choices = if (advanced) fields else fields.take(if (kind == "variation_selector") 3 else 4)
-        Choice(selectorTitle(kind), stringResource(R.string.le_any), choices.map { branchName(it) }) { index ->
+        Choice(selectorTitle(kind), stringResource(R.string.le_any), choices.map { branchName(it) }, selectorHelp(kind)) { index ->
             change(buildJsonObject {
                 put("$", kind)
                 if (fields.size == 2) fields.forEach { put(it, key) } else put(choices[index], key)
@@ -161,7 +162,7 @@ private fun KeyFields(key: JsonObject, change: (JsonObject) -> Unit) {
 private fun Advanced(key: JsonObject, change: (JsonObject) -> Unit) {
     val kinds = listOf("text_key", "multi_text_key", "auto_text_key")
     val names = stringArrayResource(R.array.le_kinds)
-    Choice(stringResource(R.string.le_kind), names[kinds.indexOf(key.kind).coerceAtLeast(0)], names.toList()) {
+    Choice(stringResource(R.string.le_kind), names[kinds.indexOf(key.kind).coerceAtLeast(0)], names.toList(), R.string.le_help_kind) {
         val next = key.patch("$", JsonPrimitive(kinds[it]))
         change(if (it == 1) next.patch("code", null) else next.patch("codePoints", null))
     }
@@ -181,7 +182,8 @@ private fun Advanced(key: JsonObject, change: (JsonObject) -> Unit) {
                 }
             }
             change(key.patch("codePoints", points))
-        }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.le_output)) })
+        }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.le_output)) },
+            trailingIcon = { HelpButton(stringResource(R.string.le_output), stringResource(R.string.le_help_kind)) })
     } else {
         OutlinedTextField(key.value("code"), { value ->
             val number = value.toIntOrNull()
@@ -193,23 +195,28 @@ private fun Advanced(key: JsonObject, change: (JsonObject) -> Unit) {
                 }))
             }
         }, Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            label = { Text(stringResource(R.string.le_code)) })
+            label = { Text(stringResource(R.string.le_code)) },
+            trailingIcon = { HelpButton(stringResource(R.string.le_code), stringResource(R.string.le_help_code)) })
     }
     val groups = stringArrayResource(R.array.le_groups)
     Choice(stringResource(R.string.le_group), groups.getOrNull((key.value("groupId").toIntOrNull() ?: 0) + 1)
-        ?: key.value("groupId"), groups.toList()) { change(key.patch("groupId", JsonPrimitive(it - 1))) }
-    Text(stringResource(R.string.le_flags), style = MaterialTheme.typography.titleMedium)
+        ?: key.value("groupId"), groups.toList(), R.string.le_help_group) { change(key.patch("groupId", JsonPrimitive(it - 1))) }
+    HelpHeading(stringResource(R.string.le_flags), R.string.le_help_flags)
+    val explanations = stringArrayResource(R.array.le_flag_help)
     val flags = key.value("labelFlags").toIntOrNull() ?: 0
     stringArrayResource(R.array.le_flags).forEachIndexed { i, title ->
         val bit = flagBits[i]
         val mask = when (bit) { in 0x10..0x30 -> 0x30; in 0x40..0x140 -> 0x1c0; else -> bit }
         val checked = flags and mask == bit
-        Row(Modifier.fillMaxWidth().toggleable(checked) {
-            val updated = (flags and mask.inv()) or (if (it) bit else 0)
-            change(key.patch("labelFlags", JsonPrimitive(updated)))
-        }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked, null)
-            Text(title, Modifier.padding(start = 10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).toggleable(checked) {
+                val updated = (flags and mask.inv()) or (if (it) bit else 0)
+                change(key.patch("labelFlags", JsonPrimitive(updated)))
+            }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked, null)
+                Text(title, Modifier.padding(start = 10.dp))
+            }
+            HelpButton(title, explanations[i])
         }
     }
 }
@@ -223,7 +230,7 @@ private fun Picker(key: JsonObject, change: (JsonObject) -> Unit) {
     val label = key.value("label")
     val custom = stringResource(R.string.le_text)
     var typing by rememberSaveable { mutableStateOf(label !in namedKeys) }
-    Choice(stringResource(R.string.le_key), if (typing) custom else label, listOf(custom) + namedKeys) {
+    Choice(stringResource(R.string.le_key), if (typing) custom else label, listOf(custom) + namedKeys, R.string.le_help_key) {
         typing = it == 0
         if (!typing) change(key.patch("label", JsonPrimitive(namedKeys[it - 1])))
     }
@@ -232,20 +239,26 @@ private fun Picker(key: JsonObject, change: (JsonObject) -> Unit) {
 }
 
 @Composable
-private fun Choice(title: String, value: String, choices: List<String>, select: (Int) -> Unit) {
+private fun Choice(title: String, value: String, choices: List<String>, help: Int, select: (Int) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    Box {
-        OutlinedCard(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                Text(value + "  ▾", color = MaterialTheme.colorScheme.primary, maxLines = 1)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) {
+            OutlinedCard(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(value, color = MaterialTheme.colorScheme.primary)
+                    }
+                    Text("▾")
+                }
+            }
+            DropdownMenu(expanded, { expanded = false }, Modifier.heightIn(max = 340.dp)) {
+                choices.forEachIndexed { i, label ->
+                    DropdownMenuItem(text = { Text(label) }, onClick = { expanded = false; select(i) })
+                }
             }
         }
-        DropdownMenu(expanded, { expanded = false }, Modifier.heightIn(max = 340.dp)) {
-            choices.forEachIndexed { i, label ->
-                DropdownMenuItem(text = { Text(label) }, onClick = { expanded = false; select(i) })
-            }
-        }
+        HelpButton(title, stringResource(help))
     }
 }
 
@@ -274,6 +287,7 @@ private fun Popups(key: JsonObject, advanced: Boolean, change: (JsonObject) -> U
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.le_popup), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        HelpButton(stringResource(R.string.le_popup), stringResource(R.string.le_help_popup))
         TextButton(enabled = entries.size < 20, onClick = {
             editing = entries.size
             save(entries + keyOf(""), entries.isEmpty() || hasMain)

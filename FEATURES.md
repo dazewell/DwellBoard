@@ -80,7 +80,7 @@ A Gboard-like style: flat keys with no bottom edge, roomier gaps in portrait, pi
 
 ### Visual layout editor <!-- #secondary-editor -->
 
-Tap the pencil in Secondary layouts to preview a layout, drag keys between rows or tap one to change its width, popups and when it appears. Functional keys preview two enabled languages side by side. “View JSON” opens the same draft as text.
+Tap the pencil in Secondary layouts to preview a layout, drag keys between rows or tap one to change its width, popups and when it appears. Functional keys preview two enabled languages side by side. Tap ⓘ beside a setting to see what its options do. “View JSON” opens the same draft as text.
 
 ### Fill keys with a minimum width <!-- #fill-min-width -->
 

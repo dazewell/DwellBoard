@@ -255,8 +255,8 @@
     <string name="le_key">Key</string>
     <string name="le_label">Label</string>
     <string name="le_popup">Long-press popup</string>
-    <string name="le_main">Use first popup as main hint</string>
-    <string name="le_hint">Main · hint</string>
+    <string name="le_main">Use first popup as Main</string>
+    <string name="le_hint">Main</string>
     <string name="le_relevant">Relevant</string>
     <string-array name="le_widths">
         <item>Default</item>
@@ -346,5 +346,45 @@
         <item>Functional text color</item>
         <item>Keep background aspect ratio</item>
         <item>Hide hint</item>
+    </string-array>
+    <string name="le_about">About %1$s</string>
+    <string name="le_help_rows">Preview\nThe preview shows how the keyboard fits your keys. Rows below it also include keys hidden by conditions.\n\nMove a key\nHold and drag, or open an unchanged key and tap Move. Tap a destination key to insert before it, or Add key to move to the end.\n\nSave\nFill or remove empty rows. Use up to 8 rows and 20 keys per row. View JSON edits the same draft.</string>
+    <string name="le_help_functional">Compare languages\nTap a language to enlarge its preview. The same functional keys can leave different amounts of room for letters.\n\nTop and bottom\nTop rows line up from the first row down. Bottom rows line up from the last row up. If they meet, top keys sit farther out.\n\nLetters\nThis fixed marker leaves room for the base row. Keys before it go on the left and keys after it on the right. A row containing only this marker separates the top and bottom groups.\n\nBottom row\nA final row without the marker becomes its own row. If the base layout ends in two keys, they replace the comma and period positions.</string>
+    <string name="le_help_key">Text label\nType a character or short text. A reserved name like space still acts as a named key. To type that word, choose a different label and put the word in Multi-text output.\n\nNamed keys\nshift changes case, delete erases, space inserts a space and action follows the field, such as Search or Send. comma and period adapt to the language. com uses its first domain suffix.\n\nSwitches\nsymbol_alpha toggles letters and symbols. alpha opens letters and symbol opens symbols. language_switch changes languages. emoji, numpad and dpad open their panels.\n\nSpecial labels\nzwnj inserts a zero-width non-joiner. $$$ uses the local currency. $$$1 to $$$5 select alternatives. Toolbar names such as paste use the configured toolbar action. full_left and full_right move to the ends of the line. page_start and page_end move to the ends of the page.</string>
+    <string name="le_help_width" formatted="false">Default\nUses the usual key width. Space on keyboards with functional keys and Numeric on number layouts use Fill.\n\nFixed\nRequests a percentage of the whole row. Use 15% for a wider Shift key.\n\nFill\nStarts at the standard key width. All fill keys share any space left over equally.\n\nFill with minimum\nSets your own starting width. Try 12% for Shift and Delete so they grow on shorter rows.\n\nCrowded rows\nThe keyboard tries shrinking base keys first. If they would shrink by 18% or more, the whole row scales down, including fixed widths and minimums.</string>
+    <string name="le_help_style">Default\nChooses a background from the key and keyboard. Changing style alone does not assign an action.\n\nCharacter and Numeric\nBoth use the normal background. On number layouts, Numeric also fills available space by default and can supply number sizing.\n\nEnter / action\nUses the action button background.\n\nFunction, Modifier and System\nUse the functional background and text color. Lock uses the sticky off background.\n\nNavigation\nUses the space bar background.\n\nPlaceholder\nReserves space without a tap action. In functional rows, a default-width placeholder with no code marks where the base keys go.\n\nNo background\nHides the background but keeps the key active.</string>
+    <string name="le_help_popup">Order\nTap an entry to edit it. Hold and drag to reorder. Main comes first, followed by Relevant entries. With Main off, the first relevant entry leads.\n\nWhich hint appears?\nThe first available layout popup can supply the hint. A higher-priority hint source, such as the number row, can take its place. Hide hint suppresses it without removing the popups.\n\nOther popups\nThe keyboard can add language and built-in choices. Use Popup group in Advanced to change the built-in set.</string>
+    <string name="le_help_conditions">One key, several versions\nChoose a condition to show this key only when it matches. Add condition creates another version at the same level. Default is the fallback where available.\n\nCombine conditions\nChoose a second condition inside a version to require both. For example, put Letters inside Language key on to show the globe only on letters when enabled.\n\nRemove a condition\nAlways use keeps the selected version and drops the other versions at that level. Undo can restore them after Done.</string>
+    <string name="le_help_field">Field type\nThe app tells the keyboard what kind of input it wants. Password takes priority. Email, URL, Date, Time and Date and time each select their own version.\n\nNormal and Default\nNormal covers other fields. Default fills in when the matching version is missing. Without either a match or a fallback, the key disappears.</string>
+    <string name="le_help_keyboard">First match wins\nThe keyboard checks Emoji key on, Language key on and D-pad key on first, in that order. These refer to enabled features, even when another panel is open.\n\nCurrent panel\nNext it checks Symbols, More symbols, D-pad or Letters. Letters includes shifted layouts. Emoji search available comes next, then Default.\n\nExample\nTo show a key only on Symbols when the D-pad key is enabled, nest Symbols inside D-pad key on. Two separate versions would act as alternatives.</string>
+    <string name="le_help_shift">Unshifted\nMatches unshifted letters and the first symbols page.\n\nManual shift and Caps lock\nEach tries its own version first, then Manual or locked, then Shifted.\n\nAutomatic shift\nTries Automatic shift, then Shifted.\n\nDefault\nUsed when those choices are missing and on other panels, including More symbols. Without a matching version the key disappears.</string>
+    <string name="le_help_case">Uppercase\nUsed on shifted letter layouts, including automatic shift and caps lock.\n\nLowercase\nUsed everywhere else, including symbols. Both versions are required. They start as copies so you can change either one.</string>
+    <string name="le_help_direction">Left to right and Right to left\nThe active keyboard language chooses the version, independently of the text in the field. Both versions are required and start as copies.</string>
+    <string name="le_help_kind">Text\nUses the label or key code. A one-character label normally types that character.\n\nMulti-text\nKeep a short label on the key and enter a separate string in Text to type. For example, a key marked “sig” can type your full signature.\n\nAuto-text\nBehaves like Text here. The keyboard already handles case changes. Use Preserve case to prevent automatic capitalization.</string>
+    <string name="le_help_code">Leave blank or use 0\nThe keyboard derives the action from the label.\n\nPositive number\nEnter a decimal Unicode code point. For example, 64 types @ even if the label says “at”.\n\nNegative number\nOnly supported internal key codes work. Use the named key picker when possible. A code overrides the action inferred from a label. Switching to Multi-text replaces the code with text.</string>
+    <string name="le_help_group">Default\nAdds the usual choices for the key, such as punctuation for period.\n\nNo extra popups\nSkips automatic choices based on the key name. Your own entries and other enabled popup sources can still appear.\n\nComma, Period and Enter\nBorrow the long-press choices of that key. In a functional bottom row, Comma and Period also mark positions that a layout can replace.</string>
+    <string name="le_help_flags">These boxes show what the layout requests. The keyboard can add flags for named keys, styles and themes. Numeric keys can receive defaults when no flags are set.\n\nShared settings\nOnly one font and one text size can be selected at a time. Scale both axes combines the horizontal and vertical flags.</string>
+    <string-array name="le_flag_help">
+        <item>Lines up a side hint with the baseline of the main label. Use with Show hint.</item>
+        <item>Moves the key icon toward the bottom edge. Text stays in place.</item>
+        <item>Offsets the main label to leave space for a hint, as on phone keys. Only applies when hints are shown.</item>
+        <item>Uses the system default typeface instead of the keyboard font. Replaces any other font selection.</item>
+        <item>Uses a font with equal character widths. Replaces any other font selection.</item>
+        <item>Uses the keyboard’s configured typeface. Replaces any other font selection.</item>
+        <item>Uses the large letter size, often used for digits. Replaces any other size selection.</item>
+        <item>Uses the regular letter size even for longer labels. Replaces any other size selection.</item>
+        <item>Uses the size for multi-character labels even on a single letter. Replaces any other size selection.</item>
+        <item>Sizes the main text like a hint. Replaces any other size selection.</item>
+        <item>Treats an available hint as a shifted character in the upper corner. This does not create a hint.</item>
+        <item>Uses the side hint layout seen on phone keys. Requires existing hint text and enabled hints.</item>
+        <item>Squeezes a wide label horizontally to fit the key. Add vertical scaling to keep its proportions.</item>
+        <item>Only takes effect with Scale horizontally. Together they shrink text proportionally.</item>
+        <item>Turns on both scaling flags. If the label is too wide, the keyboard reduces the font size to fit.</item>
+        <item>Prevents automatic uppercasing of the label and output when the keyboard is shifted.</item>
+        <item>Disables long press. With Shifted letter hint and a single-character label, the first hint character can become the inferred key code.</item>
+        <item>Uses the action label supplied by the app. The key may look blank if the app provides none.</item>
+        <item>Uses the theme’s functional key text color. Functional backgrounds already add this flag.</item>
+        <item>Constrains horizontal text fitting to the smaller background dimension. Use with Scale horizontally.</item>
+        <item>Removes the hint text and icon. Long-press choices remain available.</item>
     </string-array>
 </resources>

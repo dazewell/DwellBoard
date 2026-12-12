@@ -176,7 +176,11 @@ private fun RowEditor(rows: Rows, functional: Boolean, update: (Rows) -> Unit) {
     }
     if (moving != null) {
         TextButton(onClick = { moving = null }) { Text(stringResource(R.string.le_drop)) }
-    } else Text(stringResource(R.string.le_help), style = MaterialTheme.typography.bodyMedium)
+    } else Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.le_help), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        HelpButton(stringResource(R.string.le_visual), stringResource(
+            if (functional) R.string.le_help_functional else R.string.le_help_rows))
+    }
     if (functional) {
         Text(stringResource(R.string.le_top), style = MaterialTheme.typography.titleMedium)
         TextButton(enabled = rows.size < (if (divider < 0) 7 else 8), onClick = { insert(0, true) }) {

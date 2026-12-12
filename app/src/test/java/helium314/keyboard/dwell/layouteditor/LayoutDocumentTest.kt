@@ -4,6 +4,7 @@ package helium314.keyboard.dwell.layouteditor
 import helium314.keyboard.ShadowInputMethodManager2
 import helium314.keyboard.ShadowProximityInfo
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.LayoutType.Companion.folder
@@ -65,6 +66,17 @@ class LayoutDocumentTest {
         assertFalse(validDraft(ctx, LayoutType.SYMBOLS, symbols.replace("symbols", "alphabet")))
         assertTrue(validDraft(ctx, LayoutType.FUNCTIONAL, symbols))
         assertFalse(validDraft(ctx, LayoutType.FUNCTIONAL, "[[]]"))
+    }
+
+    @Test fun helpCoversEverySelectorAndFlag() {
+        val labels = ctx.resources.getStringArray(R.array.le_flags)
+        val help = ctx.resources.getStringArray(R.array.le_flag_help)
+        assertEquals(labels.size, help.size)
+        assertTrue(help.all { it.isNotBlank() })
+        selectors.keys.forEach {
+            assertNotEquals(R.string.le_help_conditions, selectorHelp(it))
+            assertTrue(ctx.getString(selectorHelp(it)).isNotBlank())
+        }
     }
 
     @Test fun moveRespectsGapsAndSeparators() {
