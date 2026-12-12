@@ -31,6 +31,10 @@ object ResizeMode {
         val keyboardView = switcher.mainKeyboardView ?: return
         val frame = switcher.wrapperView?.parent as? View ?: return
         val root = frame.parent as? InputView ?: return
+        if (FoldableUtils.isFoldable) { // folding reloads neither settings nor keyboard, so they may still be for the other state
+            val settings = Settings.getInstance()
+            settings.loadSettings(root.context, settings.current.mLocale, settings.current.mInputAttributes)
+        }
         if (Settings.getValues().mIsFloatingKeyboard) // ignores these settings
             return switcher.showToast(root.context.getString(R.string.dwell_resize_floating), true)
         if (switcher.isShowingEmojiPalettes || switcher.isShowingClipboardHistory)
@@ -38,11 +42,7 @@ object ResizeMode {
         if (!keyboardView.isShown) // only the toolbar is shown
             return switcher.showToast(root.context.getString(R.string.dwell_resize_no_keyboard), true)
 
-        if (FoldableUtils.isFoldable) { // folding reloads neither settings nor keyboard, so they may still be for the other state
-            val settings = Settings.getInstance()
-            settings.loadSettings(root.context, settings.current.mLocale, settings.current.mInputAttributes)
-            reloadKeyboard(true)
-        }
+        if (FoldableUtils.isFoldable) reloadKeyboard(true)
         keyboardView.cancelAllOngoingEvents()
         val view = ResizeOverlay(root.context, frame, keyboardView)
         overlay = view
