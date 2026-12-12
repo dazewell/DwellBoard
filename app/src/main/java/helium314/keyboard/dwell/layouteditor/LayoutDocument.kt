@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.dwell.layouteditor
 
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyLabel.convertFlorisLabel
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.SimplePopups
 import helium314.keyboard.keyboard.internal.keyboard_parser.LayoutParser
 import helium314.keyboard.keyboard.internal.KeyboardParams
@@ -48,12 +49,17 @@ internal fun Rows.render() = joinToString(",\n", "[\n", "\n]") {
     it.joinToString(",\n    ", "  [\n    ", "\n  ]")
 }
 
+// Simple rows skip compute(). Escape JSON-only aliases until KeySpecParser reads the label.
+private fun simpleKey(label: String) = keyOf(
+    if (label.convertFlorisLabel() != label || label.startsWith("!string/")) "\\$label" else label
+)
+
 internal fun convertSimple(text: String): Rows = LayoutParser.parseSimpleString(text).map { row ->
     row.map { key ->
         val extras = (key.popup as? SimplePopups)?.popupKeys.orEmpty()
-        if (extras.isEmpty()) keyOf(key.label)
-        else keyOf(key.label).patch("popup", buildJsonObject {
-            put("relevant", JsonArray(extras.map(::keyOf)))
+        if (extras.isEmpty()) simpleKey(key.label)
+        else simpleKey(key.label).patch("popup", buildJsonObject {
+            put("relevant", JsonArray(extras.map(::simpleKey)))
         })
     }
 }

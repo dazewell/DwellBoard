@@ -90,6 +90,14 @@ class LayoutDocumentTest {
         assertTrue(across.last().isEmpty())
     }
 
+    @Test fun conversionKeepsLiteralAliasesAndNamedKeys() {
+        val text = convertSimple("enter enter\ndelete").render()
+        val keys = previewRows(ctx, LayoutType.NUMBER, text, english).first().filterNot { it.isSpacer }
+        assertEquals("enter", keys.first().mLabel)
+        assertEquals("enter", keys.first().mPopupKeys!!.first().mLabel)
+        assertEquals("delete_key", keys.last().mIconName)
+    }
+
     @Test fun textConversionPreservesPopupOrder() {
         val rows = convertSimple("a ä á\nb\n\nc")
         assertEquals(2, rows.size)
