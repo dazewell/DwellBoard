@@ -72,19 +72,35 @@ internal fun LayoutPreview(type: LayoutType, text: String) {
     }
     var focused by remember { mutableStateOf<RichInputMethodSubtype?>(null) }
     val visible = focused?.let { listOf(it) } ?: languages
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        // Share the tallest label's height so wrapped language names keep both grids aligned.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            visible.forEach { language ->
+                if (languages.size > 1) {
+                    TextButton(modifier = Modifier.weight(1f),
+                        onClick = { focused = if (focused == null) language else null }) {
+                        Text(if (focused == null) language.locale.displayName + "  ⤢"
+                            else stringResource(R.string.le_compare),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    }
+                } else Text(language.locale.displayName, style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary)
+            }
+        }
+        PreviewGrids(type, text, visible)
+    }
+}
+
+@Composable
+private fun PreviewGrids(type: LayoutType, text: String, visible: List<RichInputMethodSubtype>) {
+    val ctx = LocalContext.current
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         visible.forEach { language ->
             val rows = remember(text, language) {
                 runCatching { previewRows(ctx, type, text, language) }.getOrNull()
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                if (languages.size > 1) {
-                    TextButton(onClick = { focused = if (focused == null) language else null }) {
-                        Text(if (focused == null) language.locale.displayName + "  ⤢"
-                            else stringResource(R.string.le_compare))
-                    }
-                } else Text(language.locale.displayName, style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary)
                 if (rows.isNullOrEmpty()) Text(stringResource(R.string.le_preview_error))
                 else rows.forEach { row ->
                     Row(Modifier.fillMaxWidth().height(if (visible.size == 1) 36.dp else 26.dp)) {
