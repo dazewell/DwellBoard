@@ -75,6 +75,7 @@ internal class ResizeOverlay(
     private var startX = 0f
     private var startY = 0f
     private var startKey = ""
+    private var paused = false
     private var startScale = 0f
     private var basePx = 0f
 
@@ -197,7 +198,9 @@ internal class ResizeOverlay(
             }
             MotionEvent.ACTION_MOVE -> drag(event)
             // raw coordinates belong to the first pointer, which may change once there is a second one
-            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP -> endDrag()
+            // not endDrag, because this may be the start of a system gesture with several fingers, i.e. cancel may follow
+            MotionEvent.ACTION_POINTER_DOWN -> paused = true
+            MotionEvent.ACTION_UP -> endDrag()
             MotionEvent.ACTION_CANCEL -> cancelDrag()
         }
         return true
@@ -222,6 +225,7 @@ internal class ResizeOverlay(
         basePx = value.basePx(context, sv)
         if (basePx <= 0f) return // the theme has no such padding to scale
         edge = picked
+        paused = false
         startX = event.rawX
         startY = event.rawY
         startScale = value.current(sv).coerceIn(value.range)
@@ -234,7 +238,7 @@ internal class ResizeOverlay(
     // MOVE events are delivered at most once per frame, so this doesn't pile up when rebuilding the keyboard is slow
     private fun drag(event: MotionEvent) {
         val edge = edge ?: return
-        if (endIfFoldChanged()) return
+        if (paused || endIfFoldChanged()) return
         val sv = Settings.getValues()
         val value = edge.value
         val default = value.default(sv)

@@ -42,7 +42,7 @@ object ResizeMode {
         if (!keyboardView.isShown) // only the toolbar is shown
             return switcher.showToast(root.context.getString(R.string.dwell_resize_no_keyboard), true)
 
-        if (FoldableUtils.isFoldable) reloadKeyboard(true)
+        if (FoldableUtils.isFoldable) onSizeChanged(true) // not necessarily, but then it only costs a rebuild
         keyboardView.cancelAllOngoingEvents()
         val view = ResizeOverlay(root.context, frame, keyboardView)
         overlay = view
