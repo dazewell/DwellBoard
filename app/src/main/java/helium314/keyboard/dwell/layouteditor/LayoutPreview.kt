@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.dwell.layouteditor
+
+import android.content.Context
+import android.view.inputmethod.EditorInfo
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.graphics.drawable.toBitmap
+import helium314.keyboard.keyboard.*
+import helium314.keyboard.keyboard.internal.keyboard_parser.KeyboardParser
+import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos
+import helium314.keyboard.keyboard.internal.KeyboardIconsSet
+import helium314.keyboard.keyboard.internal.KeyboardParams
+import helium314.keyboard.latin.R
+import helium314.keyboard.latin.RichInputMethodSubtype
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.LayoutType
+import helium314.keyboard.latin.utils.ResourceUtils
+import helium314.keyboard.latin.utils.SubtypeSettings
+
+internal fun previewRows(ctx: Context, type: LayoutType, text: String, language: RichInputMethodSubtype): List<List<Key.KeyParams>> {
+    val element = when (type) {
+        LayoutType.MORE_SYMBOLS -> KeyboardElement.SYMBOLS_SHIFTED
+        LayoutType.EMOJI_BOTTOM -> KeyboardElement.EMOJI_BOTTOM_ROW
+        LayoutType.CLIPBOARD_BOTTOM -> KeyboardElement.CLIPBOARD_BOTTOM_ROW
+        LayoutType.NUMPAD_LANDSCAPE -> KeyboardElement.NUMPAD
+        LayoutType.FUNCTIONAL, LayoutType.NUMBER_ROW -> KeyboardElement.ALPHABET
+        else -> KeyboardElement.valueOf(type.name)
+    }
+    val settings = Settings.getValues()
+    val info = EditorInfo()
+    val id = KeyboardId(element, KeyboardLayoutSet.Params().apply {
+        editorInfo = info
+        subtype = language
+        keyboardWidth = ResourceUtils.getKeyboardWidth(ctx, settings)
+        keyboardHeight = ResourceUtils.getKeyboardHeight(ctx.resources, settings)
+        settingsValues = settings
+        mode = when (element) {
+            KeyboardElement.NUMBER -> KeyboardMode.NUMBER
+            KeyboardElement.PHONE, KeyboardElement.PHONE_SYMBOLS -> KeyboardMode.PHONE
+            else -> KeyboardMode.TEXT
+        }
+    })
+    val params = KeyboardParams().apply {
+        mId = if (type == LayoutType.NUMBER_ROW) id.copy(numberRowEnabled = true).also { it.editorInfo = info } else id
+        mAllowRedundantPopupKeys = !settings.mRemoveRedundantPopups
+        LocaleKeyboardInfos.addLocaleKeyTextsToParams(ctx, this, settings.mShowMorePopupKeys)
+        mPopupKeyOrder.addAll(settings.mPopupKeyOrder)
+        mPopupKeyHintOrder.addAll(settings.mPopupKeyHintOrder.filter { it in settings.mPopupKeyOrder })
+    }
+    return KeyboardParser(params, ctx, LayoutDraft(type, text)).parseLayout()
+}
+
+@Composable
+internal fun LayoutPreview(type: LayoutType, text: String) {
+    val ctx = LocalContext.current
+    val languages = remember {
+        if (Settings.getValues() == null) Settings.getInstance().loadSettings(ctx)
+        KeyboardIconsSet.instance.loadIcons(ctx)
+        val enabled = SubtypeSettings.getEnabledSubtypes(true).map { RichInputMethodSubtype.get(it) }
+        enabled.distinctBy { it.locale.language }.take(if (type == LayoutType.FUNCTIONAL) 2 else 1)
+            .ifEmpty { listOf(RichInputMethodSubtype.get(null)) }
+    }
+    var focused by remember { mutableStateOf<RichInputMethodSubtype?>(null) }
+    val visible = focused?.let { listOf(it) } ?: languages
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        visible.forEach { language ->
+            val rows = remember(text, language) {
+                runCatching { previewRows(ctx, type, text, language) }.getOrNull()
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                if (languages.size > 1) {
+                    TextButton(onClick = { focused = if (focused == null) language else null }) {
+                        Text(if (focused == null) language.locale.displayName + "  ⤢"
+                            else stringResource(R.string.le_compare))
+                    }
+                } else Text(language.locale.displayName, style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary)
+                if (rows.isNullOrEmpty()) Text(stringResource(R.string.le_preview_error))
+                else rows.forEach { row ->
+                    Row(Modifier.fillMaxWidth().height(if (visible.size == 1) 36.dp else 26.dp)) {
+                        row.forEach { key ->
+                            val width = key.mWidth.takeIf { it.isFinite() && it > 0f } ?: return@forEach
+                            val cell = Modifier.weight(width).fillMaxHeight().padding(horizontal = 0.5.dp)
+                            if (key.isSpacer) Spacer(cell)
+                            else Box(cell.background(
+                                when (key.mBackgroundType) {
+                                    Key.BACKGROUND_TYPE_ACTION -> MaterialTheme.colorScheme.primaryContainer
+                                    Key.BACKGROUND_TYPE_NORMAL -> MaterialTheme.colorScheme.surface
+                                    else -> MaterialTheme.colorScheme.secondaryContainer
+                                }, MaterialTheme.shapes.extraSmall
+                            ), contentAlignment = Alignment.Center) {
+                                val icon = remember(key.mIconName) {
+                                    KeyboardIconsSet.instance.getNewDrawable(key.mIconName, ctx)
+                                        ?.toBitmap(48, 48)?.asImageBitmap()
+                                }
+                                if (icon != null) Icon(icon, key.mIconName, Modifier.size(16.dp))
+                                else Text(key.mLabel ?: key.mIconName.orEmpty(), maxLines = 1,
+                                    fontSize = if (visible.size == 1) 14.sp else 10.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -78,6 +78,10 @@ Adds empty space above the space bar row on the letter and symbol keyboards, up 
 
 A Gboard-like style: flat keys with no bottom edge, roomier gaps in portrait, pill-shaped ?123 and action keys, and the globe key coloured like a letter. Looks best with key borders on; the key gap setting still applies. Setting: Appearance → Style → "Pill"; Material stays the default.
 
+### Visual layout editor <!-- #secondary-editor -->
+
+Tap the pencil in Secondary layouts to preview a layout, drag keys between rows or tap one to change its width, popups and when it appears. Functional keys preview two enabled languages side by side. “View JSON” opens the same draft as text.
+
 ### Fill keys with a minimum width <!-- #fill-min-width -->
 
 In a custom layout, a key width between 0 and -1, like `-0.12`, makes the key fill the row's leftover space but never narrower than 0.12. Gives shift and delete Gboard's sizing: wide on short rows like English, while long rows like Russian squeeze the letters instead. Width -1 works as before.
