@@ -119,6 +119,16 @@ class LayoutDocumentTest {
         assertEquals("ab", multiText("97,98").outputText)
     }
 
+    @Test fun multiTextTreatsKeySpecSyntaxAsLiteralOutput() {
+        assertEquals("a\\b", multiText("97,92,98").outputText)
+        assertEquals("a|b", multiText("97,124,98").outputText)
+        assertEquals("0x41", multiText("48,120,52,49").outputText)
+        assertEquals("!code/1", multiText("33,99,111,100,101,47,49").outputText)
+        val popup = """[[{"label":"a","popup":{"main":{"$":"multi_text_key","label":"x","codePoints":[97,92,98]}}}]]"""
+        val key = previewRows(ctx, LayoutType.NUMBER, popup, english).single().single { !it.isSpacer }
+        assertEquals("a\\b", key.mPopupKeys!!.first().mOutputText)
+    }
+
     @Test fun conversionKeepsLiteralAliasesAndNamedKeys() {
         val text = convertSimple("enter enter\ndelete").render()
         val keys = previewRows(ctx, LayoutType.NUMBER, text, english).first().filterNot { it.isSpacer }
