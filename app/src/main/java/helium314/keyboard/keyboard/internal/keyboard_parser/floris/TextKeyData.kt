@@ -374,9 +374,9 @@ sealed interface KeyData : AbstractKeyData {
             // but also longer labels should work without issues, also for MultiTextKeyData
             if (this is MultiTextKeyData) {
                 val outputText = String(codePoints, 0, codePoints.size)
+                // DwellBoard: let KeySpecParser infer a single code point instead of dropping its text.
                 Key.KeyParams(
                     "$newLabel|$outputText",
-                    newCode,
                     params,
                     newWidth,
                     newLabelFlags,

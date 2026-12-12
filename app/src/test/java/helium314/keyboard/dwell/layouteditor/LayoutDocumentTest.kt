@@ -109,6 +109,16 @@ class LayoutDocumentTest {
         assertTrue(across.last().isEmpty())
     }
 
+    private fun multiText(points: String) = previewRows(ctx, LayoutType.NUMBER,
+        """[[{"$":"multi_text_key","label":"at","codePoints":[$points]}]]""", english)
+        .single().single { !it.isSpacer }
+
+    @Test fun multiTextUsesOneCodePointOrAString() {
+        assertEquals('@'.code, multiText("64").mCode)
+        assertEquals(0x1f600, multiText("128512").mCode)
+        assertEquals("ab", multiText("97,98").outputText)
+    }
+
     @Test fun conversionKeepsLiteralAliasesAndNamedKeys() {
         val text = convertSimple("enter enter\ndelete").render()
         val keys = previewRows(ctx, LayoutType.NUMBER, text, english).first().filterNot { it.isSpacer }
