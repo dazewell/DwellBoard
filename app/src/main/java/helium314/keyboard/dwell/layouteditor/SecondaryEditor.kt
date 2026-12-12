@@ -52,9 +52,6 @@ internal fun SecondaryEditor(
         if (raw) null else runCatching { parseRows(text) }.getOrNull()
     }
     val showJson = raw || rows == null
-    fun valid() = runCatching {
-        text.isLayoutJson() && LayoutUtilsCustom.checkLayout(text, ctx, editorJson = true)
-    }.getOrDefault(false)
 
     Dialog(::close, DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
         Surface(Modifier.fillMaxSize()) {
@@ -68,7 +65,7 @@ internal fun SecondaryEditor(
                         error = 0
                     }) { Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.undo)) }
                     Button(enabled = validName, onClick = {
-                        if (!valid()) error = R.string.le_invalid
+                        if (!validDraft(ctx, type, text)) error = R.string.le_invalid
                         else {
                             save(text)
                             dismiss()

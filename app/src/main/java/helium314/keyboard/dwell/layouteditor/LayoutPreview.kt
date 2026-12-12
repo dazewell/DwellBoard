@@ -24,10 +24,11 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.LayoutType
+import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.ResourceUtils
 import helium314.keyboard.latin.utils.SubtypeSettings
 
-internal fun previewRows(ctx: Context, type: LayoutType, text: String, language: RichInputMethodSubtype): List<List<Key.KeyParams>> {
+private fun previewParams(ctx: Context, type: LayoutType, language: RichInputMethodSubtype): KeyboardParams {
     val element = when (type) {
         LayoutType.MORE_SYMBOLS -> KeyboardElement.SYMBOLS_SHIFTED
         LayoutType.EMOJI_BOTTOM -> KeyboardElement.EMOJI_BOTTOM_ROW
@@ -50,26 +51,45 @@ internal fun previewRows(ctx: Context, type: LayoutType, text: String, language:
             else -> KeyboardMode.TEXT
         }
     })
-    val params = KeyboardParams().apply {
+    return KeyboardParams().apply {
         mId = if (type == LayoutType.NUMBER_ROW) id.copy(numberRowEnabled = true).also { it.editorInfo = info } else id
         mAllowRedundantPopupKeys = !settings.mRemoveRedundantPopups
         LocaleKeyboardInfos.addLocaleKeyTextsToParams(ctx, this, settings.mShowMorePopupKeys)
         mPopupKeyOrder.addAll(settings.mPopupKeyOrder)
         mPopupKeyHintOrder.addAll(settings.mPopupKeyHintOrder.filter { it in settings.mPopupKeyOrder })
     }
-    return KeyboardParser(params, ctx, LayoutDraft(type, text)).parseLayout()
 }
+
+internal fun previewRows(ctx: Context, type: LayoutType, text: String, language: RichInputMethodSubtype) =
+    KeyboardParser(previewParams(ctx, type, language), ctx, LayoutDraft(type, text)).parseLayout()
+
+private fun previewLanguages(ctx: Context, type: LayoutType): List<RichInputMethodSubtype> {
+    if (Settings.getValues() == null) Settings.getInstance().loadSettings(ctx)
+    KeyboardIconsSet.instance.loadIcons(ctx)
+    val enabled = SubtypeSettings.getEnabledSubtypes(true).map { RichInputMethodSubtype.get(it) }
+    return enabled.distinctBy { it.locale.language }.take(if (type == LayoutType.FUNCTIONAL) 2 else 1)
+        .ifEmpty { listOf(RichInputMethodSubtype.get(null)) }
+}
+
+internal fun validDraft(ctx: Context, type: LayoutType, text: String) = runCatching {
+    require(text.isLayoutJson())
+    val draft = LayoutDraft(type, text)
+    previewLanguages(ctx, type).all { language ->
+        val params = previewParams(ctx, type, language)
+        params.readAttributes(ctx, null)
+        validateBranches(text, params)
+        val rows = draft.rowsFor(type, params)!!.map { row -> row.map { it.toKeyParams(params) } }
+        // Functional rows overlay the base keyboard and may disappear entirely under a condition.
+        val active = if (type == LayoutType.FUNCTIONAL) rows.filter { it.isNotEmpty() } else rows
+        (active.isEmpty() || LayoutUtilsCustom.checkKeys(active)) &&
+            previewRows(ctx, type, text, language).isNotEmpty()
+    }
+}.getOrDefault(false)
 
 @Composable
 internal fun LayoutPreview(type: LayoutType, text: String) {
     val ctx = LocalContext.current
-    val languages = remember {
-        if (Settings.getValues() == null) Settings.getInstance().loadSettings(ctx)
-        KeyboardIconsSet.instance.loadIcons(ctx)
-        val enabled = SubtypeSettings.getEnabledSubtypes(true).map { RichInputMethodSubtype.get(it) }
-        enabled.distinctBy { it.locale.language }.take(if (type == LayoutType.FUNCTIONAL) 2 else 1)
-            .ifEmpty { listOf(RichInputMethodSubtype.get(null)) }
-    }
+    val languages = remember(ctx, type) { previewLanguages(ctx, type) }
     var focused by remember { mutableStateOf<RichInputMethodSubtype?>(null) }
     val visible = focused?.let { listOf(it) } ?: languages
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {

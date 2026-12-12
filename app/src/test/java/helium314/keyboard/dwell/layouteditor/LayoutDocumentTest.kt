@@ -7,7 +7,6 @@ import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.LayoutType.Companion.folder
-import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
 import kotlinx.serialization.json.*
 import org.junit.runner.RunWith
@@ -32,7 +31,7 @@ class LayoutDocumentTest {
                 val rows = if (text.isLayoutJson()) parseRows(text) else convertSimple(text)
                 val draft = rows.render()
                 assertEquals(rows, parseRows(draft), file)
-                assertTrue(LayoutUtilsCustom.checkLayout(draft, ctx, editorJson = true), file)
+                assertTrue(validDraft(ctx, type, draft), file)
                 val result = previewRows(ctx, type, draft, english)
                 assertTrue(result.isNotEmpty(), file)
                 result.forEach { row -> assertEquals(1f, row.sumOf { it.mWidth.toDouble() }.toFloat(), 0.001f, file) }
@@ -55,9 +54,17 @@ class LayoutDocumentTest {
         val rows = parseRows(text)
         val edited = rows.replace(Slot(0, 0), rows[0][0].patch("uri", keyOf("/"))).render()
         assertEquals(rows[0][0]["default"], parseRows(edited)[0][0]["default"])
-        assertTrue(LayoutUtilsCustom.checkLayout(edited, ctx, editorJson = true))
-        assertFalse(LayoutUtilsCustom.checkLayout(edited.replace("@", ""), ctx, editorJson = true))
-        assertFalse(LayoutUtilsCustom.checkLayout("[[oops", ctx, editorJson = true))
+        assertTrue(validDraft(ctx, LayoutType.NUMBER, edited))
+        assertFalse(validDraft(ctx, LayoutType.NUMBER, edited.replace("@", "")))
+        assertFalse(validDraft(ctx, LayoutType.NUMBER, "[[oops"))
+    }
+
+    @Test fun validateInEditedKeyboardState() {
+        val symbols = """[[{"$":"keyboard_state_selector","symbols":{"label":"!"}}]]"""
+        assertTrue(validDraft(ctx, LayoutType.SYMBOLS, symbols))
+        assertFalse(validDraft(ctx, LayoutType.SYMBOLS, symbols.replace("symbols", "alphabet")))
+        assertTrue(validDraft(ctx, LayoutType.FUNCTIONAL, symbols))
+        assertFalse(validDraft(ctx, LayoutType.FUNCTIONAL, "[[]]"))
     }
 
     @Test fun moveRespectsGapsAndSeparators() {
