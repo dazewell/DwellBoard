@@ -212,4 +212,12 @@
     <string name="dwell_context_appearance_use_global">Use Appearance settings</string>
     <string name="dwell_context_appearance_reset">Reset appearance</string>
     <string name="dwell_context_appearance_reset_message">Use the Appearance settings again in \"%s\"?</string>
+    <!-- Toolbar key, looked up by its name, hence tools:keep -->
+    <string name="dwell_resize" tools:keep="@string/dwell_resize">Resize keyboard</string>
+    <string name="dwell_resize_reset">Reset</string>
+    <string name="dwell_resize_done">Done</string>
+    <!-- e.g. Keyboard height scale: 110% -->
+    <string name="dwell_resize_value">%1$s: %2$d%%</string>
+    <string name="dwell_resize_floating">Use the handle below the floating keyboard to resize it</string>
+    <string name="dwell_resize_no_keyboard">Open the full keyboard to resize it</string>
 </resources>
