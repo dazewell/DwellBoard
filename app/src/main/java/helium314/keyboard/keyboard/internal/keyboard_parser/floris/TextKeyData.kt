@@ -284,7 +284,8 @@ sealed interface KeyData : AbstractKeyData {
             return getCurrencyLabel(params)
         }
         if (code == KeyCode.MULTIPLE_CODE_POINTS && this is MultiTextKeyData) {
-            val outputText = String(codePoints, 0, codePoints.size)
+            // DwellBoard: popup specs also interpret escapes and embedded codes.
+            val outputText = helium314.keyboard.dwell.layouteditor.multiTextOutput(codePoints)
             return "${newLabel}|$outputText"
         }
         return if (newLabel.endsWith("|")) "$newLabel${KeyboardCodesSet.PREFIX_CODE}$code" // for toolbar keys
@@ -373,10 +374,11 @@ sealed interface KeyData : AbstractKeyData {
             // code will be determined from label if possible (i.e. label is single code point)
             // but also longer labels should work without issues, also for MultiTextKeyData
             if (this is MultiTextKeyData) {
-                val outputText = String(codePoints, 0, codePoints.size)
+                // DwellBoard: escape only the temporary spec, keeping the saved code points literal.
+                val outputText = helium314.keyboard.dwell.layouteditor.multiTextOutput(codePoints)
+                // DwellBoard: let KeySpecParser infer a single code point instead of dropping its text.
                 Key.KeyParams(
                     "$newLabel|$outputText",
-                    newCode,
                     params,
                     newWidth,
                     newLabelFlags,

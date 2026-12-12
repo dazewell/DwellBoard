@@ -34,7 +34,15 @@ import kotlin.math.roundToInt
  * By default, all normal keys have the same width and flags, which may cause issues with the
  * requirements of certain non-latin languages.
  */
-class KeyboardParser(private val params: KeyboardParams, private val context: Context) {
+class KeyboardParser(
+    private val params: KeyboardParams,
+    private val context: Context,
+    // DwellBoard: scope unsaved rows to one preview, outside the keyboard's layout cache.
+    private val draft: helium314.keyboard.dwell.layouteditor.LayoutDraft? = null,
+) {
+    private fun rows(type: LayoutType) =
+        draft?.rowsFor(type, params) ?: LayoutParser.parseLayout(type, params, context)
+
     private val defaultLabelFlags = when {
         params.mId.element.isAlphabet -> params.mLocaleKeyboardInfos.labelFlags
         // reproduce the no-hints in symbol layouts
@@ -53,14 +61,15 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             KeyboardElement.PHONE -> LayoutType.PHONE
             KeyboardElement.PHONE_SYMBOLS -> LayoutType.PHONE_SYMBOLS
             KeyboardElement.NUMBER -> LayoutType.NUMBER
-            KeyboardElement.NUMPAD -> if (Settings.getValues().mDisplayOrientation == Configuration.ORIENTATION_LANDSCAPE)
+            // DwellBoard: preview the selected numpad even while holding the phone the other way.
+            KeyboardElement.NUMPAD -> draft?.numpadType ?: if (Settings.getValues().mDisplayOrientation == Configuration.ORIENTATION_LANDSCAPE)
                 LayoutType.NUMPAD_LANDSCAPE else LayoutType.NUMPAD
             KeyboardElement.DPAD -> LayoutType.DPAD
             KeyboardElement.EMOJI_BOTTOM_ROW -> LayoutType.EMOJI_BOTTOM
             KeyboardElement.CLIPBOARD_BOTTOM_ROW -> LayoutType.CLIPBOARD_BOTTOM
             else -> LayoutType.MAIN
         }
-        val baseKeys = LayoutParser.parseLayout(layoutType, params, context)
+        val baseKeys = rows(layoutType)
         val keysInRows = createRows(baseKeys)
         val heightRescale: Float
         if (params.mId.element.isBottomRow) {
@@ -114,7 +123,7 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         if (!params.mAllowRedundantPopupKeys)
             params.baseKeys = baseKeys.flatMap { row -> row.map { it.toKeyParams(params) } }
 
-        val allFunctionalKeys = LayoutParser.parseLayout(LayoutType.FUNCTIONAL, params, context)
+        val allFunctionalKeys = rows(LayoutType.FUNCTIONAL)
         adjustBottomFunctionalRowAndBaseKeys(allFunctionalKeys, baseKeys)
 
         if (allFunctionalKeys.none { it.singleOrNull()?.isKeyPlaceholder() == true })
@@ -303,7 +312,7 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
     }
 
     private fun getNumberRow(): MutableList<KeyData> {
-        val row = LayoutParser.parseLayout(LayoutType.NUMBER_ROW, params, context).first()
+        val row = rows(LayoutType.NUMBER_ROW).first()
         val localizedNumbers = params.mLocaleKeyboardInfos.localizedNumberKeys
         if (localizedNumbers?.size != 10) return row
         if (Settings.getValues().mLocalizedNumberRow) {

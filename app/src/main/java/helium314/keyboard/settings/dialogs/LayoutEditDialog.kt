@@ -69,25 +69,39 @@ fun LayoutEditDialog(
                 || isNameValid?.let { it(LayoutUtilsCustom.getLayoutName(displayNameValue.text, layoutType, locale)) } == true
             )
 
+    // DwellBoard: share naming, file writes and invalidation between both editors.
+    val save: (String) -> Unit = { content ->
+        val newLayoutName = LayoutUtilsCustom.getLayoutName(displayNameValue.text, layoutType, locale)
+        if (startIsCustom && initialLayoutName != newLayoutName) {
+            LayoutUtilsCustom.getLayoutFile(initialLayoutName, layoutType, ctx).delete()
+            SubtypeSettings.onRenameLayout(layoutType, initialLayoutName, newLayoutName, ctx)
+        }
+        LayoutUtilsCustom.getLayoutFile(newLayoutName, layoutType, ctx).writeText(content)
+        LayoutUtilsCustom.onLayoutFileChanged()
+        onEdited(newLayoutName)
+        (ctx.getActivity() as? SettingsActivity)?.prefChanged()
+        KeyboardSwitcher.getInstance().setThemeNeedsReload()
+    }
+    val initial = androidx.compose.runtime.remember(initialLayoutName, startContent) {
+        startContent ?: LayoutUtilsCustom.getLayoutFile(initialLayoutName, layoutType, ctx).readText()
+    }
+    if (layoutType != LayoutType.MAIN) {
+        helium314.keyboard.dwell.layouteditor.SecondaryEditor(
+            layoutType, initial, displayNameValue.text, nameValid,
+            if (isNameValid == null) null else { name -> displayNameValue = TextFieldValue(name) },
+            onDismissRequest, save
+        )
+        return
+    }
+
     TextInputDialog(
         onDismissRequest = {
             errorJob?.cancel()
             onDismissRequest()
         },
-        onConfirmed = {
-            val newLayoutName = LayoutUtilsCustom.getLayoutName(displayNameValue.text, layoutType, locale)
-            if (startIsCustom && initialLayoutName != newLayoutName) {
-                LayoutUtilsCustom.getLayoutFile(initialLayoutName, layoutType, ctx).delete()
-                SubtypeSettings.onRenameLayout(layoutType, initialLayoutName, newLayoutName, ctx)
-            }
-            LayoutUtilsCustom.getLayoutFile(newLayoutName, layoutType, ctx).writeText(it)
-            LayoutUtilsCustom.onLayoutFileChanged()
-            onEdited(newLayoutName)
-            (ctx.getActivity() as? SettingsActivity)?.prefChanged()
-            KeyboardSwitcher.getInstance().setThemeNeedsReload()
-        },
+        onConfirmed = save,
         confirmButtonText = stringResource(R.string.save),
-        initialText = startContent ?: LayoutUtilsCustom.getLayoutFile(initialLayoutName, layoutType, ctx).readText(),
+        initialText = initial,
         singleLine = false,
         title = {
             if (isNameValid == null)
