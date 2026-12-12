@@ -67,6 +67,11 @@ public final class InputView extends FrameLayout {
 
     @Override
     public boolean onInterceptTouchEvent(final MotionEvent me) {
+        // DwellBoard: #resize-mode - the top padding is where its top handle is, forwarding it to the strip would swallow the drag
+        if (helium314.keyboard.dwell.resize.ResizeMode.isActive()) {
+            mActiveForwarder = null;
+            return false;
+        }
         final Rect rect = mInputViewRect;
         getGlobalVisibleRect(rect);
         final int index = me.getActionIndex();

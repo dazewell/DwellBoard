@@ -35,6 +35,9 @@ class App : Application() {
                 SubtypeSettings.init(ctx)
                 RichInputMethodManager.init(ctx)
                 checkVersionUpgrade(ctx)
+                // DwellBoard: our builds add toolbar keys without a new version code, so the upgrade above doesn't add them.
+                // Must come after it, because it may still convert the stored lists from an old format.
+                upgradeToolbarPrefs(prefs())
             },
             scope.launch { FoldableUtils.init(ctx) },
             scope.launch { Settings.init(ctx) },
