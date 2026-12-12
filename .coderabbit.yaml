@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+# The default outside review. It reads AGENTS.md and CLAUDE.md by itself.
+reviews:
+  profile: chill
+  # no "review skipped" notice on every new PR, which wakes Auto-fix for nothing
+  review_status: false
+  # would rewrite the PR body, which only set-pr-body.ps1 writes
+  high_level_summary: false
+  in_progress_fortune: false
+  sequence_diagrams: false
+  # shorter summary comment: each one is read by the agent Auto-fix wakes
+  review_info: false
+  changed_files_summary: false
+  estimate_code_review_effort: false
+  assess_linked_issues: false
+  related_issues: false
+  related_prs: false
+  suggested_labels: false
+  suggested_reviewers: false
+  # reviews only on an `@coderabbitai review` comment, once CI is green
+  auto_review:
+    enabled: false
