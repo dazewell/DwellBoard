@@ -126,14 +126,12 @@ internal fun validateBranches(text: String, params: KeyboardParams) {
 
 class LayoutDraft(private val type: LayoutType, private val text: String) {
     internal fun rowsFor(request: LayoutType, params: KeyboardParams) = when {
-        type == request || type in numpads && request in numpads ->
+        type == request ->
             LayoutParser.parseJsonString(text, false).mapTo(mutableListOf()) { row ->
                 row.mapNotNullTo(mutableListOf()) { it.compute(params) }
             }
         else -> null
     }
 
-    private companion object {
-        val numpads = setOf(LayoutType.NUMPAD, LayoutType.NUMPAD_LANDSCAPE)
-    }
+    internal val numpadType get() = type.takeIf { it == LayoutType.NUMPAD || it == LayoutType.NUMPAD_LANDSCAPE }
 }

@@ -61,7 +61,8 @@ class KeyboardParser(
             KeyboardElement.PHONE -> LayoutType.PHONE
             KeyboardElement.PHONE_SYMBOLS -> LayoutType.PHONE_SYMBOLS
             KeyboardElement.NUMBER -> LayoutType.NUMBER
-            KeyboardElement.NUMPAD -> if (Settings.getValues().mDisplayOrientation == Configuration.ORIENTATION_LANDSCAPE)
+            // DwellBoard: preview the selected numpad even while holding the phone the other way.
+            KeyboardElement.NUMPAD -> draft?.numpadType ?: if (Settings.getValues().mDisplayOrientation == Configuration.ORIENTATION_LANDSCAPE)
                 LayoutType.NUMPAD_LANDSCAPE else LayoutType.NUMPAD
             KeyboardElement.DPAD -> LayoutType.DPAD
             KeyboardElement.EMOJI_BOTTOM_ROW -> LayoutType.EMOJI_BOTTOM

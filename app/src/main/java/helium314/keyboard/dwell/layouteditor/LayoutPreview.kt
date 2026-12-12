@@ -2,6 +2,7 @@
 package helium314.keyboard.dwell.layouteditor
 
 import android.content.Context
+import android.content.res.Configuration
 import android.view.inputmethod.EditorInfo
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -27,6 +28,16 @@ import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.ResourceUtils
 import helium314.keyboard.latin.utils.SubtypeSettings
+
+private fun Context.forLayout(type: LayoutType): Context {
+    val orientation = when (type) {
+        LayoutType.NUMPAD -> Configuration.ORIENTATION_PORTRAIT
+        LayoutType.NUMPAD_LANDSCAPE -> Configuration.ORIENTATION_LANDSCAPE
+        else -> return this
+    }
+    if (resources.configuration.orientation == orientation) return this
+    return createConfigurationContext(Configuration().also { it.orientation = orientation })
+}
 
 private fun previewParams(ctx: Context, type: LayoutType, language: RichInputMethodSubtype): KeyboardParams {
     val element = when (type) {
@@ -61,7 +72,7 @@ private fun previewParams(ctx: Context, type: LayoutType, language: RichInputMet
 }
 
 internal fun previewRows(ctx: Context, type: LayoutType, text: String, language: RichInputMethodSubtype) =
-    KeyboardParser(previewParams(ctx, type, language), ctx, LayoutDraft(type, text)).parseLayout()
+    ctx.forLayout(type).let { KeyboardParser(previewParams(it, type, language), it, LayoutDraft(type, text)).parseLayout() }
 
 private fun previewLanguages(ctx: Context, type: LayoutType): List<RichInputMethodSubtype> {
     if (Settings.getValues() == null) Settings.getInstance().loadSettings(ctx)
@@ -74,9 +85,10 @@ private fun previewLanguages(ctx: Context, type: LayoutType): List<RichInputMeth
 internal fun validDraft(ctx: Context, type: LayoutType, text: String) = runCatching {
     require(text.isLayoutJson())
     val draft = LayoutDraft(type, text)
+    val context = ctx.forLayout(type)
     previewLanguages(ctx, type).all { language ->
-        val params = previewParams(ctx, type, language)
-        params.readAttributes(ctx, null)
+        val params = previewParams(context, type, language)
+        params.readAttributes(context, null)
         validateBranches(text, params)
         if (type == LayoutType.NUMBER_ROW) {
             // Only the first row is used. It must still have keys after optional buttons are disabled.

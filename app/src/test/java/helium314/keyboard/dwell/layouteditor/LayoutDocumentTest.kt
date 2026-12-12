@@ -66,6 +66,13 @@ class LayoutDocumentTest {
         assertTrue(validDraft(ctx, LayoutType.NUMBER, text.replace("abcdefghijk", "abc|longer output")))
     }
 
+    @Test fun previewUsesSelectedNumpadInEitherOrientation() {
+        for (type in listOf(LayoutType.NUMPAD, LayoutType.NUMPAD_LANDSCAPE)) {
+            val keys = previewRows(ctx, type, """[[{"label":"X"}]]""", english).single()
+            assertEquals("X", keys.single { !it.isSpacer }.mLabel)
+        }
+    }
+
     @Test fun numberRowNeedsOneUsableRow() {
         assertFalse(validDraft(ctx, LayoutType.NUMBER_ROW, """[[{"label":"1"}],[{"label":"2"}]]"""))
         assertFalse(validDraft(ctx, LayoutType.NUMBER_ROW, """[[{"$":"keyboard_state_selector","emojiKeyEnabled":{"label":"1"}}]]"""))
