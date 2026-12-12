@@ -22,6 +22,14 @@ internal object ResizeMath {
         return Edge.entries.minBy { distance(it) }.takeIf { distance(it) <= reach }
     }
 
+    /**
+     * Where to put the grip for a frame edge at [edge]: on it, or at [limit] if the edge is further out, i.e. where the
+     * system takes swipes for itself. Never past the [middle], so grips of opposite edges don't swap on a tiny keyboard.
+     */
+    fun gripPosition(edge: Float, limit: Float, middle: Float) =
+        if (edge < middle) edge.coerceAtLeast(limit).coerceAtMost(middle)
+        else edge.coerceAtMost(limit).coerceAtLeast(middle)
+
     /** How far a finger moved by [dx], [dy] pushes [edge] towards a bigger value: taller keyboard or wider padding. */
     fun growth(edge: Edge, dx: Float, dy: Float) = when (edge) {
         Edge.TOP, Edge.BOTTOM -> -dy

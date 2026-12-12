@@ -33,6 +33,21 @@ class ResizeMathTest {
         assertEquals(Edge.BOTTOM, pick(950f, 850f))
     }
 
+    @Test fun gripStaysOnAnEdgeThatIsClearOfSystemGestures() {
+        assertEquals(150f, ResizeMath.gripPosition(150f, 50f, 500f))
+        assertEquals(850f, ResizeMath.gripPosition(850f, 950f, 500f))
+    }
+
+    @Test fun gripMovesInwardsFromAnEdgeInTheGestureZone() {
+        assertEquals(50f, ResizeMath.gripPosition(0f, 50f, 500f))
+        assertEquals(950f, ResizeMath.gripPosition(1000f, 950f, 500f))
+    }
+
+    @Test fun gripStopsAtTheMiddle() {
+        assertEquals(60f, ResizeMath.gripPosition(0f, 90f, 60f))
+        assertEquals(60f, ResizeMath.gripPosition(120f, 30f, 60f))
+    }
+
     @Test fun draggingOutwardsOrInwardsGrowsTheValue() {
         assertEquals(30f, ResizeMath.growth(Edge.TOP, 5f, -30f))
         assertEquals(30f, ResizeMath.growth(Edge.BOTTOM, 5f, -30f))

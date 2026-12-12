@@ -21,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
 import helium314.keyboard.keyboard.KeyboardLayoutSet
 import helium314.keyboard.keyboard.KeyboardSwitcher
@@ -46,6 +47,8 @@ internal class ResizeOverlay(
 
     private val covered = Rect()
     private val keys = RectF()
+    /** like [keys], but the edges are moved inwards to where they can be dragged without starting a system gesture */
+    private val grips = RectF()
 
     private val accent = ColorUtils.setAlphaComponent(Settings.getValues().mColors.get(ColorType.GESTURE_TRAIL), 255)
     private val onAccent = if (ColorUtils.calculateLuminance(accent) > 0.4) Color.BLACK else Color.WHITE
@@ -111,18 +114,41 @@ internal class ResizeOverlay(
         val bottom = ResizeValue.BOTTOM_PADDING.run { basePx(context, sv) * current(sv) }
         keys.set(view.left + side, view.top.toFloat(), view.right - side, view.bottom - bottom)
 
+        updateGrips()
+
         for (i in 0 until childCount) getChildAt(i).let {
-            it.translationX = keys.centerX() - width / 2f
-            it.translationY = keys.centerY() - it.height / 2f
+            it.translationX = grips.centerX() - width / 2f
+            it.translationY = grips.centerY() - it.height / 2f
         }
-        // without this, dragging in from the side of the screen may be taken as back gesture; Android limits it to 200 dp per side
-        val exclusionTop = (keys.centerY() - 100 * density).roundToInt()
-        val exclusionBottom = (keys.centerY() + 100 * density).roundToInt()
+        // also allow dragging right from the side of the screen instead of going back; Android limits it to 200 dp per side
+        val exclusionTop = (grips.centerY() - 100 * density).roundToInt()
+        val exclusionBottom = (grips.centerY() + 100 * density).roundToInt()
         ViewCompat.setSystemGestureExclusionRects(this, listOf(
             Rect(covered.left, exclusionTop, covered.left + reach.toInt(), exclusionBottom),
             Rect(covered.right - reach.toInt(), exclusionTop, covered.right, exclusionBottom)
         ))
         invalidate()
+    }
+
+    // The home swipe at the bottom can't be turned off by apps, and overlaps the space bar row.
+    private fun updateGrips() {
+        val insets = ViewCompat.getRootWindowInsets(this)
+        val home = insets?.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures())?.bottom ?: 0
+        val back = insets?.getInsets(WindowInsetsCompat.Type.systemGestures())
+        // the usual sizes as minimum, in case the system doesn't report them to a keyboard window
+        val clearBottom = home.toFloat().coerceAtLeast(32 * density) + 40 * density
+        val clearLeft = (back?.left ?: 0).toFloat().coerceAtLeast(30 * density) + 20 * density
+        val clearRight = (back?.right ?: 0).toFloat().coerceAtLeast(30 * density) + 20 * density
+        val location = IntArray(2)
+        getLocationInWindow(location)
+        val x = location[0]
+        val y = location[1]
+        grips.set(
+            ResizeMath.gripPosition(keys.left, clearLeft - x, keys.centerX()),
+            keys.top,
+            ResizeMath.gripPosition(keys.right, rootView.width - clearRight - x, keys.centerX()),
+            ResizeMath.gripPosition(keys.bottom, rootView.height - clearBottom - y, keys.centerY())
+        )
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -134,10 +160,16 @@ internal class ResizeOverlay(
         val right = keys.right - inset
         val bottom = keys.bottom - inset
         canvas.drawRoundRect(left, top, right, bottom, 8 * density, 8 * density, framePaint)
-        drawHandle(canvas, keys.centerX(), top, true)
-        drawHandle(canvas, keys.centerX(), bottom, true)
-        drawHandle(canvas, left, keys.centerY(), false)
-        drawHandle(canvas, right, keys.centerY(), false)
+        val middleX = grips.centerX()
+        val middleY = grips.centerY()
+        // lines show which edge a grip away from its edge belongs to
+        canvas.drawLine(middleX, bottom, middleX, grips.bottom.coerceAtMost(bottom), framePaint)
+        canvas.drawLine(left, middleY, grips.left.coerceAtLeast(left), middleY, framePaint)
+        canvas.drawLine(right, middleY, grips.right.coerceAtMost(right), middleY, framePaint)
+        drawHandle(canvas, middleX, top, true)
+        drawHandle(canvas, middleX, grips.bottom.coerceAtMost(bottom), true)
+        drawHandle(canvas, grips.left.coerceAtLeast(left), middleY, false)
+        drawHandle(canvas, grips.right.coerceAtMost(right), middleY, false)
     }
 
     private fun drawHandle(canvas: Canvas, x: Float, y: Float, horizontal: Boolean) {
@@ -166,7 +198,7 @@ internal class ResizeOverlay(
     }
 
     private fun startDrag(event: MotionEvent) {
-        val picked = ResizeMath.pickEdge(event.x, event.y, keys.left, keys.top, keys.right, keys.bottom, reach) ?: return
+        val picked = ResizeMath.pickEdge(event.x, event.y, grips.left, grips.top, grips.right, grips.bottom, reach) ?: return
         val sv = Settings.getValues()
         val value = picked.value
         basePx = value.basePx(context, sv)
