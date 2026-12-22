@@ -18,13 +18,14 @@ class EnterSwipeWord(private val connection: RichInputConnection) {
         val end = connection.expectedSelectionEnd
         if (steps > 0 || connection.hasSelection()) return end
         startCursor = end
-        val before = connection.getTextBeforeCursor(MAX_WORD_PART, 0) ?: return end
-        val after = connection.getTextAfterCursor(MAX_WORD_PART, 0) ?: return end
+        val before = connection.getTextBeforeCursor(CONTEXT_BEFORE, 0) ?: return end
+        val after = connection.getTextAfterCursor(MAX_REST_OF_WORD, 0) ?: return end
         return end + charsToWordEnd(before, after, sp)
     }
 
     companion object {
-        private const val MAX_WORD_PART = 50
+        private const val CONTEXT_BEFORE = 50 // only tells whether the cursor is inside a word
+        private const val MAX_REST_OF_WORD = 1000 // long enough for a URL, where a cut-off would end the selection
 
         /** How far the word around the cursor reaches into [after], 0 if the cursor is not inside a word. */
         fun charsToWordEnd(before: CharSequence, after: CharSequence, sp: SpacingAndPunctuations): Int {

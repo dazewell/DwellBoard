@@ -48,10 +48,9 @@ class HoldWordSlide {
         val end = connection.expectedSelectionEnd
         val (wordStart, wordEnd) = word ?: (start to end).also { word = it }
         if (start > wordStart || end < wordEnd) return null // something else changed the selection
-        val chars = CHARS_PER_WORD * kotlin.math.abs(steps)
-        val before = connection.getTextBeforeCursor(chars, 0) ?: return null
+        val before = connection.getTextBeforeCursor(CONTEXT, 0) ?: return null
         val selected = connection.getSelectedText(0) ?: return null
-        val after = connection.getTextAfterCursor(chars, 0) ?: return null
+        val after = connection.getTextAfterCursor(CONTEXT, 0) ?: return null
         if (selected.length != end - start) return null
         val offset = start - before.length
         val (newStart, newEnd) = slide("$before$selected$after", start - offset, end - offset,
@@ -60,7 +59,7 @@ class HoldWordSlide {
     }
 
     companion object {
-        private const val CHARS_PER_WORD = 50 // as for delete and enter swipe
+        private const val CONTEXT = 1000 // where the text is cut off counts as a word end, so read well past a long URL
 
         /** Moves the selection [start]..[end] in [text] by [steps] words around the word [wordStart]..[wordEnd]. */
         fun slide(
