@@ -52,6 +52,15 @@ class WordStepIteratorTest {
         assertEquals(0, stepsToCharCount("", -2, iterator()))
     }
 
+    // languages without spaces leave the words to the ICU iterator
+    @Test fun wordEndsFromTheIcuIterator() {
+        val it = WordStepIterator(CompatBreakIterator.getWordInstance(Locale.ENGLISH), atWordEnds = true)
+        it.text = "hello world"
+        assertEquals(listOf(5, 5, 6, 11), listOf(2, 5, 6, 8).map { offset -> it.endOfWordAround(offset) })
+        assertEquals(listOf(5, 11), listOf(0, 5).map { offset -> it.following(offset) })
+        assertEquals(5, it.preceding(11))
+    }
+
     // the word iterator splits text outside the subtype's script into single letters
     @Test fun wholeWordsInAnotherScript() {
         val ru = iterator(Locale("ru"))

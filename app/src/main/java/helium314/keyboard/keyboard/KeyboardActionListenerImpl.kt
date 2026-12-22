@@ -251,6 +251,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     override fun onEndSpaceSwipe() {
         initialSubtype = null
         subtypeSwitchCount = 0
+        enterSwipeWord.startCursor = null // DwellBoard: #word-swipe-steps
     }
 
     override fun toggleLayout(layout: LayoutDirective.Utility, autoCapsFlags: Int, recapitalizeMode: RecapitalizeMode?) {
@@ -264,17 +265,32 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     override fun onMoveDeletePointer(steps: Int) = moveSelectionStart(steps, settings.current.mDeleteSwipe == 2) // DwellBoard: #enter-swipe
 
     // DwellBoard: #enter-swipe selects like delete swipe, with its own letters/words mode
-    override fun onMoveEnterPointer(steps: Int) = moveSelectionStart(steps, settings.current.mEnterSwipe == 2)
+    override fun onMoveEnterPointer(steps: Int) = moveSelectionStart(steps, settings.current.mEnterSwipe == 2, enterSwipeWord)
+    private val enterSwipeWord = helium314.keyboard.dwell.enterswipe.EnterSwipeWord(connection) // DwellBoard: #word-swipe-steps
     override fun hasSelection() = connection.hasSelection() // DwellBoard: #hold-enter
 
-    private fun moveSelectionStart(steps: Int, isSwipeWords: Boolean) {
+    // DwellBoard: #hold-word-slide
+    override fun onSlideWordSelection(slide: helium314.keyboard.dwell.wordslide.HoldWordSlide, steps: Int): Boolean {
+        val rtl = RichInputMethodManager.getInstance().currentSubtype.isRtlSubtype
+        val (start, end) = slide.target(connection, settings.current.mSpacingAndPunctuations, if (rtl) -steps else steps) ?: return false
+        if (start == connection.expectedSelectionStart && end == connection.expectedSelectionEnd) return true
         inputLogic.finishInput()
-        val end = connection.expectedSelectionEnd
+        performHapticFeedback(HapticEvent.GESTURE_MOVE)
+        connection.setSelection(start, end)
+        return true
+    }
+
+    private fun moveSelectionStart(steps: Int, isSwipeWords: Boolean, wholeWord: helium314.keyboard.dwell.enterswipe.EnterSwipeWord? = null) {
+        inputLogic.finishInput()
+        // DwellBoard: #word-swipe-steps, enter swipe takes the whole word when it starts inside one
+        val end = if (isSwipeWords && wholeWord != null) wholeWord.end(steps, settings.current.mSpacingAndPunctuations)
+            else connection.expectedSelectionEnd
         val actualSteps = actualSteps(steps, isSwipeWords)
         val start = connection.expectedSelectionStart + actualSteps
         if (start > end) return
         gestureMoveBackHaptics()
-        connection.setSelection(start, end)
+        val cursor = if (start == end) wholeWord?.startCursor else null // DwellBoard: #word-swipe-steps, slid all the way back
+        connection.setSelection(cursor ?: start, cursor ?: end)
     }
 
     private fun actualSteps(steps: Int, isSwipeWords: Boolean): Int {

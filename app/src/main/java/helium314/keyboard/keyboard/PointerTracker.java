@@ -170,6 +170,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     // true if a keyswipe gesture is enabled and warranted.
     private boolean mKeySwipeAllowed = false;
     private static boolean sInKeySwipe = false;
+    private final helium314.keyboard.dwell.wordslide.HoldWordSlide mHoldWordSlide = new helium314.keyboard.dwell.wordslide.HoldWordSlide(); // DwellBoard: #hold-word-slide
 
     // Touchpad mode for cursor control
     private final TouchpadHandler mTouchpadHandler = new TouchpadHandler();
@@ -648,6 +649,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     private void onDownEvent(final int x, final int y, final long eventTime,
             final KeyDetector keyDetector) {
         setKeyDetectorInner(keyDetector);
+        mHoldWordSlide.stop(); // DwellBoard: #hold-word-slide, a new touch ends it, however the last one ended
         if (DEBUG_EVENT) {
             printTouchEvent("onDownEvent:", x, y, eventTime);
         }
@@ -810,6 +812,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         if (DEBUG_MOVE_EVENT) {
             printTouchEvent("onMoveEvent:", x, y, eventTime);
         }
+        if (mHoldWordSlide.onMove(x, sPointerStep, sListener)) return; // DwellBoard: #hold-word-slide, the hold has already disabled tracking
         if (mIsTrackingForActionDisabled) {
             return;
         }
@@ -1100,6 +1103,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     }
 
     private void onUpEventInternal(final int x, final int y, final long eventTime) {
+        mHoldWordSlide.stop(); // DwellBoard: #hold-word-slide, on old touchscreens another finger can go on without a new down
         sTimerProxy.cancelKeyTimersOf(this);
         final boolean isInDraggingFinger = mIsInDraggingFinger;
         final boolean isInSlidingKeyInput = mIsInSlidingKeyInput;
@@ -1203,6 +1207,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             sListener.onLongPressKey(code);
             cancelKeyTracking(); // same order as the no-panel popup key below
             helium314.keyboard.dwell.holdaction.HoldKeys.send(holdCode, sListener);
+            mHoldWordSlide.onHold(holdCode); // DwellBoard: #hold-word-slide
             return;
         }
         sListener.onLongPressKey(code);

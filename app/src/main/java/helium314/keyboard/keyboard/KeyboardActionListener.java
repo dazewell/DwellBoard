@@ -127,6 +127,8 @@ public interface KeyboardActionListener {
     void onUpWithDeletePointerActive();
     default void onMoveEnterPointer(int steps) {} // DwellBoard: #enter-swipe
     default boolean hasSelection() { return false; } // DwellBoard: #hold-enter
+    // DwellBoard: #hold-word-slide, returns false while there is no word selection to change yet
+    default boolean onSlideWordSelection(helium314.keyboard.dwell.wordslide.HoldWordSlide slide, int steps) { return true; }
     void resetMetaState();
 
     KeyboardActionListener EMPTY_LISTENER = new Adapter();
