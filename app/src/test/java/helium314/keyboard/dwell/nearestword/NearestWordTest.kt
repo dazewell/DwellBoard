@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.latin.App
 import helium314.keyboard.latin.common.WordBreakIterator
 import helium314.keyboard.latin.settings.SpacingAndPunctuations
+import helium314.keyboard.latin.utils.TextAtCursor
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.Locale
@@ -14,8 +15,9 @@ import kotlin.test.assertNull
 
 @RunWith(RobolectricTestRunner::class)
 class NearestWordTest {
-    private val iterator get() = WordBreakIterator.getForSpacingAndPunctuations(
-        SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, false, Locale.ROOT))
+    private fun sp(urlDetection: Boolean) =
+        SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, urlDetection, Locale.ROOT)
+    private val iterator get() = WordBreakIterator.getForSpacingAndPunctuations(sp(false))
 
     // | marks the cursor; the result is the selected text
     private fun nearest(marked: String): String? {
@@ -25,6 +27,13 @@ class NearestWordTest {
         return text.substring(start, end)
     }
 
+    // the whole action, including the word the cursor touches
+    private fun selected(marked: String, urlDetection: Boolean = false): String {
+        val cursor = marked.indexOf('|')
+        val text = TextAtCursor(marked.removeRange(cursor, cursor + 1), cursor)
+        return NearestWord.find(text, sp(urlDetection)).word.toString()
+    }
+
     @Test fun takesTheWordBeforeAfterASpace() = assertEquals("hello", nearest("hello |"))
     @Test fun takesTheWordAfterAtTheStart() = assertEquals("hello", nearest("| hello"))
     @Test fun skipsPunctuation() = assertEquals("hello", nearest("hello, |"))
@@ -32,4 +41,41 @@ class NearestWordTest {
     @Test fun tieGoesToTheWordBefore() = assertEquals("hello", nearest("hello | world"))
     @Test fun noWordAtAll() = assertNull(nearest("  |  "))
     @Test fun emptyText() = assertNull(nearest("|"))
+
+    @Test fun emojiNextToTheCursor() {
+        assertEquals("😀", selected("hello 😀|"))
+        assertEquals("😀", selected("hello😀|"))
+        assertEquals("😀", selected("hello |😀"))
+        assertEquals("😀", selected("|😀 hello"))
+        assertEquals("😀", selected("great.😀|"))
+        assertEquals("😀", selected("great.😀|", urlDetection = true))
+        assertEquals("😀", selected("great. 😀|"))
+    }
+
+    @Test fun emojiIsTheNearestWord() {
+        assertEquals("😀", selected("hello 😀 |"))
+        assertEquals("😀", selected("hello 😀 | world"))
+        assertEquals("😀", selected("hello   | 😀"))
+        assertEquals("hello", selected("hello |  😀"))
+    }
+
+    @Test fun oneEmojiOfSeveral() {
+        assertEquals("😁", selected("😀😁|"))
+        assertEquals("😀", selected("😀|😁"))
+    }
+
+    @Test fun wordTouchedByTheCursorWinsOverAnEmoji() {
+        assertEquals("hello", selected("hello|😀"))
+        assertEquals("hello", selected("😀|hello"))
+        assertEquals("hello", selected("😀 hel|lo 😀"))
+        assertEquals("cafe\u0301", selected("cafe\u0301|😀"))
+    }
+
+    @Test fun emojiOfSeveralCodePointsStaysWhole() {
+        for (emoji in listOf("❤️", "👍🏽", "👩‍👩‍👧", "🇩🇪", "1️⃣")) {
+            assertEquals(emoji, selected("hello $emoji|"))
+            assertEquals(emoji, selected("hello |$emoji"))
+            assertEquals(emoji, selected("hello $emoji |"))
+        }
+    }
 }

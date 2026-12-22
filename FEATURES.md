@@ -136,7 +136,7 @@ When holding space or enter selects a word, keep the finger down and slide left 
 
 ### Select word picks the nearest word <!-- #nearest-word -->
 
-Select word, from the toolbar or a hold action, selects the closest word when the cursor is not touching one, such as after a space or punctuation. On a tie it takes the word before. Always on.
+Select word, from the toolbar or a hold action, selects the closest word when the cursor is not touching one, such as after a space or punctuation. On a tie it takes the word before. An emoji counts as a word. Always on.
 
 ### Up and down swipe only in multi-line text <!-- #vertical-cursor-guard -->
 
