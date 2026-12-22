@@ -83,8 +83,17 @@ class WordStepIterator(
         // the character that has to belong to the word: the one after its start, or before its end
         val cp = if (atWordEnds) text.codePointBefore(offset) else text.codePointAt(offset)
         // isSpaceChar adds no-break spaces, which web editors write for doubled and trailing spaces
-        if (Character.isWhitespace(cp) || Character.isSpaceChar(cp) || isPunctuation(cp)) return false
+        if (Character.isWhitespace(cp) || Character.isSpaceChar(cp)) return false
+        if (isPunctuation(cp) && !(atWordEnds && endsWithConnector(offset, cp))) return false
         return !joinLetters || !isInsideWord(offset)
+    }
+
+    // the word iterator counts a closing apostrophe or hyphen as part of the word, as in dogs', and then
+    // has no boundary before it
+    private fun endsWithConnector(offset: Int, connector: Int): Boolean {
+        val connectorStart = offset - Character.charCount(connector)
+        return connector in connectors && connectorStart > 0
+            && isWordChar(text.codePointBefore(connectorStart)) && !words.isBoundary(connectorStart)
     }
 
     // between two letters, or next to an apostrophe or hyphen inside a word, as in don't or e-mail

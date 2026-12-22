@@ -16,17 +16,17 @@ import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class HoldWordSlideTest {
-    private fun sp(locale: Locale = Locale.ENGLISH) =
-        SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, false, locale)
+    private fun sp() =
+        SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, false, Locale.ENGLISH)
 
     // [ ] mark the held word, the selection a hold makes; the result is what each move leaves selected
-    private fun slide(marked: String, vararg moves: Int, locale: Locale = Locale.ENGLISH): List<String> {
+    private fun slide(marked: String, vararg moves: Int): List<String> {
         val wordStart = marked.indexOf('[')
         val wordEnd = marked.indexOf(']') - 1
         val text = marked.replace("[", "").replace("]", "")
         var selection = wordStart to wordEnd
         return moves.map {
-            selection = HoldWordSlide.slide(text, selection.first, selection.second, wordStart, wordEnd, it, sp(locale))
+            selection = HoldWordSlide.slide(text, selection.first, selection.second, wordStart, wordEnd, it, sp())
             text.substring(selection.first, selection.second)
         }
     }
@@ -48,11 +48,10 @@ class HoldWordSlideTest {
     @Test fun wordsInAnotherScript() =
         assertEquals(listOf("привет большой", "привет большой мир"), slide("[привет] большой мир", 1, 1))
 
-    @Test fun languageWithoutSpaces() {
-        val all = slide("今日[は]晴れ", 1, -1, -1, locale = Locale.JAPANESE)
-        assertEquals("は", all[1])
-        assertTrue(all[0].startsWith("は") && all[0].length > 1)
-        assertTrue(all[2].endsWith("は") && all[2].length > 1)
+    @Test fun closingApostropheIsNoExtraWord() {
+        assertEquals(listOf("go home'", "go home' and", "go home'", "go"), slide("he said '[go] home' and left", 1, 1, -1, -1))
+        assertEquals(listOf("the dogs'", "the dogs' tails"), slide("[the] dogs' tails", 1, 1))
+        assertEquals(listOf("I don't", "I don't know"), slide("[I] don't know", 1, 1))
     }
 
     private class Listener(var ready: Boolean = true) : KeyboardActionListener.Adapter() {

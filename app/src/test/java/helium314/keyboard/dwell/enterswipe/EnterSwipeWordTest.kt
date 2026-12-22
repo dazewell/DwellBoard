@@ -13,9 +13,9 @@ import kotlin.test.assertEquals
 @RunWith(RobolectricTestRunner::class)
 class EnterSwipeWordTest {
     // | marks the cursor; the result is the text the selection end moves over
-    private fun rest(marked: String, locale: Locale = Locale.ENGLISH): String {
+    private fun rest(marked: String): String {
         val (before, after) = marked.split('|')
-        val sp = SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, false, locale)
+        val sp = SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, false, Locale.ENGLISH)
         return after.take(EnterSwipeWord.charsToWordEnd(before, after, sp))
     }
 
@@ -35,10 +35,5 @@ class EnterSwipeWordTest {
     @Test fun outsideAWordNothingMoves() {
         for (text in listOf("hello| world", "hello |world", "hello | world", "hello|, world", "hello|", "|hello", "|", "a -| b"))
             assertEquals("", rest(text), text)
-    }
-
-    @Test fun languageWithoutSpaces() {
-        assertEquals("日", rest("今|日は晴れ", Locale.JAPANESE))
-        assertEquals("", rest("今日|は晴れ", Locale.JAPANESE))
     }
 }

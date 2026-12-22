@@ -29,7 +29,7 @@ class HoldWordSlide {
         active = false
     }
 
-    /** Returns whether the move belongs to this slide. A word takes two steps of [stepPx], as in enter swipe. */
+    /** Returns whether the move belongs to this slide. Every word takes two steps of [stepPx]. */
     fun onMove(x: Int, stepPx: Int, listener: KeyboardActionListener): Boolean {
         if (!active) return false
         // the finger may have drifted during the hold, so count from the first move after it
