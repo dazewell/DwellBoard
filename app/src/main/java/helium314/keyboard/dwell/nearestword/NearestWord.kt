@@ -51,7 +51,11 @@ object NearestWord {
         // looked up before the letter check, because a keycap emoji starts with a digit
         val before = emojiEndingAt(text, cursor)
         val after = emojiStartingAt(text, cursor)
-        if (before == null && cursor > 0 && isWordChar(Character.codePointBefore(text, cursor))) return null
+        // a word can end in accents or vowel signs, as in Hindi
+        var letterEnd = cursor
+        while (letterEnd > 0 && isMark(Character.codePointBefore(text, letterEnd)))
+            letterEnd -= Character.charCount(Character.codePointBefore(text, letterEnd))
+        if (before == null && letterEnd > 0 && isWordChar(Character.codePointBefore(text, letterEnd))) return null
         if (after == null && cursor < text.length && isWordChar(Character.codePointAt(text, cursor))) return null
         return before ?: after
     }
@@ -77,4 +81,9 @@ object NearestWord {
         iterator.getTouchedWordBounds(offset).takeIf { it.first < it.second }
 
     private fun isWordChar(codePoint: Int) = Character.isLetterOrDigit(codePoint)
+
+    private fun isMark(codePoint: Int) = when (Character.getType(codePoint).toByte()) {
+        Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
+        else -> false
+    }
 }

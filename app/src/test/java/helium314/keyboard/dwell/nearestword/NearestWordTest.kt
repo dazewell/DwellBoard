@@ -15,9 +15,9 @@ import kotlin.test.assertNull
 
 @RunWith(RobolectricTestRunner::class)
 class NearestWordTest {
-    private val sp get() =
-        SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, false, Locale.ROOT)
-    private val iterator get() = WordBreakIterator.getForSpacingAndPunctuations(sp)
+    private fun sp(urlDetection: Boolean) =
+        SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, urlDetection, Locale.ROOT)
+    private val iterator get() = WordBreakIterator.getForSpacingAndPunctuations(sp(false))
 
     // | marks the cursor; the result is the selected text
     private fun nearest(marked: String): String? {
@@ -28,9 +28,10 @@ class NearestWordTest {
     }
 
     // the whole action, including the word the cursor touches
-    private fun selected(marked: String): String {
+    private fun selected(marked: String, urlDetection: Boolean = false): String {
         val cursor = marked.indexOf('|')
-        return NearestWord.find(TextAtCursor(marked.removeRange(cursor, cursor + 1), cursor), sp).word.toString()
+        val text = TextAtCursor(marked.removeRange(cursor, cursor + 1), cursor)
+        return NearestWord.find(text, sp(urlDetection)).word.toString()
     }
 
     @Test fun takesTheWordBeforeAfterASpace() = assertEquals("hello", nearest("hello |"))
@@ -47,6 +48,7 @@ class NearestWordTest {
         assertEquals("😀", selected("hello |😀"))
         assertEquals("😀", selected("|😀 hello"))
         assertEquals("😀", selected("great.😀|"))
+        assertEquals("😀", selected("great.😀|", urlDetection = true))
         assertEquals("😀", selected("great. 😀|"))
     }
 
@@ -66,6 +68,7 @@ class NearestWordTest {
         assertEquals("hello", selected("hello|😀"))
         assertEquals("hello", selected("😀|hello"))
         assertEquals("hello", selected("😀 hel|lo 😀"))
+        assertEquals("cafe\u0301", selected("cafe\u0301|😀"))
     }
 
     @Test fun emojiOfSeveralCodePointsStaysWhole() {
