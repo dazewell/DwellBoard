@@ -120,7 +120,7 @@ Sets how far you slide per step of delete swipe and enter swipe, separately for 
 
 ### Whole-word swipe steps <!-- #word-swipe-steps -->
 
-In Words mode, delete swipe and enter swipe step from one word to the next: sliding left from "hello world" selects "world", then "hello world", never " world" alone. Spaces and punctuation go along with the word before them. Always on whenever either swipe is set to Words.
+In Words mode, delete swipe and enter swipe step from one word to the next: sliding left from "hello world" selects "world", then "hello world", never " world" alone. Spaces and punctuation go along with the word before them. Enter swipe started inside a word takes the whole word, including the part after the cursor. Always on whenever either swipe is set to Words.
 
 ### Same distance for every word <!-- #even-word-steps -->
 
@@ -129,6 +129,10 @@ In Words mode, makes every word of delete swipe and enter swipe take the same fi
 ### Hold enter and space <!-- #hold-enter --> <!-- #hold-space -->
 
 Holding enter or space can run one action instead of its usual long press: clipboard, emoji, select all, copy, cut, paste, undo, or nothing. "Select all, then copy" and "Select word, then copy" select on one hold and copy on the next; "Copy or paste" copies a selection, otherwise pastes. A hint icon shows what the next hold does. Settings: Advanced → "Hold enter" and "Hold space", unchanged by default.
+
+### Slide after a hold to select more words <!-- #hold-word-slide -->
+
+When holding space or enter selects a word, keep the finger down and slide left or right to add whole words on that side. Sliding back takes them off again, down to the first word. Always on when "Hold space" or "Hold enter" is set to "Select word, then copy".
 
 ### Select word picks the nearest word <!-- #nearest-word -->
 
