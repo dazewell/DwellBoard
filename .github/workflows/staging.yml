@@ -103,12 +103,12 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set build version suffix
         # Read by app/build.gradle.kts: versionName becomes e.g.
-        # 4.3-beta2-dev.57+1a2b3c4d. The SHA shows which commit it is; the run
-        # number orders builds for update checkers (Obtainium, ObtainX). PR and
-        # manual builds need it as much as dev pushes do: one installed without
-        # it cannot be compared with the next dev release. All events share this
-        # workflow's counter and the same `dev.` label, so the dev build that
-        # lands after a PR build always has the higher number.
+        # 4.3-beta2.57+1a2b3c4d. The SHA shows which commit it is; the run number
+        # orders builds for update checkers (Obtainium, ObtainX). PR and manual
+        # builds need it as much as dev pushes do: one installed without it
+        # cannot be compared with the next dev release. All events share this
+        # workflow's counter, so the dev build that lands after a PR build always
+        # has the higher number.
         run: |
           echo "DWELL_BUILD_SHA=${BUILT_SHA::8}" >> "$GITHUB_ENV"
           echo "DWELL_BUILD_NUMBER=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
@@ -200,7 +200,7 @@ jobs:
           gh release upload staging out/DwellBoard.apk -R "$REPO" --clobber
       - name: Publish versioned dev release
         # Push to dev only: one release per build, tagged with the APK's own
-        # versionName (e.g. 4.3-beta1-dev.57+1a2b3c4d) and marked latest, so an
+        # versionName (e.g. 4.3-beta2.57+1a2b3c4d) and marked latest, so an
         # update checker sees a new version on every push and the installed
         # versionName matches the tag exactly. `staging` stays a pre-release, so
         # it is never picked as latest.
@@ -212,14 +212,16 @@ jobs:
           set -e
           AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)aapt2
           VERSION=$("$AAPT2" dump badging "$APK" | grep -o "versionName='[^']*'" | head -n 1 | cut -d"'" -f2)
-          case "$VERSION" in *-dev.*) ;; *) echo "::error::unexpected versionName '$VERSION'"; exit 1 ;; esac
+          case "$VERSION" in *"$DWELL_BUILD_NUMBER+$DWELL_BUILD_SHA") ;; *) echo "::error::unexpected versionName '$VERSION'"; exit 1 ;; esac
           cp "$APK" "out/DwellBoard-$VERSION.apk"
           gh release create "$VERSION" "out/DwellBoard-$VERSION.apk" -R "$REPO" \
             --target "$GITHUB_SHA" --latest --title "DwellBoard $VERSION" \
             --notes "Build of \`dev\` at ${GITHUB_SHA::8}."
       - name: Prune old dev releases
         # Keep the 10 newest versioned dev releases (and their tags). Only tags
-        # containing -dev. are touched, so `staging` and any real release stay.
+        # ending in a build number and commit (4.3-beta2.57+1a2b3c4d, or the older
+        # 4.3-beta2-dev.57+1a2b3c4d) are touched, so `staging` and any real
+        # release stay.
         # A failed prune never fails the build; the next push retries it.
         if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
         continue-on-error: true
@@ -229,7 +231,7 @@ jobs:
         run: |
           set -e
           gh api "repos/$REPO/releases" --paginate \
-            --jq '.[] | select(.tag_name | contains("-dev.")) | "\(.created_at) \(.tag_name)"' \
+            --jq '.[] | select(.tag_name | test("[.-][0-9]+[+][0-9a-f]{8}$")) | "\(.created_at) \(.tag_name)"' \
             | sort -r | tail -n +11 | cut -d' ' -f2 \
             | while read -r TAG; do
                 echo "Deleting release $TAG"

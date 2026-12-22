@@ -38,8 +38,10 @@ android {
         versionCode = 4301
         versionName = "4.3-beta2"
         // DwellBoard: staging.yml sets DWELL_BUILD_SHA so each CI build shows which commit it is (About screen, app info), and
-        // DWELL_BUILD_NUMBER so update checkers can order any two of them (e.g. 4.3-beta2-dev.57+1a2b3c4d). Both unset locally.
-        versionNameSuffix = (System.getenv("DWELL_BUILD_NUMBER")?.takeIf { it.isNotBlank() }?.let { "-dev.$it" } ?: "") +
+        // DWELL_BUILD_NUMBER so update checkers can order any two of them. Both unset locally. ObtainX gives up on a second label after "beta2",
+        // so the number continues that label (4.3-beta2.57+1a2b3c4d); without one it is a revision (4.3-57+1a2b3c4d), which sorts after the betas.
+        versionNameSuffix = (System.getenv("DWELL_BUILD_NUMBER")?.takeIf { it.isNotBlank() }
+            ?.let { if ("-" in versionName.orEmpty()) ".$it" else "-$it" } ?: "") +
             (System.getenv("DWELL_BUILD_SHA")?.takeIf { it.isNotBlank() }?.let { "+$it" } ?: "")
         ndk {
             abiFilters.clear()
