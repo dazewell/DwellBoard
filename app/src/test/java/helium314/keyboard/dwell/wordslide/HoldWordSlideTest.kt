@@ -54,6 +54,11 @@ class HoldWordSlideTest {
         assertEquals(listOf("I don't", "I don't know"), slide("[I] don't know", 1, 1))
     }
 
+    @Test fun emojiIsAWord() {
+        assertEquals(listOf("😀 two", "😀", "one 😀"), slide("one [😀] two", 1, -1, -1))
+        assertEquals(listOf("two 😀", "two 😀😁"), slide("one [two] 😀😁", 1, 1))
+    }
+
     private class Listener(var ready: Boolean = true) : KeyboardActionListener.Adapter() {
         val steps = mutableListOf<Int>()
         override fun onSlideWordSelection(slide: HoldWordSlide, steps: Int): Boolean {

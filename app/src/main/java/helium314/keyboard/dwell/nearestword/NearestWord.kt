@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.dwell.nearestword
 
+import helium314.keyboard.compat.CompatBreakIterator
 import helium314.keyboard.latin.common.WordBreakIterator
+import helium314.keyboard.latin.common.isEmoji
 import helium314.keyboard.latin.settings.SpacingAndPunctuations
 import helium314.keyboard.latin.utils.TextAtCursor
 
 /**
  * Select word's target: the word at the cursor, or else the closest word on either side, so
  * "hello |" or "hello, |world" still selects something. A tie goes to the word before, the one
- * just typed.
+ * just typed. An emoji counts as a word of its own, as it does for word swipes.
  */
 object NearestWord {
     @JvmStatic
     fun find(text: TextAtCursor, spacingAndPunctuations: SpacingAndPunctuations): TextAtCursor.WordAtCursor {
+        // before the word iterator, which takes the emoji in "great.😀" for a part of a web address
+        touchedEmoji(text.text, text.cursorPosition)?.let { return text.WordAtCursor(it.first, it.second) }
         val iterator = WordBreakIterator.getForSpacingAndPunctuations(spacingAndPunctuations)
         val atCursor = text.getWordAtCursor(iterator)
         if (atCursor.start < atCursor.end) return atCursor
@@ -20,21 +24,54 @@ object NearestWord {
         return text.WordAtCursor(start, end)
     }
 
-    /** Bounds of the closest word to [cursor], or null when the text has none. */
+    /** Bounds of the closest word or emoji to [cursor], or null when the text has none. */
     fun bounds(text: CharSequence, cursor: Int, iterator: WordBreakIterator): Pair<Int, Int>? {
-        iterator.text = text
         var before = cursor
-        while (before > 0 && !isWordChar(Character.codePointBefore(text, before)))
+        var emojiBefore = emojiEndingAt(text, before)
+        while (before > 0 && emojiBefore == null && !isWordChar(Character.codePointBefore(text, before))) {
             before -= Character.charCount(Character.codePointBefore(text, before))
+            emojiBefore = emojiEndingAt(text, before)
+        }
         var after = cursor
-        while (after < text.length && !isWordChar(Character.codePointAt(text, after)))
+        var emojiAfter = emojiStartingAt(text, after)
+        while (after < text.length && emojiAfter == null && !isWordChar(Character.codePointAt(text, after))) {
             after += Character.charCount(Character.codePointAt(text, after))
-        val left = if (before > 0) wordAt(iterator, before) else null
-        val right = if (after < text.length) wordAt(iterator, after) else null
+            emojiAfter = emojiStartingAt(text, after)
+        }
+        iterator.text = text // only now, the emoji lookup may use the same underlying iterator
+        val left = emojiBefore ?: if (before > 0) wordAt(iterator, before) else null
+        val right = emojiAfter ?: if (after < text.length) wordAt(iterator, after) else null
         if (left == null) return right
         if (right == null) return left
         return if (cursor - before <= after - cursor) left else right
     }
+
+    /** The emoji at [cursor], unless the cursor touches a letter or digit, where the word wins. */
+    private fun touchedEmoji(text: CharSequence, cursor: Int): Pair<Int, Int>? {
+        // looked up before the letter check, because a keycap emoji starts with a digit
+        val before = emojiEndingAt(text, cursor)
+        val after = emojiStartingAt(text, cursor)
+        if (before == null && cursor > 0 && isWordChar(Character.codePointBefore(text, cursor))) return null
+        if (after == null && cursor < text.length && isWordChar(Character.codePointAt(text, cursor))) return null
+        return before ?: after
+    }
+
+    private fun emojiEndingAt(text: CharSequence, end: Int): Pair<Int, Int>? {
+        if (end <= 0) return null
+        val graphemes = CompatBreakIterator.graphemeInstance
+        graphemes.text = text
+        return emojiOrNull(text, graphemes.preceding(end), end)
+    }
+
+    private fun emojiStartingAt(text: CharSequence, start: Int): Pair<Int, Int>? {
+        if (start >= text.length) return null
+        val graphemes = CompatBreakIterator.graphemeInstance
+        graphemes.text = text
+        return emojiOrNull(text, start, graphemes.following(start))
+    }
+
+    private fun emojiOrNull(text: CharSequence, start: Int, end: Int): Pair<Int, Int>? =
+        if (start in 0..<end && isEmoji(text.substring(start, end))) start to end else null
 
     private fun wordAt(iterator: WordBreakIterator, offset: Int): Pair<Int, Int>? =
         iterator.getTouchedWordBounds(offset).takeIf { it.first < it.second }
