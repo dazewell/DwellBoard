@@ -128,6 +128,7 @@ public interface KeyboardActionListener {
     default void onMoveEnterPointer(int steps) {} // DwellBoard: #enter-swipe
     default boolean hasSelection() { return false; } // DwellBoard: #hold-enter
     default boolean hasHeldSelection() { return false; } // DwellBoard: #hold-word-slide, whether a hold on space made the selection
+    default boolean dropHeldSelection() { return false; } // DwellBoard: #space-unselect, returns whether there was one
     // DwellBoard: #hold-word-slide, returns false while there is no word selection to change yet
     default boolean onSlideWordSelection(helium314.keyboard.dwell.wordslide.HoldWordSlide slide, int steps) { return true; }
     void resetMetaState();

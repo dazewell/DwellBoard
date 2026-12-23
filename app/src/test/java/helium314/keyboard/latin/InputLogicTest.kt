@@ -14,6 +14,8 @@ import helium314.keyboard.ShadowInputMethodService.Companion.selectedText
 import helium314.keyboard.ShadowInputMethodService.Companion.selectionEnd
 import helium314.keyboard.ShadowInputMethodService.Companion.selectionStart
 import helium314.keyboard.ShadowLocaleManagerCompat
+import helium314.keyboard.dwell.wordslide.HeldSelection
+import helium314.keyboard.dwell.wordslide.HoldWordSlide
 import helium314.keyboard.event.Event
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.MainKeyboardView
@@ -1078,6 +1080,33 @@ class InputLogicTest {
         assertEquals(5, cursor)
         latinIME.mKeyboardActionListener.onHorizontalSpaceSwipe(1)
         assertEquals(5, cursor)
+    }
+
+    @Test fun `a selection held on space goes on with a new slide and is dropped without changing the text`() {
+        val listener = latinIME.mKeyboardActionListener
+        setText("one two three")
+        setCursorPosition(5)
+        assertEquals(false, listener.dropHeldSelection())
+        HeldSelection.hold {
+            latinIME.onEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, KeyCode.CLIPBOARD_SELECT_WORD, 0,
+                Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
+        }
+        latinIME.onUpdateSelection(5, 5, 4, 7, -1, -1) // the shadow doesn't report it
+        handleMessages()
+        assertEquals("two", selectedText)
+        assertEquals(true, listener.hasHeldSelection())
+
+        listener.onSlideWordSelection(HoldWordSlide().apply { resume(0) }, 1)
+        handleMessages()
+        assertEquals("two three", selectedText)
+
+        assertEquals(true, listener.dropHeldSelection())
+        handleMessages()
+        assertEquals("one two three", text)
+        assertEquals(13, cursor)
+
+        setCursorPosition(4, 13) // the same text selected in the app
+        assertEquals(false, listener.hasHeldSelection())
     }
 
     private fun spaceSwipe(steps: Int) {

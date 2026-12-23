@@ -81,6 +81,7 @@ object HoldKeys {
     /** Redraws a key when a smart choice's hint would change, i.e. a selection appeared or went. */
     @JvmStatic
     fun onSelectionUpdate(hadSelection: Boolean, hasSelection: Boolean, view: KeyboardView?) {
+        if (hadSelection && !hasSelection) HeldSelection.clear() // the same text selected again is not held
         if (hadSelection == hasSelection || view == null) return
         val keyboard = view.keyboard ?: return
         for (code in intArrayOf(Constants.CODE_ENTER, KeyCode.SHIFT_ENTER, Constants.CODE_SPACE))

@@ -132,7 +132,7 @@ Holding enter or space can run one action instead of its usual long press: clipb
 
 ### Slide after a hold to select more words <!-- #hold-word-slide --> <!-- #space-unselect -->
 
-When holding space or enter selects a word, keep the finger down and slide left or right to add whole words; sliding back takes them off. After a hold on space, later slides on space go on selecting, and a tap on space only unselects, with the cursor at the end. Always on when "Hold space" or "Hold enter" is set to "Select word, then copy".
+When holding space or enter selects a word, keep the finger down and slide left or right to add whole words; sliding back takes them off. After a hold on space, later slides on space go on selecting, and sliding up or down on space only unselects. Always on when "Hold space" or "Hold enter" is set to "Select word, then copy".
 
 ### Select word picks the nearest word <!-- #nearest-word -->
 

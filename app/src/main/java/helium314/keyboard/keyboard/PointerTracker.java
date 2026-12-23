@@ -962,6 +962,13 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
 
             // Vertical movement
             int stepsY = dY / sPointerStep;
+            // DwellBoard: #space-unselect, instead of the swipe action, and the rest of this touch does nothing
+            if (stepsY != 0 && abs(dX) < abs(dY) && !mInHorizontalSwipe && !mInVerticalSwipe && sListener.dropHeldSelection()) {
+                sTimerProxy.cancelKeyTimersOf(this);
+                mInVerticalSwipe = true; // so the release types no space
+                cancelTrackingForAction();
+                return;
+            }
             // DwellBoard: #vertical-cursor-guard, an up/down cursor swipe the field can't use stays a space tap or horizontal swipe
             if (stepsY != 0 && abs(dX) < abs(dY) && !mInHorizontalSwipe && (mInVerticalSwipe
                     || sv.mSpaceSwipeVertical != KeyboardActionListener.SwipeAction.MOVE_CURSOR || sListener.allowsVerticalCursorSwipe())) {
