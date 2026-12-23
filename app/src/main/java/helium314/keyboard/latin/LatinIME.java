@@ -967,6 +967,7 @@ public class LatinIME extends InputMethodService implements
         mInputLogic.finishInput();
         // DwellBoard: release undo text when input stops; swipes also call finishInput but keep it.
         mInputLogic.mConnection.clearKeyboardUndo();
+        helium314.keyboard.dwell.wordslide.HeldSelection.clear(); // DwellBoard: #hold-word-slide, its positions mean nothing in another field
         mKeyboardActionListener.resetMetaState();
     }
 

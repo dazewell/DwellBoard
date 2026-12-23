@@ -98,4 +98,15 @@ class HoldWordSlideTest {
         slide.onMove(79, 10, listener)
         assertEquals(listOf(-1), listener.steps)
     }
+
+    @Test fun aNewTouchGoesOnFromWhereItWentDown() {
+        val slide = HoldWordSlide()
+        val listener = Listener()
+        slide.onHold(KeyCode.CLIPBOARD_SELECT_WORD)
+        slide.onMove(100, 10, listener)
+        slide.stop()
+        slide.resume(300)
+        for (x in listOf(310, 320, 279)) assertTrue(slide.onMove(x, 10, listener))
+        assertEquals(listOf(1, -2), listener.steps)
+    }
 }

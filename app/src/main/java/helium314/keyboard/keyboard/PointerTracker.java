@@ -769,7 +769,8 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         final SettingsValues sv = Settings.getValues();
         return switch (code) {
             case Constants.CODE_SPACE -> sv.mSpaceSwipeHorizontal != KeyboardActionListener.SwipeAction.NONE
-                    || sv.mSpaceSwipeVertical != KeyboardActionListener.SwipeAction.NONE;
+                    || sv.mSpaceSwipeVertical != KeyboardActionListener.SwipeAction.NONE
+                    || sListener.hasHeldSelection(); // DwellBoard: #hold-word-slide, the next slide needs no swipe action
             case KeyCode.DELETE -> sv.mDeleteSwipe > 0;
             case Constants.CODE_ENTER, KeyCode.SHIFT_ENTER -> sv.mEnterSwipe > 0; // DwellBoard: #enter-swipe
             default -> false;
@@ -980,6 +981,12 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                 if (!mInHorizontalSwipe) {
                     sTimerProxy.cancelKeyTimersOf(this);
                     mInHorizontalSwipe = true;
+                    // DwellBoard: #hold-word-slide, goes on selecting instead of the swipe action; onMoveEvent passes it all later moves
+                    if (sListener.hasHeldSelection()) {
+                        mHoldWordSlide.resume(mStartX);
+                        mHoldWordSlide.onMove(x, sPointerStep, sListener);
+                        return;
+                    }
                 } else if (oneShotSwipe(sv.mSpaceSwipeHorizontal)) return;
                 if (sListener.onHorizontalSpaceSwipe(stepsX)) {
                     mStartX += stepsX * sPointerStep;
@@ -1206,7 +1213,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         if (holdCode != helium314.keyboard.dwell.holdaction.HoldAction.SHOW_POPUP) {
             sListener.onLongPressKey(code);
             cancelKeyTracking(); // same order as the no-panel popup key below
-            helium314.keyboard.dwell.holdaction.HoldKeys.send(holdCode, sListener);
+            helium314.keyboard.dwell.holdaction.HoldKeys.send(code, holdCode, sListener);
             mHoldWordSlide.onHold(holdCode); // DwellBoard: #hold-word-slide
             return;
         }
