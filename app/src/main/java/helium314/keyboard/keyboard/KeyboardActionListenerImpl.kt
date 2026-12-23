@@ -105,6 +105,8 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     }
 
     override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
+        // DwellBoard: #space-unselect - before InputLogic, where a space would replace the selected text
+        if (primaryCode == Constants.CODE_SPACE && hasHeldSelection()) return dropHeldSelection()
         when (primaryCode) {
             // DwellBoard: #resize-mode - returns before InputLogic, which would drop the state for reverting an autocorrection
             KeyCode.DWELL_RESIZE -> return helium314.keyboard.dwell.resize.ResizeMode.toggle()
@@ -280,6 +282,15 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         connection.setSelection(start, end)
         helium314.keyboard.dwell.wordslide.HeldSelection.onSlide(start, end)
         return true
+    }
+
+    // DwellBoard: #space-unselect, like a cursor swipe to the end of the selection
+    private fun dropHeldSelection() {
+        val end = connection.expectedSelectionEnd
+        inputLogic.setExpectCursorMove()
+        inputLogic.finishInput()
+        connection.setSelection(end, end)
+        inputLogic.restartSuggestionsOnWordTouchedByCursor(settings.current)
     }
 
     private fun moveSelectionStart(steps: Int, isSwipeWords: Boolean, wholeWord: helium314.keyboard.dwell.enterswipe.EnterSwipeWord? = null) {
