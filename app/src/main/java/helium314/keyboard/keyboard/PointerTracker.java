@@ -769,7 +769,8 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         final SettingsValues sv = Settings.getValues();
         return switch (code) {
             case Constants.CODE_SPACE -> sv.mSpaceSwipeHorizontal != KeyboardActionListener.SwipeAction.NONE
-                    || sv.mSpaceSwipeVertical != KeyboardActionListener.SwipeAction.NONE;
+                    || sv.mSpaceSwipeVertical != KeyboardActionListener.SwipeAction.NONE
+                    || sListener.hasHeldSelection(); // DwellBoard: #hold-word-slide, the next slide needs no swipe action
             case KeyCode.DELETE -> sv.mDeleteSwipe > 0;
             case Constants.CODE_ENTER, KeyCode.SHIFT_ENTER -> sv.mEnterSwipe > 0; // DwellBoard: #enter-swipe
             default -> false;
@@ -961,6 +962,13 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
 
             // Vertical movement
             int stepsY = dY / sPointerStep;
+            // DwellBoard: #space-unselect, instead of the swipe action, and the rest of this touch does nothing
+            if (stepsY != 0 && abs(dX) < abs(dY) && !mInHorizontalSwipe && !mInVerticalSwipe && sListener.dropHeldSelection()) {
+                sTimerProxy.cancelKeyTimersOf(this);
+                mInVerticalSwipe = true; // so the release types no space
+                cancelTrackingForAction();
+                return;
+            }
             // DwellBoard: #vertical-cursor-guard, an up/down cursor swipe the field can't use stays a space tap or horizontal swipe
             if (stepsY != 0 && abs(dX) < abs(dY) && !mInHorizontalSwipe && (mInVerticalSwipe
                     || sv.mSpaceSwipeVertical != KeyboardActionListener.SwipeAction.MOVE_CURSOR || sListener.allowsVerticalCursorSwipe())) {
@@ -980,6 +988,12 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                 if (!mInHorizontalSwipe) {
                     sTimerProxy.cancelKeyTimersOf(this);
                     mInHorizontalSwipe = true;
+                    // DwellBoard: #hold-word-slide, goes on selecting instead of the swipe action; onMoveEvent passes it all later moves
+                    if (sListener.hasHeldSelection()) {
+                        mHoldWordSlide.resume(mStartX);
+                        mHoldWordSlide.onMove(x, sPointerStep, sListener);
+                        return;
+                    }
                 } else if (oneShotSwipe(sv.mSpaceSwipeHorizontal)) return;
                 if (sListener.onHorizontalSpaceSwipe(stepsX)) {
                     mStartX += stepsX * sPointerStep;
@@ -1206,7 +1220,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         if (holdCode != helium314.keyboard.dwell.holdaction.HoldAction.SHOW_POPUP) {
             sListener.onLongPressKey(code);
             cancelKeyTracking(); // same order as the no-panel popup key below
-            helium314.keyboard.dwell.holdaction.HoldKeys.send(holdCode, sListener);
+            helium314.keyboard.dwell.holdaction.HoldKeys.send(code, holdCode, sListener);
             mHoldWordSlide.onHold(holdCode); // DwellBoard: #hold-word-slide
             return;
         }

@@ -10,7 +10,7 @@ import helium314.keyboard.latin.settings.SpacingAndPunctuations
 /**
  * After a hold selected a word, sliding the same finger grows the selection by whole words, to
  * the left or to the right. The held word always stays selected: sliding back shrinks to it, and
- * further on grows to the other side.
+ * further on grows to the other side. A later slide on space goes on with a [HeldSelection].
  */
 class HoldWordSlide {
     private var active = false
@@ -23,6 +23,13 @@ class HoldWordSlide {
         active = holdCode == KeyCode.CLIPBOARD_SELECT_WORD
         startX = null
         word = null
+    }
+
+    /** Goes on with the [HeldSelection] in a new touch that went down at [x]. */
+    fun resume(x: Int) {
+        active = true
+        startX = x
+        word = HeldSelection.word
     }
 
     fun stop() {

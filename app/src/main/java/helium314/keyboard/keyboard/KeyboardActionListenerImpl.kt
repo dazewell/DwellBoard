@@ -268,6 +268,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     override fun onMoveEnterPointer(steps: Int) = moveSelectionStart(steps, settings.current.mEnterSwipe == 2, enterSwipeWord)
     private val enterSwipeWord = helium314.keyboard.dwell.enterswipe.EnterSwipeWord(connection) // DwellBoard: #word-swipe-steps
     override fun hasSelection() = connection.hasSelection() // DwellBoard: #hold-enter
+    override fun hasHeldSelection() = helium314.keyboard.dwell.wordslide.HeldSelection.isSelected(connection) // DwellBoard: #hold-word-slide
 
     // DwellBoard: #hold-word-slide
     override fun onSlideWordSelection(slide: helium314.keyboard.dwell.wordslide.HoldWordSlide, steps: Int): Boolean {
@@ -277,6 +278,20 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         inputLogic.finishInput()
         performHapticFeedback(HapticEvent.GESTURE_MOVE)
         connection.setSelection(start, end)
+        helium314.keyboard.dwell.wordslide.HeldSelection.onSlide(start, end)
+        return true
+    }
+
+    // DwellBoard: #space-unselect, like a cursor swipe to the end of the selection
+    override fun dropHeldSelection(): Boolean {
+        if (!hasHeldSelection()) return false
+        helium314.keyboard.dwell.wordslide.HeldSelection.clear()
+        performHapticFeedback(HapticEvent.GESTURE_MOVE)
+        val end = connection.expectedSelectionEnd
+        inputLogic.setExpectCursorMove()
+        inputLogic.finishInput()
+        connection.setSelection(end, end)
+        inputLogic.restartSuggestionsOnWordTouchedByCursor(settings.current)
         return true
     }
 
