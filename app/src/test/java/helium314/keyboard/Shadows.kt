@@ -134,6 +134,9 @@ class ShadowInputMethodService {
         var composingEnd = -1
         var currentInputType = InputType.TYPE_CLASS_TEXT
         var rejectSelectionAfter = 0
+        // some editors, e.g. in Compose, still answer with the old selection until the batch edit ends
+        var selectAfterBatchEdit = false
+        private var pendingSelection: Pair<Int, Int>? = null
 
         // convenience for access
         val textBeforeCursor get() = text.substring(0, selectionStart)
@@ -154,6 +157,8 @@ class ShadowInputMethodService {
             composingEnd = -1
             currentInputType = InputType.TYPE_CLASS_TEXT
             rejectSelectionAfter = 0
+            selectAfterBatchEdit = false
+            pendingSelection = null
         }
     }
 
@@ -233,8 +238,15 @@ class ShadowInputMethodService {
         }
         // end a batch edit, but maybe there are multiple batch edits happening
         override fun endBatchEdit(): Boolean {
-            if (batchEdit > 0)
-                return --batchEdit == 0
+            if (batchEdit > 0) {
+                if (--batchEdit > 0) return false
+                pendingSelection?.let {
+                    selectionStart = it.first
+                    selectionEnd = it.second
+                }
+                pendingSelection = null
+                return true
+            }
             return false // returns true if there is still a batch edit ongoing
         }
         // should notify about cursor info containing composing text, selection, ...
@@ -246,6 +258,10 @@ class ShadowInputMethodService {
         }
         override fun setSelection(p0: Int, p1: Int): Boolean {
             if (rejectSelectionAfter > 0 && --rejectSelectionAfter == 0) return false
+            if (selectAfterBatchEdit && batchEdit > 0) {
+                pendingSelection = p0 to p1
+                return true
+            }
             selectionStart = p0
             selectionEnd = p1
             // todo: call InputMethodService.onUpdateSelection(int, int, int, int, int, int), but only after batch edit is done!

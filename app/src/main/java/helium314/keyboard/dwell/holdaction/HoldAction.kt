@@ -10,7 +10,7 @@ import helium314.keyboard.latin.utils.ToolbarKey
  * so other keys can get the same choice later.
  */
 enum class HoldAction {
-    POPUP, CLIPBOARD, EMOJI, SELECT_ALL_COPY, SELECT_WORD_COPY, COPY_PASTE,
+    POPUP, CLIPBOARD, EMOJI, SELECT_ALL_COPY, SELECT_WORD_COPY, COPY_PASTE, EXPAND_SELECTION,
     SELECT_ALL, COPY, CUT, PASTE, UNDO, NOTHING;
 
     companion object {
@@ -38,6 +38,7 @@ enum class HoldAction {
             SELECT_ALL_COPY -> if (hasSelection) KeyCode.CLIPBOARD_COPY else KeyCode.CLIPBOARD_SELECT_ALL
             SELECT_WORD_COPY -> if (hasSelection) KeyCode.CLIPBOARD_COPY else KeyCode.CLIPBOARD_SELECT_WORD
             COPY_PASTE -> if (hasSelection) KeyCode.CLIPBOARD_COPY else KeyCode.CLIPBOARD_PASTE
+            EXPAND_SELECTION -> KeyCode.DWELL_EXPAND_SELECTION
             SELECT_ALL -> KeyCode.CLIPBOARD_SELECT_ALL
             COPY -> KeyCode.CLIPBOARD_COPY
             CUT -> KeyCode.CLIPBOARD_CUT
@@ -50,7 +51,7 @@ enum class HoldAction {
             KeyCode.CLIPBOARD -> ToolbarKey.CLIPBOARD
             KeyCode.EMOJI -> ToolbarKey.EMOJI
             KeyCode.CLIPBOARD_SELECT_ALL -> ToolbarKey.SELECT_ALL
-            KeyCode.CLIPBOARD_SELECT_WORD -> ToolbarKey.SELECT_WORD
+            KeyCode.CLIPBOARD_SELECT_WORD, KeyCode.DWELL_EXPAND_SELECTION -> ToolbarKey.SELECT_WORD
             KeyCode.CLIPBOARD_COPY -> ToolbarKey.COPY
             KeyCode.CLIPBOARD_CUT -> ToolbarKey.CUT
             KeyCode.CLIPBOARD_PASTE -> ToolbarKey.PASTE

@@ -1109,6 +1109,55 @@ class InputLogicTest {
         assertEquals(false, listener.hasHeldSelection())
     }
 
+    private fun expandSelection() {
+        val oldStart = selectionStart
+        val oldEnd = selectionEnd
+        HeldSelection.hold {
+            latinIME.onEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, KeyCode.DWELL_EXPAND_SELECTION, 0,
+                Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
+        }
+        if (oldStart != selectionStart || oldEnd != selectionEnd) // the shadow doesn't report it
+            latinIME.onUpdateSelection(oldStart, oldEnd, selectionStart, selectionEnd, -1, -1)
+        handleMessages()
+    }
+
+    @Test fun `a slide right after expanding waits for the text field to report the selection`() {
+        val listener = latinIME.mKeyboardActionListener
+        setText("One two three. Four five")
+        setCursorPosition(4, 7)
+        val slide = HoldWordSlide()
+        latinIME.onEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, KeyCode.DWELL_EXPAND_SELECTION, 0,
+            Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
+        assertEquals("One two three.", selectedText)
+        assertEquals(false, listener.onSlideWordSelection(slide, 1))
+        latinIME.onUpdateSelection(4, 7, 0, 14, -1, -1)
+        handleMessages()
+        assertEquals(true, listener.onSlideWordSelection(slide, 1))
+        assertEquals("One two three. Four", selectedText)
+    }
+
+    private fun checkExpandSelection() {
+        val listener = latinIME.mKeyboardActionListener
+        setText("One. Say (two three) now.")
+        setCursorPosition(11)
+        for (expected in listOf("two", "two three", "(two three)", "Say (two three) now.", "One. Say (two three) now.", "One. Say (two three) now.")) {
+            expandSelection()
+            assertEquals(expected, selectedText)
+            assertEquals(true, listener.hasHeldSelection())
+        }
+        assertEquals(true, listener.dropHeldSelection())
+        handleMessages()
+        assertEquals("One. Say (two three) now.", text)
+        assertEquals(25, cursor)
+    }
+
+    @Test fun `expand selection grows with every hold and stays held for slides`() = checkExpandSelection()
+
+    @Test fun `expand selection grows in an editor that selects only after the batch edit`() {
+        ShadowInputMethodService.selectAfterBatchEdit = true
+        checkExpandSelection()
+    }
+
     private fun spaceSwipe(steps: Int) {
         latinIME.mKeyboardActionListener.onHorizontalSpaceSwipe(steps)
         handleMessages()

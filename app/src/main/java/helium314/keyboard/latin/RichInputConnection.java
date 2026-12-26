@@ -875,6 +875,12 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         mIC.setSelection(mExpectedSelStart - wordAtCursor.getNumberOfCharsBeforeCursor(), mExpectedSelStart + wordAtCursor.getNumberOfCharsAfterCursor());
     }
 
+    // DwellBoard: #expand-selection, unlike setSelection this waits for the app to report the selection before reading the
+    // text, because some editors still answer with the old one until the batch edit ends
+    public void selectRange(final int start, final int end) {
+        if (isConnected()) mIC.setSelection(start, end);
+    }
+
     public void copyText(final boolean getSelection) {
         CharSequence text = null;
         if (getSelection) {

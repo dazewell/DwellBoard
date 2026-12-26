@@ -27,7 +27,7 @@ object HeldSelection {
         }
     }
 
-    /** Select word is about to select [start]..[end], for a hold or for the toolbar key. */
+    /** Select word or expand selection is about to select [start]..[end], for a hold or for the toolbar key. */
     @JvmStatic
     fun onSelectWord(start: Int, end: Int) {
         word = if (holding && start < end) start to end else null

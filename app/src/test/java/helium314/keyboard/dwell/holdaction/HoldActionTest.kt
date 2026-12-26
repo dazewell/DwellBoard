@@ -34,6 +34,7 @@ class HoldActionTest {
         val expected = mapOf(
             HoldAction.CLIPBOARD to KeyCode.CLIPBOARD,
             HoldAction.EMOJI to KeyCode.EMOJI,
+            HoldAction.EXPAND_SELECTION to KeyCode.DWELL_EXPAND_SELECTION,
             HoldAction.SELECT_ALL to KeyCode.CLIPBOARD_SELECT_ALL,
             HoldAction.COPY to KeyCode.CLIPBOARD_COPY,
             HoldAction.CUT to KeyCode.CLIPBOARD_CUT,

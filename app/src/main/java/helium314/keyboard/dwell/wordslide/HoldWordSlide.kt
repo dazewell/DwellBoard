@@ -20,7 +20,7 @@ class HoldWordSlide {
 
     /** A hold just sent [holdCode]. */
     fun onHold(holdCode: Int) {
-        active = holdCode == KeyCode.CLIPBOARD_SELECT_WORD
+        active = selectsWords(holdCode)
         startX = null
         word = null
     }
@@ -53,12 +53,13 @@ class HoldWordSlide {
         if (!connection.hasSelection()) return null
         val start = connection.expectedSelectionStart
         val end = connection.expectedSelectionEnd
-        val (wordStart, wordEnd) = word ?: (start to end).also { word = it }
+        val (wordStart, wordEnd) = word ?: (start to end)
         if (start > wordStart || end < wordEnd) return null // something else changed the selection
         val before = connection.getTextBeforeCursor(CONTEXT, 0) ?: return null
         val selected = connection.getSelectedText(0) ?: return null
         val after = connection.getTextAfterCursor(CONTEXT, 0) ?: return null
-        if (selected.length != end - start) return null
+        if (selected.length != end - start) return null // the text field has not reported its selection yet
+        word = wordStart to wordEnd
         val offset = start - before.length
         val (newStart, newEnd) = slide("$before$selected$after", start - offset, end - offset,
             wordStart - offset, wordEnd - offset, steps, sp)
@@ -67,6 +68,10 @@ class HoldWordSlide {
 
     companion object {
         private const val CONTEXT = 1000 // where the text is cut off counts as a word end, so read well past a long URL
+
+        /** Whether a hold that sent [holdCode] leaves a selection that slides can grow. */
+        fun selectsWords(holdCode: Int) =
+            holdCode == KeyCode.CLIPBOARD_SELECT_WORD || holdCode == KeyCode.DWELL_EXPAND_SELECTION
 
         /** Moves the selection [start]..[end] in [text] by [steps] words around the word [wordStart]..[wordEnd]. */
         fun slide(
