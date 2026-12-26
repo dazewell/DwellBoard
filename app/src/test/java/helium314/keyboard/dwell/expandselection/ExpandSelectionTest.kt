@@ -94,11 +94,29 @@ class ExpandSelectionTest {
 
     @Test fun questionsEndASentence() = check("really? |yes| sure", "yes sure", "really? yes sure")
 
-    @Test fun emojiIsPartOfTheSentenceLikeAColon() {
-        check("Note: buy |milk| today", "Note: buy milk today")
-        check("Old. Good |job| 🎉 see you. Next.", "Good job 🎉 see you.", "Old. Good job 🎉 see you. Next.")
-        check("Old. Good job |🎉| see you. Next.", "Good job 🎉 see you.", "Old. Good job 🎉 see you. Next.")
+    @Test fun emojiEndsASentenceLikeADot() {
+        check("Hi. Good |job| 🎉 see you. Next.", "Good job 🎉", "Hi. Good job 🎉 see you. Next.")
+        check("Good job |🎉| see you.", "Good job 🎉", "Good job 🎉 see you.")
+        check("Good job 🎉 |see| you.", "see you.", "Good job 🎉 see you.")
+        check("Good |job|🎉see you", "Good job🎉", "Good job🎉see you")
+        check("Good |job| 1️⃣ see you", "Good job 1️⃣", "Good job 1️⃣ see you")
+        check("Hi. He said \"see |you| soon\" 🎉 today.",
+            "see you soon", "\"see you soon\"", "He said \"see you soon\" 🎉", "Hi. He said \"see you soon\" 🎉 today.")
     }
+
+    @Test fun emojisAndPunctuationInARowStayTogether() {
+        check("Good |job| 🎉👍🏽 ❤️ see you", "Good job 🎉👍🏽 ❤️", "Good job 🎉👍🏽 ❤️ see you")
+        check("Good |job| 🎉! see you", "Good job 🎉!", "Good job 🎉! see you")
+        check("Good |job|. 🎉 see you", "Good job. 🎉", "Good job. 🎉 see you")
+        check("Good |job| 🎉\"see you\"", "Good job 🎉", "Good job 🎉\"see you\"")
+    }
+
+    @Test fun emojiInsideQuotesDoesNotSplitTheSentenceAround() = check("He said \"see |you| 🎉\" today. Bye.",
+        "see you 🎉", "\"see you 🎉\"", "He said \"see you 🎉\" today.", "He said \"see you 🎉\" today. Bye.")
+
+    @Test fun signsUsedLikeLettersEndNoSentence() = check("Buy |Lego|™ now © 2026", "Buy Lego™ now © 2026")
+
+    @Test fun colonEndsNoSentence() = check("Note: buy |milk| today", "Note: buy milk today")
 
     @Test fun emojiAfterASentenceBelongsToIt() {
         check("Good |job|! 🎉👍🏽 Next one.", "Good job! 🎉👍🏽", "Good job! 🎉👍🏽 Next one.")

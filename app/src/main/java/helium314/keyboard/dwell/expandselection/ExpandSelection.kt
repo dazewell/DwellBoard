@@ -102,34 +102,50 @@ object ExpandSelection {
     private fun List<Range>.cutBy(position: Int) = any { it.start < position && position < it.end }
 
     /**
-     * Where sentences end in [line]. BreakIterator would do most of this, but it gives the emoji in
-     * "Done. 🎉 Next" to the next sentence. An emoji alone ends none, just like a colon.
+     * Where sentences end in [line]. BreakIterator would do most of this, but to it an emoji ends
+     * nothing. Here it does like a period, and one after a finished sentence belongs to that one.
      */
     private fun sentenceEnds(text: String, line: Range, pairs: List<Range>, sp: SpacingAndPunctuations) = sequence {
         var i = line.start
         while (i < line.end) {
-            if (!isTerminator(text[i], sp)) {
+            var pos = i
+            var next = i // pos, or the end of the spaces after it
+            var hasEmoji = false
+            var closed = false // by a quote or bracket after the last emoji
+            while (pos < line.end) {
+                val emojiEnd = emojiEnd(text, next)?.takeIf { it <= line.end }
+                if (emojiEnd != null) {
+                    pos = emojiEnd
+                    hasEmoji = true
+                    closed = false
+                } else if (isTerminator(text[pos], sp)) {
+                    pos++
+                } else if (pos > i && text[pos] in CLOSING && pairs.none { it.start == pos }) {
+                    pos++
+                    closed = closed || pairs.any { it.end == pos }
+                } else break
+                next = skipSpaces(text, pos, line.end)
+            }
+            if (pos == i) {
                 i++
                 continue
             }
-            var pos = i
-            while (pos < line.end && isTerminator(text[pos], sp)) pos++
-            val last = text[pos - 1]
+            val last = text.substring(i, pos).trimEnd { it in CLOSING }.last()
             i = pos
-            while (pos < line.end && text[pos] in CLOSING) pos++
-            val closed = pairs.any { it.end in i + 1..pos }
-            var next = skipSpaces(text, pos, line.end)
-            var emojiEnd = NearestWord.emojiStartingAt(text, next)?.second
-            val spaced = next > pos || next == line.end || emojiEnd != null || last in WIDE_TERMINATORS
-            while (emojiEnd != null && emojiEnd <= line.end) {
-                pos = emojiEnd
-                next = skipSpaces(text, pos, line.end)
-                emojiEnd = NearestWord.emojiStartingAt(text, next)?.second
-            }
+            val spaced = next > pos || next == line.end || hasEmoji || last in WIDE_TERMINATORS
             // "e.g. this", "wait... what" and "“Stop!” he said" go on
-            val goesOn = next < line.end && text[next].isLowerCase() && (closed || last == '.' || last == '…')
+            val goesOn = next < line.end && text[next].isLowerCase() && (closed || !hasEmoji && (last == '.' || last == '…'))
             if (spaced && !goesOn) yield(pos)
         }
+    }
+
+    /** The end of the emoji at [start]. Looks closer only at what may be one, as this runs for every character. */
+    private fun emojiEnd(text: String, start: Int): Int? {
+        val c = text.getOrNull(start) ?: return null
+        val isKeycap = text.getOrNull(start + 1).let { it == '\uFE0F' || it == '\u20E3' }
+        // below are © and ™, which count as emojis too but are used like letters
+        if (!isKeycap && (c < '\u2300' || c.isLetterOrDigit())) return null
+        return NearestWord.emojiStartingAt(text, start)?.second
     }
 
     private fun isTerminator(c: Char, sp: SpacingAndPunctuations) =

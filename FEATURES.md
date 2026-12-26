@@ -136,7 +136,7 @@ When holding space or enter selects a word, keep the finger down and slide left 
 
 ### Expand selection <!-- #expand-selection -->
 
-A choice for holding enter or space. The first hold selects the closest word, and each hold after it grows the selection: the sentence, the line, the paragraph, all text. Inside quotes or brackets it first takes the text between them, then the quotes or brackets too. Emojis count as part of the sentence. Settings: Advanced → "Hold enter" or "Hold space" → "Expand selection".
+A choice for holding enter or space. The first hold selects the closest word, and each hold after it grows the selection: the sentence, the line, the paragraph, all text. Inside quotes or brackets it first takes the text between them, then the quotes or brackets too. An emoji ends a sentence like a period does. Settings: Advanced → "Hold enter" or "Hold space" → "Expand selection".
 
 ### Select word picks the nearest word <!-- #nearest-word -->
 
