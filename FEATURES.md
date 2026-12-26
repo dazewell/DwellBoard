@@ -128,7 +128,7 @@ In Words mode, makes every word of delete swipe and enter swipe take the same fi
 
 ### Hold enter and space <!-- #hold-enter --> <!-- #hold-space -->
 
-Holding enter or space can run one action instead of its usual long press: clipboard, emoji, select all, expand selection, copy, cut, paste, undo, or nothing. "Select all, then copy" and "Select word, then copy" select on one hold and copy on the next; "Copy or paste" copies a selection, otherwise pastes. A hint icon shows what the next hold does. Settings: Advanced → "Hold enter" and "Hold space", unchanged by default.
+Holding enter or space can run one action instead of its usual long press: clipboard, emoji, select all, expand selection, copy, cut, paste, undo, or nothing. "Select all, then copy" and "Select word, then copy" select on one hold and copy on the next; "Copy or paste" copies a selection, otherwise pastes. A hint icon shows the next action. Settings: Advanced → "Hold enter" and "Hold space", unchanged by default.
 
 ### Slide after a hold to select more words <!-- #hold-word-slide --> <!-- #space-unselect -->
 
