@@ -3,6 +3,7 @@ package helium314.keyboard.dwell.holdaction
 
 import android.graphics.drawable.Drawable
 import helium314.keyboard.dwell.wordslide.HeldSelection
+import helium314.keyboard.dwell.wordslide.HoldWordSlide
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.KeyboardView
 import helium314.keyboard.keyboard.KeyboardActionListener
@@ -42,7 +43,7 @@ object HoldKeys {
     @JvmStatic
     fun send(code: Int, holdCode: Int, listener: KeyboardActionListener) {
         if (holdCode == HoldAction.NO_ACTION) return
-        if (code == Constants.CODE_SPACE && holdCode == KeyCode.CLIPBOARD_SELECT_WORD)
+        if (code == Constants.CODE_SPACE && HoldWordSlide.selectsWords(holdCode))
             HeldSelection.hold { press(holdCode, listener) }
         else press(holdCode, listener)
     }

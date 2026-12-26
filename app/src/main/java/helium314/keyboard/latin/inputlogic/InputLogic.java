@@ -833,6 +833,10 @@ public final class InputLogic {
             case KeyCode.CLIPBOARD_SELECT_WORD:
                 mConnection.selectWord(sv.mSpacingAndPunctuations);
                 break;
+            case KeyCode.DWELL_EXPAND_SELECTION: // DwellBoard: #expand-selection
+                if (mConnection.hasSelection()) finishInput(); // setSelection skips the reset that a selection reported by the app gets
+                helium314.keyboard.dwell.expandselection.ExpandSelection.run(mConnection, sv.mSpacingAndPunctuations);
+                break;
             case KeyCode.CLIPBOARD_COPY:
                 mConnection.copyText(true);
                 break;

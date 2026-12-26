@@ -67,7 +67,7 @@ object NearestWord {
         return emojiOrNull(text, graphemes.preceding(end), end)
     }
 
-    private fun emojiStartingAt(text: CharSequence, start: Int): Pair<Int, Int>? {
+    fun emojiStartingAt(text: CharSequence, start: Int): Pair<Int, Int>? {
         if (start >= text.length) return null
         val graphemes = CompatBreakIterator.graphemeInstance
         graphemes.text = text
