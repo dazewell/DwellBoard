@@ -1109,6 +1109,32 @@ class InputLogicTest {
         assertEquals(false, listener.hasHeldSelection())
     }
 
+    @Test fun `expand selection grows with every hold and stays held for slides`() {
+        val listener = latinIME.mKeyboardActionListener
+        val hold = {
+            HeldSelection.hold {
+                latinIME.onEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, KeyCode.DWELL_EXPAND_SELECTION, 0,
+                    Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
+            }
+            handleMessages()
+        }
+        setText("One. Say (two three) now.")
+        setCursorPosition(11)
+        hold()
+        latinIME.onUpdateSelection(11, 11, 10, 13, -1, -1) // the shadow doesn't report it
+        handleMessages()
+        assertEquals("two", selectedText)
+        for (expected in listOf("two three", "(two three)", "Say (two three) now.", "One. Say (two three) now.", "One. Say (two three) now.")) {
+            hold()
+            assertEquals(expected, selectedText)
+            assertEquals(true, listener.hasHeldSelection())
+        }
+        assertEquals(true, listener.dropHeldSelection())
+        handleMessages()
+        assertEquals("One. Say (two three) now.", text)
+        assertEquals(25, cursor)
+    }
+
     private fun spaceSwipe(steps: Int) {
         latinIME.mKeyboardActionListener.onHorizontalSpaceSwipe(steps)
         handleMessages()

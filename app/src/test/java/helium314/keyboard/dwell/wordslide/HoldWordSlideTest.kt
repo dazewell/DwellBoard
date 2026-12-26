@@ -77,6 +77,8 @@ class HoldWordSlideTest {
         assertTrue(slide.onMove(100, 10, listener))
         slide.stop()
         assertFalse(slide.onMove(200, 10, listener))
+        slide.onHold(KeyCode.DWELL_EXPAND_SELECTION)
+        assertTrue(slide.onMove(100, 10, listener))
         assertEquals(emptyList(), listener.steps)
     }
 

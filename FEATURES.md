@@ -128,11 +128,15 @@ In Words mode, makes every word of delete swipe and enter swipe take the same fi
 
 ### Hold enter and space <!-- #hold-enter --> <!-- #hold-space -->
 
-Holding enter or space can run one action instead of its usual long press: clipboard, emoji, select all, copy, cut, paste, undo, or nothing. "Select all, then copy" and "Select word, then copy" select on one hold and copy on the next; "Copy or paste" copies a selection, otherwise pastes. A hint icon shows what the next hold does. Settings: Advanced → "Hold enter" and "Hold space", unchanged by default.
+Holding enter or space can run one action instead of its usual long press: clipboard, emoji, select all, expand selection, copy, cut, paste, undo, or nothing. "Select all, then copy" and "Select word, then copy" select on one hold and copy on the next; "Copy or paste" copies a selection, otherwise pastes. A hint icon shows the next action. Settings: Advanced → "Hold enter" and "Hold space", unchanged by default.
 
 ### Slide after a hold to select more words <!-- #hold-word-slide --> <!-- #space-unselect -->
 
-When holding space or enter selects a word, keep the finger down and slide left or right to add whole words; sliding back takes them off. After a hold on space, later slides on space go on selecting, and sliding up or down on space only unselects. Always on when "Hold space" or "Hold enter" is set to "Select word, then copy".
+When holding space or enter selects a word, keep the finger down and slide left or right to add whole words; sliding back takes them off. After a hold on space, later slides on space go on selecting, and sliding up or down on space only unselects. Always on when "Hold space" or "Hold enter" is set to "Select word, then copy" or "Expand selection".
+
+### Expand selection <!-- #expand-selection -->
+
+A choice for holding enter or space. The first hold selects the closest word, and each hold after it grows the selection: the sentence, the line, the paragraph, all text. Inside quotes or brackets it first takes the text between them, then the quotes or brackets too. Emojis count as part of the sentence. Settings: Advanced → "Hold enter" or "Hold space" → "Expand selection".
 
 ### Select word picks the nearest word <!-- #nearest-word -->
 
