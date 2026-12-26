@@ -42,6 +42,12 @@ class ExpandSelectionTest {
 
     @Test fun partOfAWordGrowsToTheWord() = check("say h|ell|o now", "hello", "say hello now")
 
+    @Test fun spacesAlreadySelectedDoNotStopIt() {
+        check("One |two |", "One two ")
+        check("One| two| three", "One two three")
+        check("Hello |world. |Bye.", "Hello world. Bye.")
+    }
+
     @Test fun severalWordsGrowToTheirSentences() =
         check("One. T|wo. Th|ree. Four.", "Two. Three.", "One. Two. Three. Four.")
 

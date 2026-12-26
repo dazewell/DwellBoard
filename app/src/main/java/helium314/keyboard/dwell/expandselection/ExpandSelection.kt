@@ -71,7 +71,7 @@ object ExpandSelection {
         }
         return candidates
             .filterNot { cutBefore && it.start == 0 || cutAfter && it.end == text.length }
-            .map { it.trim(text) }
+            .map { it.trim(text, start, end) }
             .firstOrNull { it.start <= start && end <= it.end && it.end - it.start > end - start }
             ?.let { it.start to it.end }
     }
@@ -87,11 +87,12 @@ object ExpandSelection {
             return Range(partStart, end)
         }
 
-        fun trim(text: String): Range {
+        /** Without the spaces around it, except those already selected in [from]..[to]. */
+        fun trim(text: String, from: Int, to: Int): Range {
             var s = start
             var e = end
-            while (s < e && text[s].isWhitespace()) s++
-            while (e > s && text[e - 1].isWhitespace()) e--
+            while (s < e && s != from && text[s].isWhitespace()) s++
+            while (e > s && e != to && text[e - 1].isWhitespace()) e--
             return Range(s, e)
         }
     }
