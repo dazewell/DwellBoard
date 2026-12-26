@@ -26,6 +26,8 @@ object ExpandSelection {
         // the hold on space just forgot the last selection, but this one stays if it can't grow
         HeldSelection.onSelectWord(start, end)
         if (end - start > CONTEXT) return selectAll(connection, start)
+        // a slide reads the text right after it selects, when some editors still answer for the old selection
+        if (!connection.resetCachesUponCursorMoveAndReturnSuccess(start, end, false)) return
         val before = connection.getTextBeforeCursor(CONTEXT, 0) ?: return
         val selected = connection.getSelectedText(0) ?: return
         val after = connection.getTextAfterCursor(CONTEXT, 0) ?: return
@@ -36,7 +38,7 @@ object ExpandSelection {
         val next = next("$before$selected$after", start - offset, end - offset, sp, cutBefore, cutAfter)
         if (next != null) {
             HeldSelection.onSelectWord(next.first + offset, next.second + offset)
-            connection.setSelection(next.first + offset, next.second + offset)
+            connection.selectRange(next.first + offset, next.second + offset)
         } else if (cutBefore || cutAfter) selectAll(connection, start)
     }
 

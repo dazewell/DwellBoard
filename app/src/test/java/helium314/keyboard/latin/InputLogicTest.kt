@@ -1121,6 +1121,21 @@ class InputLogicTest {
         handleMessages()
     }
 
+    @Test fun `a slide right after expanding waits for the text field to report the selection`() {
+        val listener = latinIME.mKeyboardActionListener
+        setText("One two three. Four five")
+        setCursorPosition(4, 7)
+        val slide = HoldWordSlide()
+        latinIME.onEvent(Event.createSoftwareKeypressEvent(Event.NOT_A_CODE_POINT, KeyCode.DWELL_EXPAND_SELECTION, 0,
+            Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
+        assertEquals("One two three.", selectedText)
+        assertEquals(false, listener.onSlideWordSelection(slide, 1))
+        latinIME.onUpdateSelection(4, 7, 0, 14, -1, -1)
+        handleMessages()
+        assertEquals(true, listener.onSlideWordSelection(slide, 1))
+        assertEquals("One two three. Four", selectedText)
+    }
+
     private fun checkExpandSelection() {
         val listener = latinIME.mKeyboardActionListener
         setText("One. Say (two three) now.")
