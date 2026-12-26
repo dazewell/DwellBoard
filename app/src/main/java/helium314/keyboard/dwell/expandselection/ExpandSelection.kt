@@ -111,7 +111,7 @@ object ExpandSelection {
             var pos = i
             var next = i // pos, or the end of the spaces after it
             var hasEmoji = false
-            var closed = false // by a quote or bracket after the last emoji
+            var closed = false // by a quote or bracket after the last emoji or period
             while (pos < line.end) {
                 val emojiEnd = emojiEnd(text, next)?.takeIf { it <= line.end }
                 if (emojiEnd != null) {
@@ -120,6 +120,7 @@ object ExpandSelection {
                     closed = false
                 } else if (isTerminator(text[pos], sp)) {
                     pos++
+                    closed = false
                 } else if (pos > i && text[pos] in CLOSING && pairs.none { it.start == pos }) {
                     pos++
                     closed = closed || pairs.any { it.end == pos }
@@ -133,8 +134,9 @@ object ExpandSelection {
             val last = text.substring(i, pos).trimEnd { it in CLOSING }.last()
             i = pos
             val spaced = next > pos || next == line.end || hasEmoji || last in WIDE_TERMINATORS
-            // "e.g. this", "wait... what" and "“Stop!” he said" go on
-            val goesOn = next < line.end && text[next].isLowerCase() && (closed || !hasEmoji && (last == '.' || last == '…'))
+            // "e.g. this", "wait... what", "“Stop!” he said" and "yes 🎉, but" go on
+            val goesOn = next < line.end && (text[next].isLowerCase() && (closed || !hasEmoji && (last == '.' || last == '…'))
+                    || next == pos && text[next] in ",;:")
             if (spaced && !goesOn) yield(pos)
         }
     }
@@ -143,8 +145,8 @@ object ExpandSelection {
     private fun emojiEnd(text: String, start: Int): Int? {
         val c = text.getOrNull(start) ?: return null
         val isKeycap = text.getOrNull(start + 1).let { it == '\uFE0F' || it == '\u20E3' }
-        // below are © and ™, which count as emojis too but are used like letters
-        if (!isKeycap && (c < '\u2300' || c.isLetterOrDigit())) return null
+        // © and ™ count as emojis too but are used like letters
+        if (c in "©®™" || !isKeycap && (c < '\u2300' || c.isLetterOrDigit())) return null
         return NearestWord.emojiStartingAt(text, start)?.second
     }
 

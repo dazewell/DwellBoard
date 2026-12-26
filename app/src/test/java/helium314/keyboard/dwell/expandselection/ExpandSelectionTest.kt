@@ -92,7 +92,10 @@ class ExpandSelectionTest {
         check("Pay 3.50 |now| please", "Pay 3.50 now please")
     }
 
-    @Test fun questionsEndASentence() = check("really? |yes| sure", "yes sure", "really? yes sure")
+    @Test fun questionsEndASentence() {
+        check("really? |yes| sure", "yes sure", "really? yes sure")
+        check("Did he say \"go!\"? yes |he| did", "yes he did", "Did he say \"go!\"? yes he did")
+    }
 
     @Test fun emojiEndsASentenceLikeADot() {
         check("Hi. Good |job| 🎉 see you. Next.", "Good job 🎉", "Hi. Good job 🎉 see you. Next.")
@@ -114,7 +117,15 @@ class ExpandSelectionTest {
     @Test fun emojiInsideQuotesDoesNotSplitTheSentenceAround() = check("He said \"see |you| 🎉\" today. Bye.",
         "see you 🎉", "\"see you 🎉\"", "He said \"see you 🎉\" today.", "He said \"see you 🎉\" today. Bye.")
 
-    @Test fun signsUsedLikeLettersEndNoSentence() = check("Buy |Lego|™ now © 2026", "Buy Lego™ now © 2026")
+    @Test fun signsUsedLikeLettersEndNoSentence() {
+        check("Buy |Lego|™ now © 2026", "Buy Lego™ now © 2026")
+        check("Buy |Lego|™\uFE0F now ©\uFE0F 2026", "Buy Lego™\uFE0F now ©\uFE0F 2026")
+    }
+
+    @Test fun commaAfterAnEmojiGoesOn() {
+        check("Good |job| 🎉, see you", "Good job 🎉, see you")
+        check("Love |it| ❤️: see you", "Love it ❤️: see you")
+    }
 
     @Test fun colonEndsNoSentence() = check("Note: buy |milk| today", "Note: buy milk today")
 
