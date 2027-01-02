@@ -69,6 +69,11 @@ class NearestWordTest {
         assertEquals("hello", selected("😀|hello"))
         assertEquals("hello", selected("😀 hel|lo 😀"))
         assertEquals("cafe\u0301", selected("cafe\u0301|😀"))
+        for (locale in listOf(Locale.ENGLISH, Locale("ru"))) {
+            assertEquals("hello", selected("hello|1️⃣", locale = locale))
+            assertEquals("hello", selected("1️⃣|hello", locale = locale))
+            assertEquals("cafe\u0301s", selected("caf|e\u0301s", locale = locale))
+        }
     }
 
     @Test fun wordInAnotherScriptThanTheLayout() {

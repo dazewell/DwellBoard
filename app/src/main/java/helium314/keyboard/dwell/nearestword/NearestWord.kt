@@ -88,19 +88,22 @@ object NearestWord {
     /**
      * The word iterator only knows letters of the subtype's script: with a Russian layout it finds no
      * word in "Great". So this takes [from]..[to], or the letter touching it if empty, to the ends of the word.
+     * The digit and marks of a keycap emoji would count as letters, so an emoji ends the word.
      */
     private fun wholeWord(text: CharSequence, from: Int, to: Int): Pair<Int, Int> {
         var start = from
         var end = to
         if (start == end) {
-            if (start > 0 && WordStepIterator.isWordChar(Character.codePointBefore(text, start)))
+            if (start > 0 && WordStepIterator.isWordChar(Character.codePointBefore(text, start)) && emojiEndingAt(text, start) == null)
                 start -= Character.charCount(Character.codePointBefore(text, start))
-            else if (end < text.length && WordStepIterator.isWordChar(Character.codePointAt(text, end)))
+            else if (end < text.length && WordStepIterator.isWordChar(Character.codePointAt(text, end)) && emojiStartingAt(text, end) == null)
                 end += Character.charCount(Character.codePointAt(text, end))
             else return from to to
         }
-        while (WordStepIterator.isInsideWord(text, start)) start -= Character.charCount(Character.codePointBefore(text, start))
-        while (WordStepIterator.isInsideWord(text, end)) end += Character.charCount(Character.codePointAt(text, end))
+        while (WordStepIterator.isInsideWord(text, start) && emojiEndingAt(text, start) == null)
+            start -= Character.charCount(Character.codePointBefore(text, start))
+        while (WordStepIterator.isInsideWord(text, end) && emojiStartingAt(text, end) == null)
+            end += Character.charCount(Character.codePointAt(text, end))
         return start to end
     }
 
