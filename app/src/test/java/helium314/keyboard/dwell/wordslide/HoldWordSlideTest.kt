@@ -49,7 +49,7 @@ class HoldWordSlideTest {
         assertEquals(listOf("Great!\"", "Great!\", hold", "Great!\"", "Great"),
             slide("Type \"Is it done? Yes. [Great]!\", hold space", 1, 1, -1, -1))
         assertEquals(listOf("one.”", "one.”, two"), slide("“[one].”, two", 1, 1))
-        assertEquals(listOf("9 a.m", "9 a.m.", "9 a.m., or"), slide("[9] a.m., or", 1, 1, 1))
+        assertEquals(listOf("9 a", "9 a.m", "9 a.m.", "9 a.m., or"), slide("[9] a.m., or", 1, 1, 1, 1))
         val ru = SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, false, Locale("ru"))
         assertEquals(0 to 7, HoldWordSlide.slide("Great!\", hold", 0, 5, 0, 5, 1, ru))
     }
