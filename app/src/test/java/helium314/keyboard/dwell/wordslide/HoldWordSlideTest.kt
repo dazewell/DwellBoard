@@ -41,6 +41,7 @@ class HoldWordSlideTest {
         for (end in listOf(".", "!", "?", "...", "…", "?!", ".\"", "!)"))
             assertEquals(listOf("one$end", "one$end Two", "one$end", "one"), slide("[one]$end Two", 1, 1, -1, -1), end)
         assertEquals(listOf("one.", "one.\nTwo"), slide("[one].\nTwo", 1, 1))
+        assertEquals(listOf("eins.“", "eins.“ Zwei"), slide("„[eins].“ Zwei", 1, 1))
         assertEquals(listOf("one!", "one!😀"), slide("[one]!😀 two", 1, 1))
     }
 
