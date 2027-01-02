@@ -140,6 +140,16 @@ class ExpandSelectionTest {
         check("你好。|我很好|。再见。", "我很好。", "你好。我很好。再见。")
     }
 
+    @Test fun sentenceInAnotherScriptThanTheLayout() {
+        val text = "Is it done? Yes. Great!"
+        val ru = SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, false, Locale("ru"))
+        fun grow(word: String) = text.indexOf(word).let { ExpandSelection.next(text, it, it + word.length, ru) }
+            ?.let { text.substring(it.first, it.second) }
+        assertEquals("Is it done?", grow("done"))
+        assertEquals("Yes.", grow("Yes"))
+        assertEquals("Great!", grow("Great"))
+    }
+
     @Test fun whereTheTextIsCutOffIsNoEnd() {
         assertEquals(listOf("The second one."), expand("st one. The |second| one. Thi", cutBefore = true, cutAfter = true))
         assertEquals(emptyList(), expand("some |long| text", cutBefore = true))

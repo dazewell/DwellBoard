@@ -2,6 +2,7 @@
 package helium314.keyboard.dwell.wordsteps
 
 import helium314.keyboard.compat.CompatBreakIterator
+import helium314.keyboard.dwell.expandselection.ExpandSelection
 import helium314.keyboard.latin.common.WordBreakIterator
 import helium314.keyboard.latin.common.codePointAt
 import helium314.keyboard.latin.common.codePointBefore
@@ -11,7 +12,8 @@ import helium314.keyboard.latin.settings.SpacingAndPunctuations
  * Word steps for delete and enter swipe. The word iterator also counts a run of spaces or
  * punctuation as a word, so one step could select " word" and the next "word". Here only the
  * boundaries where a word starts count, so spaces and punctuation go along with the word before them.
- * With [atWordEnds] only those where a word ends count, for a selection that grows forwards.
+ * With [atWordEnds] only those where a word ends count, for a selection that grows forwards. There
+ * the end of a sentence counts too, or a step would go from "one" in "one. Two" right to "Two".
  */
 class WordStepIterator(
     private val words: CompatBreakIterator,
@@ -19,6 +21,7 @@ class WordStepIterator(
     // script into single letters. Where words are separated by spaces, two letters never split.
     private val joinLetters: Boolean = false,
     private val atWordEnds: Boolean = false,
+    private val isTerminator: (Char) -> Boolean = { false },
 ) : CompatBreakIterator {
     override var text: CharSequence
         get() = words.text
@@ -73,7 +76,7 @@ class WordStepIterator(
             return words.following(offset).let { if (it == -1) text.length else it }
         }
         var i = offset
-        while (i < text.length && isInsideWord(i)) i += Character.charCount(text.codePointAt(i))
+        while (i < text.length && isInsideWord(text, i)) i += Character.charCount(text.codePointAt(i))
         return i
     }
 
@@ -84,8 +87,8 @@ class WordStepIterator(
         val cp = if (atWordEnds) text.codePointBefore(offset) else text.codePointAt(offset)
         // isSpaceChar adds no-break spaces, which web editors write for doubled and trailing spaces
         if (Character.isWhitespace(cp) || Character.isSpaceChar(cp)) return false
-        if (isPunctuation(cp) && !(atWordEnds && endsWithConnector(offset, cp))) return false
-        return !joinLetters || !isInsideWord(offset)
+        if (isPunctuation(cp) && !(atWordEnds && (endsWithConnector(offset, cp) || endsSentence(offset)))) return false
+        return !joinLetters || !isInsideWord(text, offset)
     }
 
     // the word iterator counts a closing apostrophe or hyphen as part of the word, as in dogs', and then
@@ -96,26 +99,24 @@ class WordStepIterator(
             && isWordChar(text.codePointBefore(connectorStart)) && !words.isBoundary(connectorStart)
     }
 
-    // between two letters, or next to an apostrophe or hyphen inside a word, as in don't or e-mail
-    private fun isInsideWord(offset: Int): Boolean {
-        val before = text.codePointBefore(offset)
-        val after = text.codePointAt(offset)
-        if (isWordChar(before)) {
-            if (isWordChar(after)) return true
-            val next = offset + Character.charCount(after)
-            return after in connectors && next < text.length && isWordChar(text.codePointAt(next))
-        }
-        val connectorStart = offset - Character.charCount(before)
-        return before in connectors && isWordChar(after)
-            && connectorStart > 0 && isWordChar(text.codePointBefore(connectorStart))
+    // after the last of the signs in "what?!" or "(yes.)", also before a comma, but not in "3.14" or "example.com"
+    private fun endsSentence(offset: Int): Boolean {
+        if (isTerminator(text[offset]) || isClosing(offset)) return false
+        var end = offset
+        while (end > 0 && isClosing(end - 1)) end--
+        if (end == 0 || !isTerminator(text[end - 1])) return false
+        return text[end - 1] in ExpandSelection.WIDE_TERMINATORS || !isWordChar(text.codePointAt(offset))
     }
 
-    private val connectors = intArrayOf('\''.code, '\u2019'.code, '-'.code)
-
-    private fun isWordChar(cp: Int) = Character.isLetterOrDigit(cp) || when (Character.getType(cp).toByte()) {
-        Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
-        else -> false
+    // “ and ‘ open a quote, except in „this“ style
+    private fun isClosing(index: Int) = when (val c = text[index]) {
+        '“' -> closesLow('„', c, index)
+        '‘' -> closesLow('‚', c, index)
+        else -> c in ExpandSelection.CLOSING
     }
+
+    private fun closesLow(low: Char, high: Char, index: Int) =
+        text.lastIndexOf(low, index - 1) > text.lastIndexOf(high, index - 1)
 
     private fun isPunctuation(cp: Int) = when (Character.getType(cp).toByte()) {
         Character.CONNECTOR_PUNCTUATION, Character.DASH_PUNCTUATION, Character.START_PUNCTUATION,
@@ -128,6 +129,30 @@ class WordStepIterator(
         @JvmStatic
         @JvmOverloads
         fun forSwipe(sp: SpacingAndPunctuations, atWordEnds: Boolean = false) =
-            WordStepIterator(WordBreakIterator.getForSpacingAndPunctuations(sp), sp.mCurrentLanguageHasSpaces, atWordEnds)
+            WordStepIterator(WordBreakIterator.getForSpacingAndPunctuations(sp), sp.mCurrentLanguageHasSpaces, atWordEnds) {
+                ExpandSelection.isTerminator(it, sp)
+            }
+
+        private val connectors = intArrayOf('\''.code, '\u2019'.code, '-'.code)
+
+        /** Between two letters of any script, or next to an apostrophe or hyphen inside a word, as in don't or e-mail. */
+        internal fun isInsideWord(text: CharSequence, offset: Int): Boolean {
+            if (offset <= 0 || offset >= text.length) return false
+            val before = text.codePointBefore(offset)
+            val after = text.codePointAt(offset)
+            if (isWordChar(before)) {
+                if (isWordChar(after)) return true
+                val next = offset + Character.charCount(after)
+                return after in connectors && next < text.length && isWordChar(text.codePointAt(next))
+            }
+            val connectorStart = offset - Character.charCount(before)
+            return before in connectors && isWordChar(after)
+                && connectorStart > 0 && isWordChar(text.codePointBefore(connectorStart))
+        }
+
+        internal fun isWordChar(cp: Int) = Character.isLetterOrDigit(cp) || when (Character.getType(cp).toByte()) {
+            Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
+            else -> false
+        }
     }
 }

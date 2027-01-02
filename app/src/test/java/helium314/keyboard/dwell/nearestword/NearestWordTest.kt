@@ -15,8 +15,8 @@ import kotlin.test.assertNull
 
 @RunWith(RobolectricTestRunner::class)
 class NearestWordTest {
-    private fun sp(urlDetection: Boolean) =
-        SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, urlDetection, Locale.ROOT)
+    private fun sp(urlDetection: Boolean, locale: Locale = Locale.ROOT) =
+        SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, urlDetection, locale)
     private val iterator get() = WordBreakIterator.getForSpacingAndPunctuations(sp(false))
 
     // | marks the cursor; the result is the selected text
@@ -28,10 +28,10 @@ class NearestWordTest {
     }
 
     // the whole action, including the word the cursor touches
-    private fun selected(marked: String, urlDetection: Boolean = false): String {
+    private fun selected(marked: String, urlDetection: Boolean = false, locale: Locale = Locale.ROOT): String {
         val cursor = marked.indexOf('|')
         val text = TextAtCursor(marked.removeRange(cursor, cursor + 1), cursor)
-        return NearestWord.find(text, sp(urlDetection)).word.toString()
+        return NearestWord.find(text, sp(urlDetection, locale)).word.toString()
     }
 
     @Test fun takesTheWordBeforeAfterASpace() = assertEquals("hello", nearest("hello |"))
@@ -69,6 +69,22 @@ class NearestWordTest {
         assertEquals("hello", selected("😀|hello"))
         assertEquals("hello", selected("😀 hel|lo 😀"))
         assertEquals("cafe\u0301", selected("cafe\u0301|😀"))
+        for (locale in listOf(Locale.ENGLISH, Locale("ru"))) {
+            assertEquals("hello", selected("hello|1️⃣", locale = locale))
+            assertEquals("hello", selected("1️⃣|hello", locale = locale))
+            assertEquals("cafe\u0301s", selected("caf|e\u0301s", locale = locale))
+        }
+    }
+
+    @Test fun wordInAnotherScriptThanTheLayout() {
+        val ru = Locale("ru")
+        for (marked in listOf("Yes. Great!|", "Yes. Great|!", "Yes. Gr|eat!", "Yes. |Great!", "Yes. Great! |"))
+            assertEquals("Great", selected(marked, locale = ru), marked)
+        assertEquals("Yes", selected("done? Y|es. Great!", locale = ru))
+        assertEquals("don't", selected("I do|n't", locale = ru))
+        assertEquals("Привет", selected("При|вет, мир", locale = ru))
+        assertEquals("Привет", selected("При|вет, мир", locale = Locale.ENGLISH))
+        assertEquals("мир", selected("Привет, мир!|", locale = Locale.ENGLISH))
     }
 
     @Test fun emojiOfSeveralCodePointsStaysWhole() {

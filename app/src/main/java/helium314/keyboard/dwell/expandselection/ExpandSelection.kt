@@ -150,7 +150,7 @@ object ExpandSelection {
         return NearestWord.emojiStartingAt(text, start)?.second
     }
 
-    private fun isTerminator(c: Char, sp: SpacingAndPunctuations) =
+    internal fun isTerminator(c: Char, sp: SpacingAndPunctuations) =
         c == '…' || c in WIDE_TERMINATORS || sp.isSentenceTerminator(c.code)
 
     private fun skipSpaces(text: String, from: Int, end: Int): Int {
@@ -198,7 +198,7 @@ object ExpandSelection {
         '「' to "」", '『' to "』", '（' to "）", '【' to "】", '《' to "》",
     )
     private const val STRAIGHT_QUOTES = "\"'`"
-    private const val CLOSING = ")]}\"'`”“’‘»›」』）】》"
-    private const val WIDE_TERMINATORS = "。！？"
+    internal const val CLOSING = ")]}\"'`”“’‘»›」』）】》"
+    internal const val WIDE_TERMINATORS = "。！？"
     private val BLANK_LINES = Regex("\\n\\s*\\n")
 }
