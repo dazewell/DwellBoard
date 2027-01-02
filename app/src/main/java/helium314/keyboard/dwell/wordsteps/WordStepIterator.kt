@@ -2,6 +2,7 @@
 package helium314.keyboard.dwell.wordsteps
 
 import helium314.keyboard.compat.CompatBreakIterator
+import helium314.keyboard.dwell.expandselection.ExpandSelection
 import helium314.keyboard.latin.common.WordBreakIterator
 import helium314.keyboard.latin.common.codePointAt
 import helium314.keyboard.latin.common.codePointBefore
@@ -11,7 +12,8 @@ import helium314.keyboard.latin.settings.SpacingAndPunctuations
  * Word steps for delete and enter swipe. The word iterator also counts a run of spaces or
  * punctuation as a word, so one step could select " word" and the next "word". Here only the
  * boundaries where a word starts count, so spaces and punctuation go along with the word before them.
- * With [atWordEnds] only those where a word ends count, for a selection that grows forwards.
+ * With [atWordEnds] only those where a word ends count, for a selection that grows forwards. There
+ * the end of a sentence counts too, or a step would go from "one" in "one. Two" right to "Two".
  */
 class WordStepIterator(
     private val words: CompatBreakIterator,
@@ -19,6 +21,7 @@ class WordStepIterator(
     // script into single letters. Where words are separated by spaces, two letters never split.
     private val joinLetters: Boolean = false,
     private val atWordEnds: Boolean = false,
+    private val isTerminator: (Char) -> Boolean = { false },
 ) : CompatBreakIterator {
     override var text: CharSequence
         get() = words.text
@@ -84,7 +87,7 @@ class WordStepIterator(
         val cp = if (atWordEnds) text.codePointBefore(offset) else text.codePointAt(offset)
         // isSpaceChar adds no-break spaces, which web editors write for doubled and trailing spaces
         if (Character.isWhitespace(cp) || Character.isSpaceChar(cp)) return false
-        if (isPunctuation(cp) && !(atWordEnds && endsWithConnector(offset, cp))) return false
+        if (isPunctuation(cp) && !(atWordEnds && (endsWithConnector(offset, cp) || endsSentence(offset)))) return false
         return !joinLetters || !isInsideWord(offset)
     }
 
@@ -94,6 +97,16 @@ class WordStepIterator(
         val connectorStart = offset - Character.charCount(connector)
         return connector in connectors && connectorStart > 0
             && isWordChar(text.codePointBefore(connectorStart)) && !words.isBoundary(connectorStart)
+    }
+
+    // after the last of the signs in "what?!" or "(yes.)", but not in "3.14", "a.m.," or "example.com"
+    private fun endsSentence(offset: Int): Boolean {
+        if (isTerminator(text[offset]) || text[offset] in ExpandSelection.CLOSING) return false
+        var end = offset
+        while (end > 0 && text[end - 1] in ExpandSelection.CLOSING) end--
+        if (end == 0 || !isTerminator(text[end - 1])) return false
+        val next = text.codePointAt(offset)
+        return text[end - 1] in ExpandSelection.WIDE_TERMINATORS || !isWordChar(next) && !isPunctuation(next)
     }
 
     // between two letters, or next to an apostrophe or hyphen inside a word, as in don't or e-mail
@@ -128,6 +141,8 @@ class WordStepIterator(
         @JvmStatic
         @JvmOverloads
         fun forSwipe(sp: SpacingAndPunctuations, atWordEnds: Boolean = false) =
-            WordStepIterator(WordBreakIterator.getForSpacingAndPunctuations(sp), sp.mCurrentLanguageHasSpaces, atWordEnds)
+            WordStepIterator(WordBreakIterator.getForSpacingAndPunctuations(sp), sp.mCurrentLanguageHasSpaces, atWordEnds) {
+                ExpandSelection.isTerminator(it, sp)
+            }
     }
 }

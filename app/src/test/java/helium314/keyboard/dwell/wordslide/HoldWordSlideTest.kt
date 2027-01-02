@@ -37,6 +37,19 @@ class HoldWordSlideTest {
     @Test fun growsToTheRightUpToTheWordEnd() =
         assertEquals(listOf("two three", "two three, four", "two three, four."), slide("one [two] three, four.", 1, 1, 1))
 
+    @Test fun sentenceEndIsAStepOfItsOwn() {
+        for (end in listOf(".", "!", "?", "...", "…", "?!", ".\"", "!)"))
+            assertEquals(listOf("one$end", "one$end Two", "one$end", "one"), slide("[one]$end Two", 1, 1, -1, -1), end)
+        assertEquals(listOf("one.", "one.\nTwo"), slide("[one].\nTwo", 1, 1))
+        assertEquals(listOf("one!", "one!😀"), slide("[one]!😀 two", 1, 1))
+    }
+
+    @Test fun otherPunctuationIsNoExtraStep() {
+        assertEquals(listOf("one, two", "one, two: three"), slide("[one], two: three", 1, 1))
+        for (text in listOf("[is] 3.14 or", "[at] example.com or", "[at] 9 a.m., or"))
+            assertEquals(emptyList(), slide(text, 1, 1, 1, 1).filter { it.endsWith("3.") || it.endsWith("example.") || it.endsWith("a.m.") }, text)
+    }
+
     @Test fun slidingBackKeepsTheHeldWord() =
         assertEquals(listOf("two three", "two", "one two", "two", "two three"), slide("one [two] three", 1, -1, -1, 1, 1))
 

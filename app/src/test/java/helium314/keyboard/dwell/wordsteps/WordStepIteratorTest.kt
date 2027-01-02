@@ -61,6 +61,13 @@ class WordStepIteratorTest {
         assertEquals(5, it.preceding(11))
     }
 
+    @Test fun sentenceEndsFromTheIcuIterator() {
+        val it = WordStepIterator(CompatBreakIterator.getWordInstance(Locale.JAPANESE), atWordEnds = true) { c -> c == '。' }
+        it.text = "晴れ。「雨」"
+        assertEquals(3, it.following(2))
+        assertEquals(2, it.preceding(3))
+    }
+
     // the word iterator splits text outside the subtype's script into single letters
     @Test fun wholeWordsInAnotherScript() {
         val ru = iterator(Locale("ru"))
