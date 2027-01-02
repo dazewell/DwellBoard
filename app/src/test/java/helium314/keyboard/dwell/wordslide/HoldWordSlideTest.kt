@@ -45,10 +45,19 @@ class HoldWordSlideTest {
         assertEquals(listOf("one!", "one!😀"), slide("[one]!😀 two", 1, 1))
     }
 
+    @Test fun sentenceEndBeforeAComma() {
+        assertEquals(listOf("Great!\"", "Great!\", hold", "Great!\"", "Great"),
+            slide("Type \"Is it done? Yes. [Great]!\", hold space", 1, 1, -1, -1))
+        assertEquals(listOf("one.”", "one.”, two"), slide("“[one].”, two", 1, 1))
+        assertEquals(listOf("9 a.m", "9 a.m.", "9 a.m., or"), slide("[9] a.m., or", 1, 1, 1))
+        val ru = SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, false, Locale("ru"))
+        assertEquals(0 to 7, HoldWordSlide.slide("Great!\", hold", 0, 5, 0, 5, 1, ru))
+    }
+
     @Test fun otherPunctuationIsNoExtraStep() {
         assertEquals(listOf("one, two", "one, two: three"), slide("[one], two: three", 1, 1))
-        for (text in listOf("[is] 3.14 or", "[at] example.com or", "[at] 9 a.m., or"))
-            assertEquals(emptyList(), slide(text, 1, 1, 1, 1).filter { it.endsWith("3.") || it.endsWith("example.") || it.endsWith("a.m.") }, text)
+        for (text in listOf("[is] 3.14 or", "[at] example.com or"))
+            assertEquals(emptyList(), slide(text, 1, 1, 1, 1).filter { it.endsWith("3.") || it.endsWith("example.") }, text)
     }
 
     @Test fun slidingBackKeepsTheHeldWord() =

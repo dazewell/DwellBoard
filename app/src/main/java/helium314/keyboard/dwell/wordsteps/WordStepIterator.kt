@@ -99,14 +99,13 @@ class WordStepIterator(
             && isWordChar(text.codePointBefore(connectorStart)) && !words.isBoundary(connectorStart)
     }
 
-    // after the last of the signs in "what?!" or "(yes.)", but not in "3.14", "a.m.," or "example.com"
+    // after the last of the signs in "what?!" or "(yes.)", also before a comma, but not in "3.14" or "example.com"
     private fun endsSentence(offset: Int): Boolean {
         if (isTerminator(text[offset]) || isClosing(offset)) return false
         var end = offset
         while (end > 0 && isClosing(end - 1)) end--
         if (end == 0 || !isTerminator(text[end - 1])) return false
-        val next = text.codePointAt(offset)
-        return text[end - 1] in ExpandSelection.WIDE_TERMINATORS || !isWordChar(next) && !isPunctuation(next)
+        return text[end - 1] in ExpandSelection.WIDE_TERMINATORS || !isWordChar(text.codePointAt(offset))
     }
 
     // “ and ‘ open a quote, except in „this“ style
