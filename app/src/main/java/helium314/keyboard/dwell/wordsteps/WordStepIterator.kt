@@ -76,7 +76,7 @@ class WordStepIterator(
             return words.following(offset).let { if (it == -1) text.length else it }
         }
         var i = offset
-        while (i < text.length && isInsideWord(i)) i += Character.charCount(text.codePointAt(i))
+        while (i < text.length && isInsideWord(text, i)) i += Character.charCount(text.codePointAt(i))
         return i
     }
 
@@ -88,7 +88,7 @@ class WordStepIterator(
         // isSpaceChar adds no-break spaces, which web editors write for doubled and trailing spaces
         if (Character.isWhitespace(cp) || Character.isSpaceChar(cp)) return false
         if (isPunctuation(cp) && !(atWordEnds && (endsWithConnector(offset, cp) || endsSentence(offset)))) return false
-        return !joinLetters || !isInsideWord(offset)
+        return !joinLetters || !isInsideWord(text, offset)
     }
 
     // the word iterator counts a closing apostrophe or hyphen as part of the word, as in dogs', and then
@@ -119,27 +119,6 @@ class WordStepIterator(
     private fun closesLow(low: Char, high: Char, index: Int) =
         text.lastIndexOf(low, index - 1) > text.lastIndexOf(high, index - 1)
 
-    // between two letters, or next to an apostrophe or hyphen inside a word, as in don't or e-mail
-    private fun isInsideWord(offset: Int): Boolean {
-        val before = text.codePointBefore(offset)
-        val after = text.codePointAt(offset)
-        if (isWordChar(before)) {
-            if (isWordChar(after)) return true
-            val next = offset + Character.charCount(after)
-            return after in connectors && next < text.length && isWordChar(text.codePointAt(next))
-        }
-        val connectorStart = offset - Character.charCount(before)
-        return before in connectors && isWordChar(after)
-            && connectorStart > 0 && isWordChar(text.codePointBefore(connectorStart))
-    }
-
-    private val connectors = intArrayOf('\''.code, '\u2019'.code, '-'.code)
-
-    private fun isWordChar(cp: Int) = Character.isLetterOrDigit(cp) || when (Character.getType(cp).toByte()) {
-        Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
-        else -> false
-    }
-
     private fun isPunctuation(cp: Int) = when (Character.getType(cp).toByte()) {
         Character.CONNECTOR_PUNCTUATION, Character.DASH_PUNCTUATION, Character.START_PUNCTUATION,
         Character.END_PUNCTUATION, Character.INITIAL_QUOTE_PUNCTUATION, Character.FINAL_QUOTE_PUNCTUATION,
@@ -154,5 +133,27 @@ class WordStepIterator(
             WordStepIterator(WordBreakIterator.getForSpacingAndPunctuations(sp), sp.mCurrentLanguageHasSpaces, atWordEnds) {
                 ExpandSelection.isTerminator(it, sp)
             }
+
+        private val connectors = intArrayOf('\''.code, '\u2019'.code, '-'.code)
+
+        /** Between two letters of any script, or next to an apostrophe or hyphen inside a word, as in don't or e-mail. */
+        internal fun isInsideWord(text: CharSequence, offset: Int): Boolean {
+            if (offset <= 0 || offset >= text.length) return false
+            val before = text.codePointBefore(offset)
+            val after = text.codePointAt(offset)
+            if (isWordChar(before)) {
+                if (isWordChar(after)) return true
+                val next = offset + Character.charCount(after)
+                return after in connectors && next < text.length && isWordChar(text.codePointAt(next))
+            }
+            val connectorStart = offset - Character.charCount(before)
+            return before in connectors && isWordChar(after)
+                && connectorStart > 0 && isWordChar(text.codePointBefore(connectorStart))
+        }
+
+        internal fun isWordChar(cp: Int) = Character.isLetterOrDigit(cp) || when (Character.getType(cp).toByte()) {
+            Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
+            else -> false
+        }
     }
 }
